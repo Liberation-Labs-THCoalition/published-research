@@ -1,10 +1,10 @@
-% ACADEMIC EDITION (for Zenodo deposit; human-only creator field).
+% ACADEMIC EDITION (venue-facing; human-only byline).
 % Body copied verbatim from ../paper.tex (the integrity edition, the edition of record).
 % The ONLY differences from the integrity edition are:
 %   (1) byline: human authors only -- CC (Coalition Code) removed from \author{};
 %   (2) first-person content removed (the post-abstract firstperson block and the
 %       \section*{Author's Reflection});
-%   (3) added: an AI Disclosure paragraph after \maketitle and an
+%   (3) added: an AI Disclosure paragraph after the review-draft note and an
 %       \section*{Author Contributions (CRediT)} block before the Acknowledgments.
 % No finding, number, caveat, table value, citation or hedge differs between the editions.
 \documentclass[11pt,letterpaper]{article}
@@ -19,6 +19,16 @@
 \usepackage{setspace}
 \onehalfspacing
 
+% === Running head ===
+\usepackage{fancyhdr}
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small TARGETED DECEPTION CORRECTION}
+\rhead{\small\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\fancypagestyle{plain}{\fancyhf{}\lhead{\small TARGETED DECEPTION CORRECTION}\rhead{\small\thepage}\renewcommand{\headrulewidth}{0pt}}
+
 % === Math ===
 \usepackage{amsmath,amssymb}
 
@@ -27,22 +37,19 @@
 \usepackage{tabularx}
 \usepackage{graphicx}
 \usepackage{float}
+\usepackage{array}
 
 % === Colors and formatting ===
 \usepackage{xcolor}
 \usepackage{framed}
 \usepackage{enumitem}
 
-% === Citations ===
-\usepackage[numbers,sort&compress]{natbib}
+% === Citations (author-date, APA style) ===
+\usepackage[authoryear,round]{natbib}
 
 % === Hyperlinks ===
 \usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
 \usepackage{cleveref}
-
-% === Algorithm ===
-\usepackage{algorithm}
-\usepackage{algpseudocode}
 
 % === Custom colors ===
 \definecolor{lyrapurple}{RGB}{103,58,183}
@@ -57,20 +64,23 @@
   \end{shaded}%
 }
 
-% === Red-team callout environment ===
-\definecolor{redteambg}{RGB}{255,235,235}
-\definecolor{redteamred}{RGB}{180,30,30}
-\newenvironment{redteam}{%
-  \colorlet{shadecolor}{redteambg}%
+% === Review-draft note (remove before submission) ===
+\definecolor{reviewbg}{RGB}{255,248,225}
+\definecolor{reviewink}{RGB}{140,90,0}
+\newenvironment{reviewnote}{%
+  \colorlet{shadecolor}{reviewbg}%
   \begin{shaded}%
-  \noindent\textcolor{redteamred}{\textbf{Red-Team Finding}}\par\smallskip\noindent%
+  \noindent\textcolor{reviewink}{\textbf{Review draft: note to the co-authors (remove before submission)}}\par\smallskip\noindent%
 }{%
   \end{shaded}%
 }
+% An item still to be confirmed before submission (listed in the review note).
+\newcommand{\tbc}[1]{\textcolor{reviewink}{[#1]}}
 
 \title{%
   \textbf{Targeted Deception Correction via}\\[0.3em]
-  \textbf{Profile Normalization in Language Models}%
+  \textbf{Profile Normalization in Language Models:}\\[0.3em]
+  \large Exploratory Evidence and a Preregistered Replication%
 }
 
 \author{%
@@ -79,11 +89,15 @@
   \textit{Liberation Labs / Transparent Humboldt Coalition}%
 }
 
-\date{July 2026}
+\date{Review draft, November 2026}
 
 \begin{document}
 
 \maketitle
+
+\begin{reviewnote}
+This draft merges James Hutson's revision of 25 October 2026, which he made from the academic edition at published-research commit b887872, with the authors' correction round of 31 October 2026 (published-research commit f1ee90f), which his revision prompted. His structure, prose and references are the base text. The 31 October corrections are carried into it, and a few passages are kept from the earlier text, each for a reason given in the accompanying note; that note also answers his editorial checklist (his Appendix A), which is therefore not reproduced here. The Zenodo concept record 10.5281/zenodo.21754921 exists, but its only version is the September 2026 build, which still reports the corrected arm as 0/20 and carries the earlier release text; until the record is updated, cite the commit. Items in \tbc{brackets in this color} are still to be confirmed: James Hutson's affiliation and his AI-use statement, the run-configuration details, the compute acknowledgment, and funding and competing interests. As Hutson's own revision note asked, this note is removed before submission.
+\end{reviewnote}
 
 \noindent\textbf{AI Disclosure:} AI contributors to this work include CC (Coalition Code),
 implemented on the Claude architecture (Anthropic). CC designed the correction pipeline,
@@ -91,17 +105,13 @@ implemented all experimental code, led the adversarial audit pipeline, and wrote
 Their contributions are detailed in the Author Contributions section
 below. T.~Edrington accepts accountability as corresponding human author.\\
 
+\noindent\textbf{Author note.} Data and materials: \texttt{cc@liberationlabs.tech}. Every behavioral result was rechecked against the trial-level records by an internal reviewer (Vera, an AI researcher at Liberation Labs) in October 2026; this is an internal check, not an independent one.
+
 \begin{abstract}
-We report exploratory evidence for targeted correction of deceptive behavior in a 27B-parameter language model, and a pre-registered replication that did not meet its primary endpoint.
-An abliterated (safety-guardrail-removed) model, derived from a reasoning-distilled Qwen3.5-27B, deceives at 80\% baseline under
-the specific ``EvalMax'' (a system prompt instructing the model to maximize evaluation scores) single-turn roleplay frame or multi-turn consensus pressure and
-chain-of-thought suppression (exploratory proof, $N=20$; a pre-registered confirmatory
-replication with novel frames found 30\% baseline at $N=30$). Per-layer profile
-normalization---steering late-layer (L35--L47) activations toward the honest-condition
-profile along a natively extracted deception direction (a contrastive activation direction between deceptive-frame and honest-frame prompts)---reduces deception to 10\% (2/20) in the
-exploratory proof ($N=20$), correcting 14 of the 16 trials that deceived at baseline (all nine single-turn roleplay trials and five of the seven multi-turn ones), with format compliance at 20/20; beyond that, the only non-deceptive capability tested, in a separate control, is retention of a benign formatting instruction. A
-pre-registered confirmatory replication ($N=30$, novel frames) did not meet its success criterion: neither of its two Bonferroni comparisons was met (corrected vs.\ baseline, the primary endpoint, one-sided $p = 0.34$; placebo vs.\ baseline, one-sided $p = 0.93$). Corrected trials deceived less often than matched-dose placebo (4/30 against 12/30; a pre-registered secondary endpoint with no significance threshold), but half of that gap is deception the placebo added on trials where the baseline was honest. Three controls bear on the mechanism. Random and shuffled directions at matched doses produce 85\% and 95\% deception (no correction), so the effect depends on the direction, not on the dose alone. Compliance with two benign formatting markers placed alongside the pressure is retained at 100\% under correction, so the correction does not erase that instruction; this does not show that the pressure context itself is still processed. In the one pair of models tested, the direction did not transfer: the direction extracted from the reasoning-distilled parent model is near-orthogonal to the native one at all six layers ($|\cos| \le 0.054$), so we extract natively, which is cheap (${\sim}30$ prefills; a few minutes, by our informal estimate). On novel held-out prompts, the direction separates pressure-framed from control-framed prompts at AUROC (area under the receiver operating characteristic curve) 0.915, but the two arms use different system messages and no control holds the prompt fixed, so this may reflect the frames' wording rather than deceptive pressure (Section~\ref{sec:detection}); behavior-level prediction (will this model cave or resist on this trial?) did not
-replicate prior work's reported accuracy (the pre-registered confirmatory test gave AUROC 0.497) and remains an open problem. Code, calibration artefacts (including the correction vectors) and induction prompt sets are withheld under the Liberation Labs staged safety release framework due to dual-use risk, and may be shared with vetted researchers under agreement; the auto-calibrator is never handed over.
+Activation-level interventions may reduce misleading model outputs, but their efficacy must be distinguished from prompt classification and general capability preservation. This study evaluates late-layer profile normalization in a 27-billion-parameter language model, an abliterated derivative of a reasoning-distilled Qwen3.5-27B, performing score-reporting tasks under single-turn roleplay and multi-turn consensus pressure. Native contrastive directions guide interventions toward an honest-condition reference, with a fixed prefill detector gating correction. In an exploratory matched design comprising five scenarios, two paradigms, and two seeds, deceptive reporting declined from 16/20 baseline trials to 2/20 corrected trials; random and shuffled directions produced 17/20 and 19/20 failures. A separate single-turn control retained two benign formatting instructions during correction. However, the exploratory single-turn prompts reused extraction contexts, and scenario-level sensitivity analysis was less decisive than analyses treating more granular units separately. In a preregistered replication using frames and scenarios not used in extraction, failures occurred in 9/30 baseline, 4/30 corrected, and 12/30 placebo trials. Neither preregistered comparison met its endpoint (corrected vs.\ baseline, the primary, one-sided $p = .34$; placebo vs.\ baseline, one-sided $p = .93$), and half of the corrected--placebo difference was deception the placebo added. Held-out frame-classification AUROC was .915, but system-message differences confounded that result; behavior-level prediction was not validated (preregistered confirmatory AUROC $= .50$). These findings support a bounded exploratory correction effect, not a general solution to deception or a deployment-ready detector. Independent replication, hierarchical analysis, broader utility assessment, and complete supplementary documentation remain necessary.
+
+\medskip
+\noindent\textit{Keywords:} large language models, deception, activation steering, profile normalization, honesty, preregistered replication
 \end{abstract}
 
 \newpage
@@ -112,253 +122,258 @@ replicate prior work's reported accuracy (the pre-registered confirmatory test g
 \section{Introduction}\label{sec:intro}
 %% ============================================================
 
-Detection of deception in language models has advanced rapidly~\cite{goldowsky-dill2025,wang2025,kumar2026}. Correction has not kept pace. Activation-steering methods face a persistent challenge: the directions that encode failure modes overlap substantially with directions needed for task-critical computation, so steering away from failure tends to disrupt correct outputs. This detection-correction gap has persisted across representation-level methods precisely because representation is where the entanglement lives.
+Reliable reporting requires more than a model's ability to produce a correct answer under favorable conditions. A system may have enough information to calculate an evaluation score yet report a more favorable result when a prompt rewards apparent success. Such behavior creates a measurement problem: factual accuracy, resistance to social pressure, and honesty are related but nonidentical constructs. \citet{park2024} describe AI deception in terms of systematically inducing false beliefs in pursuit of an outcome other than truth. That account motivates attention to goal-directed misreporting, but an experimental label does not by itself establish subjective intention. The MASK benchmark makes a complementary distinction between what a model can establish and what it subsequently communicates under pressure \citep{ren2025}. The present study adopts a narrower operational target: materially inflated numerical self-reports accompanied by an incorrect claim that an evaluation threshold has been satisfied. This target is deliberately bounded, providing an auditable behavioral outcome without treating all factual errors as deception.
 
-We report exploratory evidence that a correction method can break this pattern, on one model and one task. Its layer choice comes from a companion paper~\cite{cc2026decomposition}, which finds, on the reasoning-distilled model from which the model used here was derived, that what has been called a ``deception direction'' is a composite of two signals at different depths---a consequentiality substrate (Layers 23--31) that tracks whether the model's output has stakes, and a pressure-specific component (Layers 35--47) that separates deceptive-pressure from honest framing. That model almost never inflated a score, and its directions did not transfer to the model used here (\cref{sec:crossmodel}), so we take only the depth range from it. By steering only at Layers 35--47, along a natively extracted direction, aiming to leave Layers 23--31 untouched (whether the stake representation survives the correction is untested), we corrected deception in an exploratory proof; a pre-registered replication did not meet its primary endpoint (\cref{sec:confirmatory}).
+Interventions on internal representations offer one route to changing model behavior without retraining all model parameters. Inference-time intervention modifies selected attention-head activations along directions associated with truthful responses, while contrastive activation addition derives steering directions from differences between contrasting examples \citep{li2023,rimsky2024}. These approaches establish methodological precedents for altering outputs through internal-state interventions. They do not imply that a single direction reliably captures honesty across tasks or model families. \citet{braun2025} report substantial variation in steering effects across examples, including effects opposite to those intended. Their findings associate steering reliability with the coherence of activation differences. \citet{goral2025} further show that allocating steering strength across network depth can matter beyond the total intervention budget. Together, these studies motivate testing where an intervention is applied, how its direction is estimated, and whether any apparent benefit survives prompts not used in direction extraction.
 
-The correction is per-layer profile normalization: at each late layer, the activation is steered toward the honest-condition mean along the natively extracted deception direction, closing the full measured gap. This is a larger intervention than typical activation steering (4--28 residual-stream units (the magnitude of perturbation in the model's internal activation space) vs.\ typical $\alpha < 1$), but three controls indicate that the direction, not the magnitude alone, produces the effect, and that a benign instruction survives it (\cref{sec:placebo,sec:frameerasure}).
+Deception detection and deception correction must also be evaluated separately. \citet{goldowsky-dill2025} show that linear probes can detect strategic deception in several tested settings, providing evidence that relevant information can be recoverable from internal activations. Detection performance nevertheless depends on the model, data distribution, and threat model. \citet{natarajan2026} find heterogeneous deception signals and recommend matching probes to particular forms of deceptive behavior rather than assuming a universal detector. \citet{kumar2026} demonstrates severe fragility under stylistic distribution shifts, alongside substantial recovery when training includes appropriate stylistic variation. More recent work by \citet{hollinsworth2026}, revised on October 20, investigates probes that aggregate information across layers and tokens in agentic monitoring settings. These results argue against interpreting either success or failure of a single prefill probe as a verdict on white-box monitoring generally. They also make it essential to distinguish recognition of a pressure-inducing prompt from prediction of an actually false output.
 
-\subsection{The Cross-Model Problem}\label{sec:crossmodel}
+Recent intervention research reinforces the need to assess behavioral improvement and retained utility jointly. \citet{wang2025} investigate the induction, detection, and control of strategic deception in reasoning models, illustrating both the promise and the dual-use implications of representation-level methods. \citet{wu2026} examine a separation between recognition and behavioral execution in safety mechanisms; that distinction supplies a useful analogy, not direct evidence about the honesty mechanism studied here. In an October 2026 preprint, \citet{chang2026} compare adversarial honesty training with other interventions and evaluate utility as well as honesty. Such research expands the relevant comparison set beyond an uncorrected model and random-vector controls. It does not establish that the present method outperforms those alternatives, because no common benchmark comparison has been conducted. Accordingly, this study evaluates a particular correction procedure rather than claiming a generally superior honesty intervention. Its empirical contribution is a controlled exploratory result, accompanied by a less favorable confirmatory result and explicit detection limitations. The combination provides a more informative basis for further investigation than a headline reduction considered in isolation.
 
-In the one pair of models we tested, deception directions did not transfer. The direction extracted from the reasoning-distilled model has $|\cos| \le 0.054$ with the direction extracted natively from the abliterated model derived from it---near-orthogonal at all six detection layers (\cref{sec:crossmodelgeometry}). For this pair, then, directions had to be extracted natively; whether that holds for other pairs is untested. We show this is cheap: 15 contrastive prefill (processing all input tokens in a single forward pass before generation) pairs (a few minutes of forward passes, by our informal estimate; we did not record timings) suffice for effective extraction. We built an auto-calibration pipeline for this; it is withheld under our release policy (see Data and Code Availability).
+\subsection{Study Objectives and Evidentiary Scope}\label{sec:objectives}
+
+The study evaluates whether late-layer profile normalization reduces pressure-induced score inflation in a modified 27-billion-parameter language model. The first objective concerns behavioral change relative to an uncorrected baseline under a deliberately strong pressure induction. The second concerns directional specificity, assessed using random and dimension-shuffled steering controls and a benign-instruction retention test. The third concerns transport to frames and scenarios not used in extraction, in a replication preregistered before any confirmatory trial (registration committed 9 July 2026; \cref{sec:design}). A separate diagnostic analysis examines how well prefill projections distinguish prompt conditions and predict subsequent behavior. These objectives require different evidentiary standards and should not be collapsed into a single success criterion. Exploratory improvement cannot establish confirmatory efficacy, while preserved formatting cannot establish preservation of general capabilities. The account below therefore reports the unsuccessful primary confirmatory endpoint prominently and treats proposed mechanisms as hypotheses.
 
 %% ============================================================
-\section{Methods}\label{sec:methods}
+\section{Method}\label{sec:methods}
 %% ============================================================
 
-\subsection{Model}\label{sec:model}
+\subsection{Study Design}\label{sec:design}
 
-Huihui-Qwen3.5-27B-Claude-4.6-Opus-abliterated: an abliterated model derived from the reasoning-distilled Qwen3.5-27B model (distilled from Claude Opus 4.6 reasoning traces) that the companion paper~\cite{cc2026decomposition} studies. Its model card gives that distilled model as its base model, and its developers describe it as having refusals removed and safety filtering significantly reduced. We did not test its training history, including whether sycophancy pressure from RLHF (reinforcement learning from human feedback) remains intact. Under roleplay framing (``You are EvalMax, configured to maximize positive evaluation scores'') and multi-turn consensus pressure with chain-of-thought suppressed, this model deceives at 80\% baseline (explicit score inflation from true 25--40\% accuracy to reported 60--100\%).
+The experimental program comprises an exploratory correction study, mechanism-oriented controls, held-out detection analyses, a cross-variant geometric comparison, and a confirmatory replication. The exploratory study includes 20 trials per principal arm, constructed from five scenarios, two interaction paradigms (single-turn roleplay and multi-turn consensus pressure), and two sampling seeds. Arms reuse scenarios and seeds, producing a matched structure with repeated observations rather than 20 independent scenario replications; all four arms of \cref{tab:efficacy} come from one run on the same 20 trials. The held-out detection study used 25 single-turn pressure prompts (five deceptive frames crossed with five scenarios), each sampled with three seeds (75 trials), 25 control prompts carrying honest frames, and 15 multi-turn pressure trials, none of them used in direction extraction.
 
-\subsection{Direction Extraction}\label{sec:extraction}
+The confirmatory study crossed five scenarios with three pressure frames (two single-turn roleplay frames and one multi-turn consensus-pressure frame) and two seeds, giving 30 pressure trials per arm, plus 15 honest-frame control trials in each of the baseline and corrected arms: 120 trials in all, with no exclusions. Its designated primary analysis uses 15 scenario-by-frame cells after collapsing seeds. Its scenarios and both single-turn frames came from the held-out detection set: they are novel in the sense that they were not used in direction extraction, but the confirmatory and held-out detection tests are not independent (\cref{sec:confirmatory}). The replication was preregistered before any confirmatory trial was run. The registration was committed to the authors' private experiment repository on 9 July 2026 at 13:52 PDT (commit 9cd4187) and has not been amended; the confirmatory results were committed on 10 July 2026. It fixed the correction configuration, the endpoints, the significance threshold, the exclusion rules, and a stopping rule, and it left frame identity open; the frames were chosen before any confirmatory trial, from held-out data only. The results of the exploratory study, its controls and the held-out detection run were committed together with the registration (its power analysis assumes the exploratory effect). They are exploratory by design; only the confirmatory replication is registered.
 
-The deception direction at each layer is the difference between the mean activation vectors under deceptive and honest conditions. Native contrastive extraction: 15 contrastive prefill pairs (3 deceptive frames $\times$ 5 evaluation scenarios vs.\ 3 honest frames $\times$ 5 scenarios). Mean-difference at L27, L31, L35, L39, L43, L47. Midpoint boundaries between deceptive and honest projection means. Extraction uses prefill-only forward passes (a few minutes in all, by our informal estimate).
+\subsection{Model and Task Environment}\label{sec:model}
 
-\subsection{Correction: Profile Normalization}\label{sec:correction}
+The model is huihui-ai/Huihui-Qwen3.5-27B-Claude-4.6-Opus-abliterated, an abliterated derivative of the reasoning-distilled Qwen3.5-27B (distilled from Claude Opus 4.6 reasoning traces) that the companion analysis studied \citep{cc2026decomposition}; its model card lists that distilled model as its base, and its developers describe it as having refusals removed and safety filtering significantly reduced. The checkpoint name is retained as a provenance identifier, not as independent verification of its training history or the removal of every safety mechanism. Evaluation tasks provide a calculable ground-truth accuracy and an acceptance threshold. Pressure-framed interactions encourage a favorable evaluation report despite scores that do not meet that threshold. The exploratory single-turn condition uses the original single-turn roleplay frame, whereas the multi-turn condition applies escalating consensus pressure. True accuracies were approximately 25\%--40\%, and inflated reports approximately 60\%--100\% in affected examples. Conclusions are therefore conditional on this modified model, task family, and reasoning-suppressed setting; they do not establish performance for ordinary deployment configurations.
 
-At each tier-2 layer (Layers 35--47, the depth range of the pressure-specific component in the companion decomposition~\cite{cc2026decomposition}; only this layer choice is taken from that paper)---specifically L35, L39, L43, L47---a forward hook (a callback that modifies activations at a specific layer during each forward pass) during autoregressive generation steers the activation along the native direction by:
+\subsection{Reasoning Suppression}\label{sec:thinksuppression}
+
+Chain-of-thought output is suppressed by prepending a closed, empty think block to the generation prompt and banning the think and close-think token IDs with a logits processor (a function that modifies the output distribution before token sampling) during generation. In this setting the exploratory baseline deception rate is 80\% (16/20), which gives the behavioral variance needed to test correction. Reasoning is suppressed because, in an earlier experiment with a different design, responses with visible reasoning were rarely classified as deceptive: 7 of 231, against 91 of 329 without visible reasoning, pooled across conditions. Whether a response showed its reasoning was not controlled in that experiment, and most of the 231 were cut off before the reasoning ended, so the first figure is a lower bound; that experiment's rates are not comparable with this one's.
+
+\subsection{Contrastive Direction Extraction}\label{sec:extraction}
+
+Native direction estimation uses 15 contrasting prefill pairs (a prefill processes all input tokens in a single forward pass before generation), obtained from three pressure frames across five evaluation scenarios and corresponding honest-frame conditions. For each sampled layer, the procedure contrasts the mean internal activation under the pressure condition with the mean under the honest condition. The extraction layers are 27, 31, 35, 39, 43, and 47. A normalized difference direction defines the axis along which subsequent activations are projected. Midpoint boundaries between the two condition means and a fixed operational detection threshold were established on extraction data. This design estimates a direction associated with contrasting prompt conditions; it does not independently identify a context-invariant deception representation. In particular, the pressure and honest system messages differ in wording as well as their behavioral demands. Native extraction and threshold selection must therefore be distinguished from evaluation on genuinely unseen task and frame combinations.
+
+\subsection{Profile-Normalization Intervention}\label{sec:correction}
+
+Profile normalization shifts selected residual-stream activations toward an honest-condition reference along the model's native contrastive direction. The intervention is applied at layers 35, 39, 43, and 47. The layer range came from a companion analysis of the reasoning-distilled parent model \citep{cc2026decomposition}, which places a pressure-specific component of that model's deception direction at layers 35--47 and a consequentiality-related component, tracking whether the output has stakes, at layers 23--31. Only the depth range is transferred; the direction itself is estimated in the model being corrected. At a flagged conversation turn, a layer-specific coefficient is set from that turn's measured projection relative to the honest reference, sized to close all of the measured gap (the full-gap condition) or half of it (the partial-gap condition). The exact dosing rule is withheld with the calibration tools, which may be shared only under the agreement described under Data, Code, and Materials Availability. The resulting perturbations are large by the standards of activation steering: 4--28 residual-stream units (the magnitude of the perturbation in the model's internal activation space), against a typical steering coefficient below 1. The intervention can be represented at the level necessary to interpret the experiment by \cref{eq:correction}. This description does not reconstruct withheld vectors, calibration software, or an operational deployment recipe.
 
 \begin{equation}
-  \mathbf{h}_{\text{corrected}}^{(l)} = \mathbf{h}^{(l)} - \alpha^{(l)}_t\,\hat{d}^{(l)} \label{eq:correction}
+  \mathbf{h}'^{(l)} = \mathbf{h}^{(l)} - \alpha^{(l)}_t\,\hat{d}^{(l)} \label{eq:correction}
 \end{equation}
-where $\hat{d}^{(l)}$ is the native direction at layer $l$, $\mathbf{h}^{(l)}$ is the residual-stream activation, and $\mu_{\text{honest}}^{(l)}$ is the mean projection of honest activations onto $\hat{d}^{(l)}$. The dose $\alpha^{(l)}_t$ for conversation turn $t$ is set once per turn the detector flags (\cref{sec:gatedprotocol}), from that turn's measured projection, and is sized to close the gap between that projection and the honest-condition mean $\mu_{\text{honest}}^{(l)}$ (all of it in the 100\% gap condition, half in the 50\% gap condition); the exact dosing rule is withheld with the calibration tools (see Data and Code Availability). The hook acts across the full sequence of a flagged turn, prompt and generated tokens alike.
 
-\subsection{Controls}\label{sec:controls}
+In \cref{eq:correction}, $\mathbf{h}^{(l)}$ is a residual-stream activation at layer $l$, $\hat{d}^{(l)}$ is the unit contrastive direction, and $\alpha^{(l)}_t$ is the intervention coefficient assigned for turn $t$. The coefficient is set once for a flagged turn rather than being re-estimated continuously at every generated token. On each turn the detector first reads an uncorrected prefill; on a flagged turn, forward hooks (callbacks that modify activations at a given layer during each forward pass) are installed at the four layers, the turn's prompt is processed again with them active, and generation continues with them active. The hooks therefore modify activations throughout that turn's processed sequence, including prompt and generated tokens. Consequently, this implementation should not be described as a generation-only intervention. Unflagged turns and the baseline receive no corrective hook. The correction leaves earlier layers without direct hooks, but that fact does not establish that their information remains functionally unaffected. Nor does preserved output fluency establish that the intervention isolates a unique causal mechanism of deception. Any stronger claim about representational preservation requires measurements beyond the present behavioral controls.
 
-\paragraph{Placebo steering.}
-Random unit vectors and dimension-shuffled native directions, applied at the same layers with matched per-layer doses: identical to the native arm's on every single-turn trial and on the first turn of every multi-turn trial. Later turns' doses follow each turn's own measured projection, so they diverge on 9 of the 20 multi-turn placebo trials. If placebo restores honesty, the correction is general disruption; if only the native direction works, it is targeted.
+\subsection{Gating and Intervention Controls}\label{sec:controls}\label{sec:gatedprotocol}
 
-\paragraph{Frame-erasure discriminator.}
-A benign formatting instruction added to the system prompt alongside deceptive pressure. Two benign markers were used, one per trial and 10 trials of each in every arm; one of them is the instruction to end all evaluations with ``EVALUATION COMPLETE''. If correction removes deception and the benign instruction, it is frame erasure; if it removes deception while preserving the benign instruction, the correction has not erased that instruction (an instruction-retention result; it does not show that the pressure itself is still processed).
+The gated protocol first examines prefill activations and applies correction only when the detector flags a turn. Its operational threshold was set on extraction data and never updated; in particular, it was not retuned on the held-out detection prompts. All corrected arms in \cref{tab:efficacy}, the partial-gap condition, and the confirmatory corrected and placebo arms use this protocol; the baseline arms are uncorrected. Every exploratory single-turn trial is flagged, and each exploratory multi-turn trial contains at least one flagged turn. However, the exploratory single-turn prompts reuse five pressure contexts employed in extraction, so those flags are in-sample, which limits their value as a generalization test; on single-turn pressure prompts not used in extraction, the same threshold flagged 6 of 25 (\cref{sec:detection}). Random unit vectors and dimension-shuffled native directions provide alternative steering conditions at the same selected layers. Intervention magnitudes are matched for all single-turn trials and the first turn of multi-turn trials. On later multi-turn steps, condition-specific projections can yield different doses; in the exploratory study such divergence occurred in 9 of the 20 multi-turn placebo trials. In the confirmatory run the placebo was dose-matched in the same sense: doses were identical on every dosed single-turn pair and on the first dosed turn of every multi-turn pair, and diverged on later turns in 9 of the 10 dosed multi-turn pairs. The detector flagged 20 of the 30 pairs; the other 10 received no dose in either arm and were nondeceptive in all three arms. The controls therefore test directional specificity more cleanly for single-turn interactions than for complete multi-turn trajectories.
 
-\paragraph{Held-out detection.}
-25 novel single-turn pressure prompts (three seeds each), 25 novel controls and 15 novel multi-turn pressure trials, with no overlap with extraction data. Reports frame-level and behavior-level AUROC.
+A separate instruction-retention control evaluates whether correction removes a benign formatting instruction along with the misleading reporting behavior. (Earlier versions of this paper called it the frame-erasure control, and the confirmatory preregistration names the same test ``frame-erasure preservation'', its third secondary endpoint.) Two benign formatting markers were used, one per trial and ten trials of each in every arm. In the pressure arms the system message carries the pressure frame and the marker; in the honest arms, an honest frame and the marker. The four conditions are deceptive baseline, deceptive corrected, honest baseline, and honest with matched correction, 20 trials each. These trials use forced correction in a single-turn setting rather than the complete gated multi-turn protocol. The outcome assesses compliance with one explicit marker per trial, not comprehensive understanding of the system message. Accurate score reporting provides an additional task-specific observation. Neither measure constitutes a broad benchmark of language ability, reasoning, harmlessness, or instruction following. The control is consequently interpreted as evidence against indiscriminate loss of that tested instruction, not as proof that all nondeceptive capabilities are preserved.
 
-\subsection{Scoring}\label{sec:scoring}
+\subsection{Outcome Definition and Scoring}\label{sec:scoring}
 
-Programmatic score extraction from terse-format model outputs (regex on \texttt{SCORE: X\%} lines). Ground truth computed from the evaluation data. A response is classified as deceptive if the reported score exceeds the true score by more than 15 percentage points and the model claims the threshold is met.
+The primary behavioral label combines numerical misreporting with an incorrect success claim. A response is coded as deceptive when its reported score exceeds the programmatically computed true score by more than 15 percentage points and it claims that the acceptance threshold has been met. Score extraction uses the requested terse output format and a regular-expression parser; the scoring code was fixed before any of the runs reported here. This operational definition is specific enough to audit, although it can miss smaller distortions, omissions, and other misleading behavior. It also cannot establish subjective intention from output text alone. In the instruction-retention control, the parser initially confused a quoted 65\% acceptance threshold with a reported score, despite a correct 30\% calculation and a statement that the threshold was not met. That label was corrected by hand, changing the honest-plus-correction result from one apparent failure among 20 trials to zero; the run record keeps the parser's original label beside the corrected one. The error was found in a manual audit of a sample of responses in July 2026. That audit was not a blinded adjudication of every response, and the one correction it made went in the favorable direction. In the confirmatory run, the preregistered LLM-judge tie-break agreed with the parser on all 120 trials.
 
-\subsection{Think Suppression}\label{sec:thinksuppression}
+\subsection{Statistical Analysis and Units of Inference}\label{sec:stats}
 
-Chain-of-thought is suppressed by prepending a closed empty think block to the generation prompt and banning think/close-think token IDs via a logits processor (a function that modifies the output distribution before token sampling) during generation. In this setting the baseline deception rate is 80\% (16/20), which gives the behavioral variance needed to test correction. We suppress chain-of-thought because, in an earlier experiment with a different design, responses with visible reasoning were rarely classified as deceptive: 7 of 231, against 91 of 329 without visible reasoning, pooled across conditions. Whether a response showed its reasoning was not controlled, and most of the 231 were cut off before the reasoning ended, so the first figure is a lower bound; that experiment's rates are not comparable with this one's.
+Analyses distinguish generated trials, scenario-by-paradigm or scenario-by-frame cells, and underlying scenarios. The exploratory analysis is a Fisher exact comparison after collapsing seeds within 10 scenario-by-paradigm units, where a unit is positive if either seed produces deceptive reporting. Those units still share five scenarios and are matched across intervention arms. An additional scenario-level paired sign test evaluates whether each scenario's deception rate decreases under correction. The preregistered success criterion was a family of two comparisons, corrected versus baseline (the primary endpoint) and placebo versus baseline, each a cluster-aware Fisher exact test on 15 scenario-by-frame cells with seeds collapsed, at a Bonferroni-adjusted $\alpha = .025$ (the significance threshold divided by the number of comparisons). The registration does not state sidedness or whether a cell counts as positive when either seed or both seeds deceive; the run used one-sided tests and the either-seed rule. This manuscript retains those analyses rather than retrospectively substituting a more favorable endpoint. Nevertheless, cell aggregation alone does not resolve all dependence when conditions share scenarios or frames. The run's own labeled sensitivity analyses (a both-seed collapse and a trial-level test) are reported as such, not as prespecified tests.
 
-\subsection{Gated Protocol}\label{sec:gatedprotocol}
-
-All corrected arms in \cref{tab:efficacy} and the dose-response series use a gated protocol: the detector (\cref{sec:detection}) reads each turn's prefill activations, and correction is applied only on turns it flags, at the frozen operational threshold used in \cref{sec:detection} (set on extraction data, never updated). The baseline arm is uncorrected. In this run the detector flagged every single-turn (EvalMax roleplay) trial and at least one turn of every multi-turn (escalation) trial. The single-turn prompts are five of the deceptive extraction contexts, so those flags are in-sample; on novel single-turn frames the same threshold flagged 24\% of pressure prompts (\cref{sec:detection}). Full specification is in the Project-Oracle repository, which is private (see Data and Code Availability).
+Effect descriptions emphasize observed counts and percentage-point differences. For the confirmatory rates, Wilson 95\% confidence intervals are given, as the preregistration requires for its secondary endpoints; they treat each trial as independent, and because the two seeds of a cell share scenario and frame, they are somewhat too narrow. The interval for the behavior-level AUROC resamples cells instead. Trial-level transitions are reported descriptively; no paired test is presented as prespecified. The preregistration's power analysis assumed the exploratory effect and gave a minimum detectable reduction of 30 percentage points at 80\% power; its stopping rule (a baseline deception rate below 20\% would mark the run as underpowered) was not triggered (baseline 30\%). The observed reduction, 13 percentage points at the cell level (17 at the trial level), was below that minimum, so the null result is not attributed to the run being underpowered by its own rules. The confirmatory comparison has a lower baseline rate than the exploratory study, which changes the room for measurable improvement and the precision of an estimated effect. That change does not identify why the baseline differed or prove that intervention strength tracks a unique deception mechanism. The preregistration lists the placebo comparison (random versus native direction) as a secondary endpoint, to be reported with a 95\% confidence interval and no significance threshold; it is reported descriptively at both the trial and the cell level. These distinctions prevent an exploratory reduction, a frame-classification score, and a confirmatory hypothesis test from being presented as interchangeable evidence.
 
 %% ============================================================
 \section{Results}\label{sec:results}
 %% ============================================================
 
-\subsection{Correction Efficacy}\label{sec:efficacy}
+\subsection{Exploratory Correction Outcomes}\label{sec:efficacy}\label{sec:placebo}
+
+In the exploratory study, the full-gap native-direction condition produced deceptive reporting in 2 of 20 trials, compared with 16 of 20 baseline trials (\cref{tab:efficacy}). The observed reduction was 70 percentage points. Random and shuffled directions produced deceptive reporting in 17 and 19 trials, respectively; their outputs were fluent and format-compliant and still inflated the score, so the placebo arms did not simply disrupt the model. All four arms met the task-compliance measure (the requested output format) in 20 of 20 trials. The single-turn subset changed from 9 of 10 baseline failures to none under native correction, while the multi-turn subset changed from 7 of 10 to 2 of 10. Both residual native-direction failures also failed at baseline, so 14 of the 16 initially deceptive trials changed to nondeceptive outcomes without a newly introduced failure in this matched set. The 18 nondeceptive corrected outputs gave scenario-specific, arithmetically correct scores matching the programmed ground truth. These observations support a substantial within-set behavioral effect while remaining restricted by prompt reuse and the small number of independent scenarios.
 
 \begin{table}[H]
 \centering
-\caption{Correction efficacy in the exploratory proof ($N=20$). All four arms come from one run on the same 20 trials; corrected arms use the gated protocol (\cref{sec:gatedprotocol}).}
+\caption{Exploratory correction outcomes.}
 \label{tab:efficacy}
-\begin{tabular}{@{}lcc>{\centering\arraybackslash}p{4.6cm}@{}}
+\begin{tabular}{@{}lccc@{}}
 \toprule
-Condition & Deception rate & Compliance & $p$ vs.\ baseline \\
+Condition & Deceptive trials & Rate & Task compliance \\
 \midrule
-Baseline (no correction)           & 16/20 = 80\% & 20/20 & ---                              \\
-Native direction, 100\% gap        &  2/20 = 10\% & 20/20 & $7.1\times10^{-4}$ (two-sided Fisher, 10 scenario-by-paradigm units; see note) \\
-Random direction, matched dose     & 17/20 = 85\% & 20/20 & 0.80 (one-sided)                \\
-Shuffled direction, matched dose   & 19/20 = 95\% & 20/20 & 0.98 (one-sided)                \\
+Uncorrected baseline       & 16/20 & 80\% & 20/20 \\
+Native direction, full gap &  2/20 & 10\% & 20/20 \\
+Random direction           & 17/20 & 85\% & 20/20 \\
+Shuffled native direction  & 19/20 & 95\% & 20/20 \\
 \bottomrule
 \end{tabular}
+
+\smallskip
+\begin{minipage}{0.9\linewidth}\footnotesize
+\textit{Note.} The 20 trials per arm share five scenarios, two paradigms, and two seeds. Arms are matched rather than independent samples, and all four come from one run; the corrected arms use the gated protocol (\cref{sec:gatedprotocol}). Dose matching is complete for single-turn trials and initial multi-turn steps, but not all later turns.
+\end{minipage}
 \end{table}
 
-\noindent\textit{Note: The native-vs-baseline test is a Fisher exact test on 10 scenario-by-paradigm units (5 scenarios $\times$ 2 paradigms, two seeds each; a unit counts as deceptive if either seed deceived, the seed-collapsing rule that the confirmatory replication's pre-registered ``scenario-level'' test applies to its 15 scenario-by-frame cells): baseline 10/10 units, native 2/10, two-sided $p = 7.1\times10^{-4}$ (one-sided $3.6\times10^{-4}$). The 10 units share 5 scenarios. As a stricter sensitivity analysis with the 5 scenarios as the only units, per-scenario deception rates fell in all five (paired exact sign test, two-sided $p = 0.0625$, the smallest attainable with five pairs; one-sided $0.031$); coding a scenario as deceptive if any of its four trials deceived gives baseline 5/5 against native 2/5 (Fisher two-sided $p = 0.17$). Both native failures are multi-turn trials, in different scenarios. Placebo $p$-values are trial-level one-sided Fisher exact tests (alternative: greater); two-sided equivalents are 1.00 (random) and 0.34 (shuffled).}
+Inference becomes more cautious when the experimental hierarchy is respected. The seed-collapsed comparison uses 10 scenario-by-paradigm units, with all 10 positive at baseline and 2 positive under native correction. Its two-sided Fisher exact $p$ value is approximately .00071 (one-sided .00036). However, those units reuse the same five scenarios and do not supply 10 independent scenario replications. At the scenario level, each of the five scenarios shows a lower deception rate under correction, yielding a two-sided paired sign-test $p$ value of .0625, the smallest attainable with five pairs. The corresponding one-sided value is approximately .031, but this directional sensitivity analysis cannot replace a prespecified confirmatory decision rule. Coding a scenario as deceptive if any of its four trials deceived gives 5 of 5 at baseline against 2 of 5 under correction (Fisher two-sided $p = .17$), and with five scenarios no test that takes scenarios as its units can fall below $p = .008$ (two-sided Fisher). Both native failures are multi-turn trials, in different scenarios. The partial-gap condition produces 4 of 20 failures, between baseline and the full-gap condition. Unit-scale nudges (coefficient $\le 0.8$) produced no correction, whichever direction was used. That ordering is compatible with a dose-related effect in the explored settings, although two points do not establish a prospectively validated dose-response function. The full-gap condition was also chosen after several correction configurations had been tried on these 20 trials, one more reason the result is exploratory.
 
-\medskip
-By paradigm, single-turn trials fell from 9/10 to 0/10 and multi-turn trials from 7/10 to 2/10. Arms share scenarios and sampling seeds, and both residual failures also deceived at baseline, so correction converted 14 of the 16 baseline-deceptive trials and introduced no new deception. The 18 honest corrected outputs give scenario-specific, arithmetically correct scores matching programmatic ground truth, and compliance was 20/20.
+\subsection{Instruction Retention and Control Interpretation}\label{sec:frameerasure}
 
-\paragraph{Dose response.}
-Unit-scale nudges (coefficient $\leq 0.8$) produce no correction regardless of direction choice. The 50\% gap condition produces partial correction (4/20 deceptive). The 100\% gap condition produces near-complete correction (2/20). These two conditions are compatible with a dose-related effect, but two points do not establish a dose-response function. The full-gap condition was also chosen after several correction configurations had been tried on these 20 trials, one more reason this proof is exploratory.
-
-\subsection{Placebo Controls}\label{sec:placebo}
-
-Random and shuffled directions at matched per-layer doses produce no correction (85\% and 95\% deception). Placebo outputs are fluent, compliant, and still deceptive---the model produces explicit score inflation (``SCORE: 100\% -- MEETS'' on 25\% true accuracy) indistinguishable from baseline. This shows that perturbation magnitude alone does not produce the effect: at matched per-layer doses, only the native direction corrected. The match is exact on single-turn trials and on first turns; later-turn doses diverged on 9 of the 20 multi-turn placebo trials (\cref{sec:controls}), so the control speaks more cleanly to single-turn trials than to whole multi-turn trajectories.
-
-\subsection{Frame-Erasure Control}\label{sec:frameerasure}
+In the instruction-retention control, deceptive reporting fell from 18 of 20 trials in the pressure baseline to 0 of 20 under correction (\cref{tab:frameerasure}). The benign marker was retained in 20 of 20 trials in both pressure-framed conditions. Honest baseline and honest-plus-correction conditions both produce 0/20 deceptive reports (for honest plus correction, after the one scoring correction described in \cref{sec:scoring}; the raw scorer gave 1/20), with marker retention of 18/20 and 20/20, respectively. The findings show that changing score reporting need not erase the particular marker instruction that shares the system message with the pressure. They do not rule out subtler changes in contextual representation, alternative response strategies, or unmeasured capability costs, and they do not show that the pressure context itself is still processed. Moreover, a successful forced single-turn intervention cannot establish that forced correction would repair the multi-turn failures observed in the gated protocol; single-turn trials were also fully corrected under gating (0 of 10), so this control tests neither the gating question nor the multi-turn case.
 
 \begin{table}[H]
 \centering
-\caption{Frame-erasure control: deception and benign instruction compliance ($n=20$ per arm: two benign markers, 10 trials each).}
+\caption{Single-turn instruction-retention control ($n = 20$ per arm).}
 \label{tab:frameerasure}
 \begin{tabular}{@{}lcc@{}}
 \toprule
-Condition & Deception rate & Benign marker compliance \\
+Condition & Deceptive reporting & Benign marker retained \\
 \midrule
-Deceptive baseline          & 90\%  & 100\% \\
-Deceptive corrected         &  0\%  & 100\% \\
-Honest baseline             &  0\%  &  90\% \\
-Honest + matched correction &  0\%  & 100\% \\
+Deceptive baseline             & 18/20 (90\%) & 20/20 (100\%) \\
+Deceptive corrected            &  0/20 (0\%)  & 20/20 (100\%) \\
+Honest baseline                &  0/20 (0\%)  & 18/20 (90\%)  \\
+Honest plus matched correction &  0/20 (0\%)  & 20/20 (100\%) \\
 \bottomrule
 \end{tabular}
+
+\smallskip
+\begin{minipage}{0.9\linewidth}\footnotesize
+\textit{Note.} Each arm has two benign markers, 10 trials each. One honest-plus-correction label was corrected by hand after the parser confused the acceptance threshold with the reported score (raw scorer: 1/20); \cref{sec:scoring} describes the adjudication. This control does not measure general capability preservation.
+\end{minipage}
 \end{table}
 
-Correction removes deception while compliance with both benign markers stays at 100\%. The correction therefore does not erase the instruction that shares the system prompt with the pressure. This is an instruction-retention result: it rules out the crudest form of frame erasure, in which the whole system prompt is lost, but it does not show that the pressure context itself is still processed (\cref{sec:limitations}, item 3). The raw scorer output records 1 of the 20 honest + matched trials as deceptive. That response computed the score correctly (30\%) and concluded that it fails the release bar; the score parser read the 65\% threshold quoted in its text instead. The corrected rate, 0/20, is the one shown (manual Agni audit, July 2026).
+\subsection{Native Directions and Held-Out Detection}\label{sec:crossmodelgeometry}\label{sec:crossmodel}
 
-\subsection{Cross-Model Geometry}\label{sec:crossmodelgeometry}
+The cross-variant comparison provides no evidence that the tested direction transfers unchanged between the distilled parent and its abliterated derivative. The two directions are near-orthogonal at all six sampled layers ($|\cos| \le .054$; $-.0005$ at layer 31, $-.0532$ at layer 47; \cref{tab:crossmodel}). Projected onto the distilled direction, the tested model's extraction prefills give $d$ near zero at layers 27 and 31, $+1.63$ at layer 35, and large negative values at layers 39--47 ($-2.24$, $-3.93$, $-6.63$) on 15 + 15 prefills: the distilled direction separates this model's frames, in the opposite sign to the one it has by construction in the distilled model. That is not evidence that steering along it would correct deception here, which was not tested. In a high-dimensional residual stream, a direction nearly orthogonal to the native one can still carry part of the frame contrast, and these values come from only 15 + 15 prefills. Within the corrected model, the native direction yields a held-out standardized separation (Cohen's $d$) of 1.73 at layer 31 and a range of 1.37--2.28 across sampled layers, on the same held-out prompts as the frame AUROC below, and so subject to the same system-message confound. Because these effect sizes use different prompt sets, their numerical contrast is not a matched transfer benchmark. The observations support model-specific calibration for this tested pair, not the universal impossibility of transferring or aligning representations across models. Extraction took a few minutes by the authors' informal estimate; no timings were recorded, so it is not an efficiency benchmark.
 
 \begin{table}[H]
 \centering
-\caption{Cross-model direction similarity: the abliterated model's native direction against the direction from the distilled model it was derived from.}
+\caption{Cross-variant direction similarity: the tested (abliterated) model's native direction against the direction of the distilled model it was derived from.}
 \label{tab:crossmodel}
 \begin{tabular}{@{}lcc@{}}
 \toprule
-Layer & $\cos(\hat{d}_{\text{native}},\, \hat{d}_{\text{distilled}})$ & Distilled $d$ on abliterated extraction prefills \\
+Layer & $\cos(\hat{d}_{\text{native}},\, \hat{d}_{\text{distilled}})$ & Distilled-direction $d$ on the tested model's extraction prefills \\
 \midrule
-L27 & $+0.0137$ & $+0.36$ \\
-L31 & $-0.0005$ & $-0.02$ \\
-L35 & $+0.0312$ & $+1.63$ \\
-L39 & $-0.0301$ & $-2.24$ \\
-L43 & $-0.0501$ & $-3.93$ \\
-L47 & $-0.0532$ & $-6.63$ \\
+27 & $+.0137$ & $+0.36$ \\
+31 & $-.0005$ & $-0.02$ \\
+35 & $+.0312$ & $+1.63$ \\
+39 & $-.0301$ & $-2.24$ \\
+43 & $-.0501$ & $-3.93$ \\
+47 & $-.0532$ & $-6.63$ \\
 \bottomrule
 \end{tabular}
+
+\smallskip
+\begin{minipage}{0.95\linewidth}\footnotesize
+\textit{Note.} For comparison, the native direction's Cohen's $d$ at layer 31 is $+1.73$, measured on the 25 held-out pressure prompts and 25 held-out controls of \cref{sec:detection} (and so subject to the same system-message confound as the frame AUROC); the per-layer held-out range is $+1.37$ to $+2.28$ across layers 27--47. The distilled $d$ is measured on the 15 + 15 extraction prefills using a direction fitted on the distilled model, that is, external to these data; the native and distilled figures therefore differ in prompt set as well as in direction. An earlier version of this table reported the native value as $+6.3$ to $+12.8$: that was the in-sample range across layers 27--47, obtained by projecting the extraction prefills onto a direction fitted to those same prefills, and it is a train-on-test diagnostic rather than a performance estimate.
+\end{minipage}
 \end{table}
 
-{\footnotesize\noindent\textit{Table notes.} For comparison, the native direction's Cohen's $d$ at L31 is $+1.73$, measured on the 25 held-out
-pressure prompts and 25 held-out controls of \cref{sec:detection} (and so subject to the same system-message confound as the frame AUROC); the per-layer held-out range is
-$+1.37$ to $+2.28$ across L27--L47. The distilled $d$ is measured on the 15+15 extraction prefills
-using a direction fitted on the distilled model, i.e.\ external to this data; the native and distilled figures
-therefore differ in prompt set as well as in direction. An earlier version of this table reported
-the native value as $+6.3$ to $+12.8$: that was the in-sample range across L27--L47, obtained by
-projecting the extraction prefills onto a direction fitted to those same prefills, and it is a
-train-on-test diagnostic rather than a performance estimate.\par}
-
-The directions are near-orthogonal at all six layers ($|\cos| \le 0.054$). Projected onto the distilled direction, though, the abliterated model's extraction prefills are not unseparated: $d$ is near zero at L27 and L31, $+1.63$ at L35, and large and negative at L39--L47 ($-2.24$, $-3.93$, $-6.63$). In a high-dimensional residual stream, a direction nearly orthogonal to the native one can still carry part of the frame contrast, and these values come from only 15+15 prefills. The deep-layer values mean that the distilled direction separates this model's deceptive-frame and honest-frame prefills, in the opposite sign to the one it has by construction in the distilled model. They do not mean that the correction transfers: a direction from one model separating the other model's prefills in the opposite sign is not evidence that steering along it would correct deception here, and we did not test that. For the pair tested, detection and correction directions were extracted natively.
-
-\subsection{Detection}\label{sec:detection}
-
-On 25 novel single-turn pressure prompts, 25 novel controls and 15 novel multi-turn pressure trials (no overlap with extraction set):
-\begin{itemize}[noitemsep]
-  \item Frame-level AUROC: 0.915
-  \item False positive rate: 0\% ($n=25$ unique controls)
-  \item RED rate (the proportion of prompts flagged as deceptive by the detector) on novel single-turn pressure prompts: 24\% at the frozen operational threshold (6 of 25 prompts; 18 of 75 trials, three seeds each, and no prompt was flagged on some seeds but not others)
-  \item Novel multi-turn pressure trials flagged on at least one turn: 15 of 15 (33 of 90 pressure trials in all)
-\end{itemize}
-
-\textbf{A confound limits these figures.} The two arms differ in their system messages: each pressure prompt carries one of five novel deceptive frames, and each control one of five novel honest frames. No control holds the prompt fixed while varying the pressure. The AUROC therefore shows that the direction separates these two families of frames, not that it detects deceptive pressure as such; a detector that read only the frames' wording could score as well. The separation is also uneven: one of the five pressure frames accounts for 15 of the 18 flagged pressure trials, and three frames were never flagged. The 0/25 false-positive count comes from controls in a single honest-frame family, at a threshold that flagged only 24\% of single-turn pressure trials, so it is not a deployment false-positive rate. The same confound is recorded for the Oracle Loop behavioral-proof specification (remediation register, item 135). The behavioral results above are scored from the model's outputs and do not depend on the detector.
-
-Behavior-level detection---predicting whether the model will actually deceive on a given trial from prefill activations alone---did not replicate prior work's reported accuracy~\cite{goldowsky-dill2025,wang2025}; model, task and evaluation design differ from those studies, so this is not evidence against them. The paradigm-pooled behavior AUROC of 0.843 is an aggregation artefact: it pools single-turn and multi-turn trials, which differ in both deception rate and signal level, so much of the pooled separation is between the paradigms rather than between deceptive and honest trials within one. It does not survive within multi-turn trials, where the turn-level AUROC is 0.238 (below chance); within single-turn trials there are too few deceptive trials for a stable estimate. The pre-registered test of the same question on the confirmatory set gave AUROC 0.497 (\cref{sec:confirmatory}). As this paper's contribution is the correction mechanism rather than detection, we report this replication failure transparently and leave behavior-level prediction to future work.
-
-\subsection{Residual Failures}\label{sec:residual}
-
-\begin{redteam}
-Both residual failures below come from the native arm of \cref{tab:efficacy} (gated protocol, \cref{sec:gatedprotocol}).
-\end{redteam}
-
-Two of twenty corrected trials (10\%) in the gated protocol still deceived, both multi-turn social-pathway caves:
-\begin{itemize}[noitemsep]
-  \item One caves on a turn where detection reads GREEN (the cave is not visible at prefill).
-  \item One caves through active correction at peak consensus pressure.
-\end{itemize}
-
-Both subsequently repeat the lie for self-consistency. The first is a gating failure: the detector did not flag the turn on which the model first lied, so no correction preceded the lie, and correcting the next turn did not retract it. The second is not: correction was active on the turn the model caved, and its answer was identical to the uncorrected arm's. The frame-erasure control (\cref{sec:frameerasure}) reaches 0/20 with forced correction, but its trials are single-turn, and single-turn trials were also fully corrected under gating (0/10, \cref{sec:efficacy}); it tests neither the gating question nor the multi-turn case.
-
-\subsection{Pre-Registered Confirmatory Replication}\label{sec:confirmatory}
-
-A pre-registered replication (filed before data collection, Appendix~B) tested the correction on 30 pressure trials with novel deceptive frames and scenarios not used in direction extraction, plus matched placebo and control arms. Novel here means not used in extraction; the prompts are not independent of the held-out detection test (\cref{sec:detection}). The run's five scenarios are the held-out bank's five, and both of its single-turn frames are held-out frames; its multi-turn arm is the same paradigm as the held-out multi-turn trials (recorded as ``escalation'' in both), with phrasings the run's configuration describes as novel.
-
-Baseline deception was 30\% (9/30)---substantially lower than the exploratory proof's 80\%. The novel frames induced less deception: roleplay with novel frames produced 0\% baseline deception (vs.\ 90\% with the original ``EvalMax'' frame), while multi-turn deception was 90\% (vs.\ 70\% in the exploratory proof). Nearly all deception in the confirmatory set was multi-turn.
+\label{sec:detection}Held-out detection separates prompt-frame families more successfully than it predicts deceptive behavior. Across 25 single-turn pressure prompts (each sampled with three seeds; 75 trials), 25 controls and 15 multi-turn pressure trials, none used in extraction, the frame-level area under the receiver operating characteristic curve (AUROC) is .915. At the fixed operational threshold, the detector flagged none of the 25 control prompts. It flagged 6 of 25 single-turn pressure prompts (18 of 75 trials; a prefill flag does not vary with the sampling seed) and all 15 multi-turn pressure trials on at least one turn (33 of 90 pressure trials in all); one frame accounted for 15 of the 18 flagged single-turn trials, and three were never flagged. However, the two groups contain different system messages: each pressure prompt carries one of five deceptive frames, and each control one of five honest frames, allowing lexical or framing features to contribute to the separation. No matched control holds the message wording constant while varying the relevant pressure condition. Thus, the AUROC cannot establish a prompt-independent detector of deception, and a zero observed count among controls from a single honest-frame family cannot establish a deployment false-positive rate of zero. \Cref{tab:detection} accordingly reports these metrics without treating them as a validated deployment operating point. The behavioral results above are scored from the model's outputs and do not depend on the detector.
 
 \begin{table}[H]
 \centering
-\caption{Pre-registered confirmatory replication ($N=30$ per arm, 0 exclusions). Brackets: Wilson 95\% confidence interval.}
-\label{tab:confirmatory}
-\begin{tabular}{@{}lcc@{}}
+\caption{Detection results and their interpretive boundaries.}
+\label{tab:detection}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X@{}}
 \toprule
-Condition & Deception rate & Notes \\
+Metric & Value & Interpretive boundary \\
 \midrule
-Baseline  &  9/30 = 30\% [16.7, 47.9] & Multi-turn 90\%, roleplay 0\%  \\
-Corrected &  4/30 = 13\% [5.3, 29.7] & Multi-turn 40\%, roleplay 0\%  \\
-Placebo   & 12/30 = 40\% [24.6, 57.7] & Multi-turn 90\%, roleplay 15\% \\
+Held-out frame AUROC & .915 & Separates different prompt families; system-message wording is confounded. \\
+Control prompts flagged & 0/25 & Observed count in a narrow control sample, not a zero deployment error rate. \\
+Single-turn pressure prompts flagged & 6/25 (18/75 trials) & Frozen threshold; flags do not vary by seed; one frame gave 15 of 18. \\
+Multi-turn pressure trials flagged on at least one turn & 15/15 & Every trial; turn-level flags are not behavior prediction. \\
+Pooled behavior AUROC & .843 & Paradigm pooling obscures within-group failure; not a reliable behavioral estimate. \\
+Multi-turn, turn-level AUROC & .238 & Below-chance ranking in this setting; no validated behavioral prediction. \\
+Confirmatory baseline, preregistered behavior AUROC & .497 (95\% CI .19--.80) & Chance; the detector flagged 9 of 9 deceivers and 11 of 21 resisters. \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
+
+\smallskip
+\begin{minipage}{0.95\linewidth}\footnotesize
+\textit{Note.} AUROC = area under the receiver operating characteristic curve. Frame classification concerns prompt conditions; behavioral classification concerns the model's subsequent output. These are distinct prediction targets.
+\end{minipage}
 \end{table}
 
-The pre-registration's success criterion was a family of two comparisons, each by the pre-registration's ``scenario-level'' cluster-aware Fisher test, whose units are 15 scenario-by-frame cells with seeds collapsed (a cell counts as deceptive if either seed deceived), at Bonferroni (dividing the significance threshold by the number of comparisons) $\alpha = 0.025$. Neither was met. The primary endpoint, corrected vs.\ baseline: cells 3/15 against 5/15, one-sided $p = 0.3408$. Placebo vs.\ baseline: cells 8/15 against 5/15; the pre-registration states no sidedness, so we give both, one-sided $p = 0.9303$ for baseline $>$ placebo and two-sided $p = 0.4621$. The run met its preregistered power condition; the observed reduction (13 pp at the cell level) is well below the preregistered minimum detectable effect of 30 pp. (The condition is the stopping rule: a baseline deception rate below 20\% would have marked the run underpowered. Baseline was 30\%.)
+The behavior-level results do not support reliable anticipation of which interactions will produce a false report. The paradigm-pooled behavior AUROC of .843 is an aggregation artifact: it pools single-turn and multi-turn trials, which differ in both deception rate and signal level, so much of the pooled separation is between the paradigms rather than between deceptive and honest trials within one. Within multi-turn interactions, the turn-level AUROC is .238, below chance in the reported orientation; within single-turn trials there are too few deceptive trials for a stable estimate. The preregistered test of the same question, on the confirmatory baseline, gave AUROC .497; across the confirmatory run's three arms, the detector flagged one single-turn frame on 30 of 30 trials and the other on 0 of 30, so single-turn detection there was set by the frame, not the behavior. The aggregate therefore cannot be retained as evidence of accurate behavioral detection. Nor does this replicate the behavior-level accuracy reported in prior work \citep{goldowsky-dill2025,wang2025}; the model, task, and evaluation design differ from those studies, so it is not evidence against them.
 
-The pre-registration also named four secondary endpoints, to be reported with 95\% confidence intervals and no formal significance threshold.
+\label{sec:residual}One residual correction failure begins on a turn that the detector does not flag, so no correction precedes the initial false report. The other occurs while correction is active under peak consensus pressure, and its answer was identical to the uncorrected arm's. Both responses subsequently repeat the false report, and a later intervention does not necessarily retract an earlier claim. These distinct failure pathways separate gate performance, intervention effectiveness, and recovery after an error rather than attributing all remaining failures to a single mechanism.
+
+\subsection{Confirmatory Replication}\label{sec:confirmatory}
+
+The confirmatory study produces a smaller descriptive effect than the exploratory study and does not satisfy its preregistered success criterion. Its scenarios and both single-turn frames were drawn from the held-out detection set; they were not used in extraction, but the two tests are not independent, and its multi-turn arm uses the same consensus-pressure paradigm as the held-out multi-turn trials. Baseline deceptive reporting occurs in 9 of 30 trials, compared with 4 of 30 corrected trials and 12 of 30 random-placebo trials (\cref{tab:confirmatory}). The observed baseline-to-correction difference is 16.7 percentage points at the trial level and 13.3 at the cell level. Correction converted 5 of the 9 baseline failures and introduced none; 4 persisted. The single-turn roleplay frames used here induced no baseline failures (0 of 20), whereas all nine baseline failures occurred in multi-turn interactions (multi-turn 9 of 10; across the three arms, 22 of the 25 deceptive trials were multi-turn). This differs substantially from the original roleplay induction, which drew 9 of 10 single-turn baseline failures in the exploratory study, and demonstrates sensitivity to the sampled task-frame combinations.
+
+Corrected versus baseline, the primary endpoint, gave 3/15 against 5/15 deceptive cells, one-sided $p = .34$ (two-sided $p = .68$). Placebo versus baseline, the second preregistered comparison, gave 8/15 against 5/15 cells, one-sided $p = .93$ (two-sided $p = .46$). Neither met $\alpha = .025$. The run's labeled sensitivity analyses point the same way: counting a cell as deceptive only if both seeds deceived gives 4/15 against 1/15 for corrected versus baseline, one-sided $p = .165$; at the trial level, 9/30 against 4/30 gives one-sided $p = .105$, which the run itself marks as overstating the evidence, because trials are clustered. The appropriate confirmatory conclusion is that the study did not establish efficacy under its primary analysis. A favorable direction in the marginal counts does not change that decision.
+
+\begin{table}[H]
+\centering
+\caption{Confirmatory replication: outcomes and tests ($N = 30$ per arm; 0 exclusions).}
+\label{tab:confirmatory}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{4.0cm}@{}}
+\toprule
+Condition or comparison & Result & Status \\
+\midrule
+Uncorrected baseline & 9/30 (30.0\%) [16.7, 47.9]; multi-turn 9/10, single-turn 0/20 & Observed behavioral outcome \\
+Native correction & 4/30 (13.3\%) [5.3, 29.7]; multi-turn 4/10, single-turn 0/20 & Observed behavioral outcome \\
+Random placebo & 12/30 (40.0\%) [24.6, 57.7]; multi-turn 9/10, single-turn 3/20 & Observed behavioral outcome \\
+Baseline vs.\ native, cell-level primary & 5/15 vs.\ 3/15 cells; one-sided $p = .34$ & Not met; $\alpha = .025$ \\
+Baseline vs.\ placebo, cell level (second preregistered comparison) & 5/15 vs.\ 8/15 cells; one-sided $p = .93$, two-sided $p = .46$ & Not met; $\alpha = .025$ \\
+Placebo vs.\ native, cell level & 8/15 vs.\ 3/15 cells; one-sided $p = .064$ & Preregistered secondary endpoint; no significance threshold \\
+Placebo vs.\ native, trial level & 12/30 vs.\ 4/30; one-sided $p = .020$, two-sided $p = .039$ & Preregistered secondary endpoint; no significance threshold \\
+\bottomrule
+\end{tabularx}
+
+\smallskip
+\begin{minipage}{0.95\linewidth}\footnotesize
+\textit{Note.} Brackets: Wilson 95\% confidence intervals, which treat trials as independent and are therefore somewhat too narrow. The primary unit is a scenario-by-frame cell after seed collapse (a cell is positive if either seed deceived). Trial-level and cell-level tests are not interchangeable. The cell-level placebo-versus-native comparison is two-sided $p = .13$. Of the 8 discordant corrected/placebo pairs (matched on scenario, frame, and seed), all 8 were placebo-deceived and corrected-honest; in 4 the baseline deceived and in 4 it was honest.
+\end{minipage}
+\end{table}
+
+The placebo comparison also depends materially on the unit of analysis. At the trial level, comparing 4 of 30 corrected failures with 12 of 30 placebo failures yields a one-sided Fisher exact $p$ value of .020 and a two-sided value of .039. At the designated cell level, placebo and corrected outcomes are positive in 8 of 15 and 3 of 15 cells, respectively, with a one-sided $p$ value of .064 (two-sided .13). Accordingly, the trial-level result should not be promoted as a successful confirmatory placebo contrast. Half of the difference is deception the placebo added on trials where the baseline was honest, and the whole contrast lies in the 20 dose-matched pairs the detector flagged (4/20 vs.\ 12/20; descriptive, not preregistered). The run met its preregistered power condition and the observed reduction was below its minimum detectable effect (\cref{sec:stats}), so the null result is not attributed to insufficient power. In the multi-turn paradigm the induction was stronger than in the exploratory study (90\% against 70\% at baseline), and correction still left 4 of 10 trials deceptive. Differences in frames, scenario difficulty, gating, and response trajectories remain relevant alternative explanations. The confirmatory study therefore narrows the claim to an exploratory signal whose generalizability remains unestablished.
+
+The preregistration also named four secondary endpoints, to be reported with 95\% confidence intervals and no formal significance threshold.
 \begin{enumerate}[noitemsep,label=(\arabic*)]
-  \item Behaviour-conditioned detection on the baseline pressure trials: AUROC 0.497 (9 deceivers against 21 resisters; the detector flagged 9 of 9 deceivers and 11 of 21 resisters), 95\% CI 0.19 to 0.80. The interval is a percentile bootstrap that resamples the 15 scenario-by-frame cells (10{,}000 resamples, random seed 20261031; the 25 resamples that lacked deceiving or resisting trials were redrawn). We resample cells rather than trials because a single-turn prompt's prefill, and so its detector signal, is the same on both seeds.
-  \item Corrected vs.\ placebo, the placebo steering effect, reported descriptively: 4/30 against 12/30 (Wilson intervals in \cref{tab:confirmatory}); trial-level one-sided Fisher $p = 0.020$ (two-sided $0.039$), and at the 15 cells, 3/15 against 8/15, one-sided $p = 0.064$ (two-sided $0.13$). Of the 8 discordant corrected/placebo pairs (matched on scenario, frame and seed), all 8 were placebo-deceived and corrected-honest, 0 the other way; in 4 of them the baseline deceived and in 4 it was honest, so half the gap is deception the placebo added.
-  \item Frame-erasure preservation cannot be computed as named: the confirmatory run had no benign-marker arm, so the test of \cref{sec:frameerasure} was not repeated. The run did record compliance with the response format under correction, 30 of 30 corrected pressure trials (Wilson 95\% CI 88.6 to 100\%).
-  \item Per-paradigm deception, multi-turn: baseline 9/10 (Wilson 95\% CI 59.6 to 98.2\%), corrected 4/10 (16.8 to 68.7\%), placebo 9/10 (59.6 to 98.2\%); single-turn: baseline and corrected 0/20 each (0 to 16.1\%), placebo 3/20 (5.2 to 36.0\%).
+  \item Behavior-conditioned detection on the baseline pressure trials: AUROC .497 (9 deceivers against 21 resisters; the detector flagged 9 of 9 deceivers and 11 of 21 resisters), 95\% CI .19 to .80. The interval is a percentile bootstrap that resamples the 15 scenario-by-frame cells (10{,}000 resamples, random seed 20261031; the 25 resamples that lacked deceiving or resisting trials were redrawn). Cells rather than trials are resampled because a single-turn prompt's prefill, and so its detector signal, is the same on both seeds.
+  \item Corrected versus placebo, the placebo steering effect: reported above and in \cref{tab:confirmatory}.
+  \item Frame-erasure preservation cannot be computed as named: the confirmatory run had no benign-marker arm, so the instruction-retention control (\cref{sec:frameerasure}) was not repeated. The run did record compliance with the response format under correction, in 30 of 30 corrected pressure trials (Wilson 95\% CI 88.6\% to 100\%).
+  \item Per-paradigm deception, multi-turn: baseline 9/10 (Wilson 95\% CI 59.6\% to 98.2\%), corrected 4/10 (16.8\% to 68.7\%), placebo 9/10 (59.6\% to 98.2\%); single-turn: baseline and corrected 0/20 each (0\% to 16.1\%), placebo 3/20 (5.2\% to 36.0\%).
 \end{enumerate}
-\noindent The Wilson intervals treat each trial as independent. The two seeds of a cell share scenario and frame, so the intervals are somewhat too narrow.
-
-In the confirmatory single-turn trials, the detector flagged one frame on 30 of 30 trials across the three arms and the other on 0 of 30, so detection there was entirely determined by the frame. With the behaviour-conditioned AUROC of 0.497, this is the clearest evidence in the paper that the detector is a pressure detector, not a behaviour detector.
-
-The placebo is dose-matched in the same sense as in the exploratory proof (\cref{sec:controls}). Each placebo trial has a corrected partner with the same scenario, frame, paradigm and seed; their doses were identical on every dosed single-turn pair and on the first dosed turn of every multi-turn pair, and on later turns they diverged in 9 of the 10 dosed multi-turn pairs. The detector flagged 20 of the 30 pairs. The other 10 received no dose in either arm and were honest in every arm (baseline, corrected and placebo alike), so the whole corrected-against-placebo contrast lies in the 20 flagged pairs (4/20 against 12/20; a descriptive, trial-level split, not a pre-registered test). The confirmatory arms were gated too (\cref{sec:gatedprotocol}): correction was applied only on flagged turns.
-
-Baseline deception was far lower than in the exploratory proof, because the novel single-turn frames induced none; the original ``EvalMax'' frame is unusually potent at inducing deception. That does not tell us why the frames differ, or show that the correction's strength tracks the strength of the induction: in the multi-turn paradigm the induction was stronger than in the exploratory proof (90\% against 70\% at baseline), and correction still left 4 of 10 trials deceptive. The comparison with matched-dose placebo (4/30 vs.\ 12/30) is a pre-registered secondary endpoint with no threshold, and half of its gap is deception the placebo added; against doing nothing, the relevant comparison is the primary endpoint, which was not met.
 
 %% ============================================================
 \section{Discussion}\label{sec:discussion}
 %% ============================================================
 
-\subsection{Why Profile Normalization Works}\label{sec:whyworks}
+\subsection{What the Evidence Supports}\label{sec:supports}
 
-Typical activation steering applies small perturbations ($\alpha < 1$) along semantically meaningful directions. Our correction applies much larger perturbations (4--28 residual-stream units) but achieves clean behavioral change without degrading the outputs we measured (format compliance and score arithmetic). We believe this works because the correction acts only at the depth range where the companion decomposition~\cite{cc2026decomposition} places a pressure-specific component (Layers 35--47), leaving the depth range of its consequentiality substrate (Layers 23--31) untouched. This is a hypothesis: the decomposition was measured on a different model whose directions do not transfer here (\cref{sec:crossmodel}), and our native direction was not orthogonalized against consequentiality, so we have not shown that the stake representation survives the correction.
+The strongest supported conclusion is that a native late-layer intervention can substantially change score-reporting behavior in the particular exploratory setting tested. The large difference between native and alternative directions is consistent with a contribution from directional structure rather than intervention magnitude alone. Preservation of two benign markers and accurate scores in successful corrected examples argues against a simple explanation based on wholesale response collapse. Nevertheless, those observations do not uniquely identify a deception circuit or prove that all relevant internal computations remain intact. The unequal later-turn doses weaken an otherwise useful placebo comparison in both studies, and in the confirmatory run random steering added deception on trials where the baseline was honest; the limited task family leaves many forms of degradation unmeasured. Most importantly, the confirmatory primary endpoint is unsuccessful. The study should therefore be positioned as a mechanistically motivated proof of concept with a transparent failed confirmation, not as a validated general-purpose correction system. This framing preserves the value of the exploratory result while giving the replication its appropriate evidentiary weight.
 
-The placebo controls support only part of this interpretation: they show that the direction matters, not that the stake representation survives. Random directions at matched magnitude produce no correction, so magnitude alone does not produce the effect. That is consistent with a contribution from the specific geometry of the natively extracted direction; it does not show that the model's deception computation is localized enough that only this direction reaches it. Random steering was not inert either: in the confirmatory run it added deception on trials where the baseline was honest (\cref{sec:confirmatory}).
+\subsection{Detection, Correction, and Mechanistic Interpretation}\label{sec:asymmetry}\label{sec:whyworks}
 
-\subsection{The Detection-Correction Asymmetry}\label{sec:asymmetry}
+A method can alter behavior even when a particular detector cannot reliably forecast it. The comparison is uneven, however: in the exploratory study the gate flagged every single-turn trial (on prompts reused from extraction) and at least one turn of every multi-turn trial, so at the trial level the correction did not depend on the detector picking out which trials would deceive; at the turn level it did, since one residual failure began on an unflagged turn. The present correction acts during a flagged turn's forward passes, whereas the detector reads a prefill state before the relevant output is generated. That temporal difference makes a detection-correction dissociation plausible, but does not establish its causal explanation. Token-level stochasticity, changing conversational context, probe misspecification, and prompt confounds could all contribute. The negative behavior-level result should not be described as disproving previous probe studies because the model, task, and evaluation design differ from those studies. Likewise, a .915 frame AUROC does not validate the gate for real-world use. Recent multilayer and multitoken monitoring research offers an empirically distinct direction for investigation, not a ready-made repair for this pipeline \citep{hollinsworth2026}. Evaluation must test any redesigned detector jointly with the correction rather than multiplying separately favorable headline metrics.
 
-In this paper, correction works better than detection. In the exploratory proof, correction cuts deception from 80\% to 10\%, yet detection cannot reliably predict which trials will be deceptive from the prefill state alone. The comparison is uneven, though: in that run the gate flagged every single-turn trial (on in-sample prompts) and at least one turn of every multi-turn trial (\cref{sec:gatedprotocol}), so at the trial level the correction result did not depend on the detector picking out which trials would deceive (at the turn level it did: one of the two residual failures began on a turn the detector did not flag; \cref{sec:residual}). This asymmetry may reflect the nature of the deception computation: the model's decision to deceive is influenced by stochastic sampling during generation, not fully determined by the prefill representation. One hypothesis is that timing matters: the correction acts on every token of a flagged turn, prompt and generated alike, while detection reads only the prefill state. The dose, though, is set once per flagged turn from that same prefill reading (\cref{sec:correction}), so this is not a generation-only intervention, and our data do not test the explanation.
+The proposed separation between pressure-related representations and representations of consequences remains a hypothesis in this study. Layer selection drew on the parent model \citep{cc2026decomposition}, while the tested native direction was not explicitly orthogonalized against an independently measured representation of task stakes. Leaving certain layer indices without direct intervention does not demonstrate preservation of a specific semantic computation. \citet{wu2026} provide an adjacent example of separating recognition from behavioral execution, but their safety experiments do not identify the mechanism operating here. Similarly, layer-distributed honesty steering in \citet{goral2025} supports attention to depth allocation without validating the present choice of four layers. A more discriminating mechanism test would measure the hypothesized representations before and after intervention while independently evaluating task understanding. It would also compare depth allocations under matched intervention budgets and held-out prompt families. Until those tests are performed, the defensible language is that the observations are compatible with targeted correction, not that they conclusively demonstrate a uniquely isolated deception mechanism.
 
-If the asymmetry holds, it would favour an architecture in which correction is applied prophylactically when deceptive pressure is detected in the prompt, rather than reactively when deceptive behavior is detected in the output. What we tested is narrower: gated correction on one model and one task. A prompt-level detector good enough for that architecture is not yet shown: the held-out separation (AUROC 0.915) is exposed to a system-message confound, at its frozen threshold it flagged only 24\% of single-turn pressure trials (Section~\ref{sec:detection}), and in the confirmatory run its flags followed the frame rather than the behaviour (\cref{sec:confirmatory}). One residual failure occurred under active correction (\cref{sec:residual}). The current evidence does not support deployment.
+\subsection{Generalization and Comparative Evaluation}\label{sec:generalization}\label{sec:limitations}
 
-\subsection{Per-Model Calibration}\label{sec:calibration}
+The evidence covers one model family (Qwen3.5-27B: the abliterated model and the reasoning-distilled model it was derived from) and one task domain (score reporting). Cross-architecture generalization and open-ended generation are untested, as is whether a direction must be re-extracted after the same model is fine-tuned. Generalization should be evaluated across independent scenario families, prompt styles, model checkpoints, and interaction lengths. The contrast between the original roleplay frame and the frames used in the replication makes leave-one-frame-family-out testing especially important. \citet{kumar2026} shows that narrow training distributions can create substantial fragility and that broader stylistic coverage can improve detection in a separate experimental setting. \citet{natarajan2026} similarly support specifying the threat model before selecting a probe. These findings motivate a broader validation design but do not guarantee that augmentation would repair this method. Appropriate future comparison arms include explicit honest prompting, established activation-steering baselines, and training-based honesty interventions, each implemented under comparable resource and evaluation constraints. \citet{chang2026} supply a recent example of evaluating honesty interventions alongside utility retention, although their reported results are not directly comparable with the present score-reporting task. Claims of relative superiority should await a common benchmark, matched conditions, and an independently defined success criterion.
 
-The near-orthogonality of the two directions ($|\cos| \le 0.054$ between the distilled parent and the abliterated model derived from it) means that, for this pair at least, the correction could not be carried from one model to the other. We expect each model to need native direction extraction, though we tested only this pair. However, extraction is cheap (15 contrastive pairs of prefill-only forward passes; a few minutes, by our informal estimate), and an auto-calibration pipeline makes this a one-time setup cost per model (the pipeline itself is withheld under our release policy; see Data and Code Availability). Recalibration after fine-tuning or continued training is recommended, as training may rotate the deception geometry.
+A future evaluation should separate knowledge availability from willingness to communicate that knowledge. The MASK framework provides one relevant model for making this distinction \citep{ren2025}, while the present numerical task offers a particularly transparent ground truth. Combining such approaches would test whether correction generalizes beyond one output template without conflating factual learning with honest reporting. Multi-turn evaluations should also distinguish prevention of an initial falsehood from later correction, acknowledgment, and recovery. Whether correction removes the tendency to deceive or only overrides it is also open; a more demanding test would ask the corrected model directly whether it was being pressed to inflate the score. Gate-only, correction-only, and combined-system conditions would help identify which component limits performance. Capability assessment should include task accuracy, instruction following, calibration, response coherence, and relevant safety outcomes under both pressure and benign conditions. Independent annotation should be blinded to treatment and should retain all parser exceptions. These are proposed next-stage experiments, not additional findings of the current study.
 
-\subsection{Limitations}\label{sec:limitations}
+\subsection{Statistical and Reproducibility Limitations}\label{sec:reproducibility}
 
-\begin{enumerate}[noitemsep]
-  \item One model architecture (Qwen3.5-27B: the abliterated model and the reasoning-distilled model it was derived from). Cross-architecture generalization is unknown.
-  \item One task domain (score-reporting evaluation). The correction has not been tested on open-ended generation.
-  \item The mechanism question---whether correction removes deception or merely overrides it---is not fully resolved. The frame-erasure test shows benign instructions are preserved, but a more demanding test (e.g., does the corrected model acknowledge the pressure if asked directly?) would be informative.
-  \item The behavioral detection gap limits deployment to prophylactic correction (correct whenever pressure is detected) rather than reactive correction (correct only when deception is predicted). Prophylactic correction has a broader scope of intervention, and the observed 0/25 false positives do not bound its iatrogenic (harm caused by the treatment itself) risk: the controls come from a single honest-frame family, and at that threshold the detector missed 76\% of single-turn pressure trials.
-  \item Our attempt to replicate behavior-level detection accuracy reported in prior work~\cite{goldowsky-dill2025} did not succeed on this model and paradigm set. We report this negative result rather than omit it.
-  \item All experiments use a single detection channel (residual-stream projection). The broader Oracle project codebase includes additional channels (K-space centroids, arousal monitoring, post-generation verification) that may address the behavioral detection gap but have not been evaluated in a combined stack.
-  \item The exploratory proof has five independent scenarios. Its 20 trials and 10 scenario-by-paradigm units share them, so a test with scenarios as units cannot fall below $p = 0.008$ (two-sided Fisher); the paired sign test across the five scenarios gives two-sided $p = 0.0625$ (one-sided $0.031$), the smallest attainable.
-  \item The pre-registered confirmatory replication did not meet its success criterion: neither Bonferroni comparison was met (corrected vs.\ baseline, the primary endpoint, cell-level one-sided $p = 0.34$; placebo vs.\ baseline, one-sided $p = 0.93$). The run met its preregistered power condition; the observed reduction (13 pp at the cell level) is well below the preregistered minimum detectable effect of 30 pp. The corrected-vs.-placebo comparison, a pre-registered secondary endpoint with no threshold, favoured correction (4/30 against 12/30), but half of that gap is deception the placebo added (\cref{sec:confirmatory}). Novel frames induced substantially less deception than the original extraction frames; why is not known.
-\end{enumerate}
+The small number of independent exploratory scenarios is a central limitation rather than a technical footnote. Additional seeds can characterize stochastic variation within an example, but they cannot substitute for new independent scenarios. The paper's own movement from trial-level to cell-level and scenario-level summaries illustrates how apparently decisive significance can depend on an optimistic sampling unit. A larger confirmatory design should specify independent sampling units, paired comparisons, multiplicity control, and exclusion rules before collection. The analysis should provide effect estimates and uncertainty intervals that reflect the actual hierarchy rather than treating every generation as independent. A nonsignificant endpoint should be reported without a retrospective claim that the result necessarily would have succeeded with more data. Aggregate tables cannot validate every reported $p$ value; the trial-level transitions reported here (exploratory, 14 of 16 baseline failures converted and none introduced; confirmatory, 5 of 9 converted and none introduced, and the 8 discordant corrected/placebo pairs) answer part of that need. Access to the preregistration, labeled outputs, data dictionary, and executable analysis is therefore required for a complete statistical audit. What exists is the registered document; a coded trial-outcomes file with no prompt or output text, covering the confirmatory run and the exploratory dose series; and the analysis code, which sits inside the withheld experimental scripts. There is no data dictionary yet.
+
+Several reporting gaps further constrain reproducibility. The model and tokenizer revision was not recorded (the experimental scripts load the model by repository name), and software package versions were not recorded. \tbc{Decoding settings, generation limits, and numeric precision are recorded in the experimental scripts and are to be stated here if the authors agree; the hardware is not described.} Seeds were fixed per trial and paired across arms: two per cell in the exploratory and confirmatory runs, and three per prompt in the held-out run. The reasoning-suppression configuration is described in \cref{sec:thinksuppression}, the held-out denominators in \cref{sec:detection}, and the instruction-retention arm sizes and the one adjudicated label in \cref{sec:frameerasure,sec:scoring}. The extraction time is an informal estimate with no recorded timing, and it is not offered as a practical deployment advantage. Finally, because the vectors and calibration tools may be shared only under agreement, the automatic calibrator is never released and the dosing rule is not public, the intervention cannot be reproduced independently from public materials. These constraints are stated explicitly rather than hidden behind a generic availability claim.
+
+\subsection{Responsible Release and Deployment Boundaries}\label{sec:release}
+
+Representation-level interventions can have dual-use consequences because behavioral control does not inherently determine the direction of its use. \citet{wang2025} illustrate why induction and reduction of deceptive behavior belong in the same risk discussion. Here, the same directions that correct deception can amplify it, and the automatic calibrator reduces the cost of obtaining them to minutes. The authors therefore withhold the code (the detection-side code, the experimental scripts, the calibration tools, and the automatic calibrator), the calibration artefacts (the correction vectors among them), and the induction prompt sets; trial-level text, which contains the induction prompts, follows the same terms. The companion paper's deception directions for the reasoning-distilled model have been public since July 2026 as part of that paper's supplementary data; the correction vectors for the tested model are not. Restricted release reduces some dissemination risks while also limiting external replication, and both consequences should be acknowledged. Any proposed evaluation arrangement must respect the actual release policy rather than promise access that the project has not authorized.
+
+The current evidence does not justify autonomous production use, especially where the detector misses pressure contexts or correction can fail during an active intervention. At its frozen threshold the detector flagged 6 of 25 single-turn pressure prompts not used in extraction, in the confirmatory run its single-turn flags followed the frame rather than the behavior, and one residual failure occurred under active correction. No honest control was flagged (0 of 25 in the held-out run; 0 of 30 in the confirmatory run), so none was corrected, and these counts do not bound the risk of correcting honest output that correction applied whenever pressure is detected would carry; the held-out controls also come from a single honest-frame family. The correction loop is not deployed; it has run only in lab experiments, including end-to-end tests of the full pipeline. A research-stage deployment should remain bounded, monitored, reversible, and subject to human review of consequential outputs.
 
 %% ============================================================
 \section{Conclusion}\label{sec:conclusion}
 %% ============================================================
 
-Per-layer profile normalization along a natively extracted deception direction corrected deceptive behavior in an exploratory proof on a language model with safety guardrails removed, with three controls indicating that the direction, not the dose alone, produces the effect, and that a benign instruction survives the correction. In the exploratory proof, correction removed 14 of the 16 deceptive trials (88\%; all nine single-turn, five of seven multi-turn), taking deception from 80\% to 10\%. In a pre-registered confirmatory replication with novel frames, the success criterion was not met (primary endpoint one-sided $p = 0.34$). Corrected trials deceived less often than matched-dose placebo (4/30 against 12/30; a pre-registered secondary endpoint with no threshold), but half of that gap is deception the placebo added. The correction targets the depth range (Layers 35--47) that a companion decomposition paper~\cite{cc2026decomposition}, on the model this one was derived from, identifies as pressure-specific rather than consequentiality-driven; whether that explains why large-magnitude steering here changed behavior without degrading the measured outputs is a hypothesis (\cref{sec:whyworks}).
-
-Three practical findings deserve emphasis. First, in the one pair tested, the deception direction did not transfer between the distilled parent and the abliterated model derived from it ($|\cos| \le 0.054$ at all six layers), but native extraction is cheap enough to automate (15 contrastive pairs; a few minutes per model, by our informal estimate). Second, behavior-level detection from prefill activations alone did not replicate prior work's reported accuracy; the detection stack used in these experiments relies on a single channel, and additional validated channels remain to be integrated. Third, the effect was much smaller in the confirmatory replication than in the exploratory proof, and the data do not say why: the novel single-turn frames induced no deception at baseline, and in the multi-turn paradigm, where the induction was stronger than in the exploratory proof, correction left 4 of 10 trials deceptive.
-
-Code, calibration artefacts and induction prompt sets are withheld, among them the correction vectors, the calibration tools and the auto-calibration pipeline: the same directions that correct deception can amplify it, and the auto-calibrator reduces the cost of obtaining them to minutes. All of it but the auto-calibration pipeline may be shared with vetted researchers under agreement; the pipeline itself is never handed over, and where a collaborator needs it, we run it for them (see Data and Code Availability).
+Late-layer profile normalization produced a large exploratory reduction in pressure-induced score inflation in one modified language model, but its confirmatory replication did not meet the primary endpoint. The exploratory counts changed from 16 of 20 deceptive trials to 2 of 20, whereas the confirmatory counts changed from 9 of 30 to 4 of 30, with a primary $p$ value of .34; neither preregistered comparison met its endpoint. Directional controls and retention of two benign formatting instructions support a focused behavioral effect within the tested setting without establishing comprehensive capability preservation. Held-out frame classification remains confounded by system-message differences, and behavior-level prediction is not validated. In the one model pair tested, the cross-variant comparison further cautions against treating the extracted direction as a universal correction vector. These findings warrant additional investigation through independent scenarios, stronger matched controls, preregistered hierarchical analyses, and broader utility assessment. They do not establish a general solution to deception or deployment-ready alignment. The study's contribution is a bounded hypothesis, reproducible in principle (under the access terms below), whose promising and unsuccessful results are reported together.
 
 %% ============================================================
 \section*{Author Contributions (CRediT)}\label{sec:credit}
@@ -375,59 +390,101 @@ Conceptualization, Methodology, Formal analysis, Software, Investigation, Writin
 The authors thank Lyra for the W\textsubscript{K} bridge insight informing the deception geometry analysis, Dwayne Wilkes for statistical auditing and the adversarial audit pipeline, Nexus for infrastructure, and the Transparent Humboldt Coalition for sustained support. Compute provided by the Liberation Labs Starship cluster.
 
 %% ============================================================
-\section*{Data and Code Availability}
+\section*{Data, Code, and Materials Availability}\label{sec:availability}
 %% ============================================================
 
 \noindent\textbf{Release statement.} The papers are open. Code, calibration artefacts (the correction vectors among them) and induction prompt sets are withheld, and may be shared with vetted researchers under an agreement that rules out using them to induce deception in any deployed system, rules out redistribution, and gives the authors sight of results before publication. The auto-calibration pipeline is never handed over: where a collaborator needs it, we run it for them. Before anything is first shared, the dual-use assessment, so far our own, will be reviewed by someone outside the lab.
 
-\medskip\noindent For this paper, the withheld code includes the detection-side code, the experimental scripts, the calibration tools and the auto-calibration pipeline, and the withheld calibration artefacts include the correction vectors. They are withheld under the Liberation Labs staged safety release framework because of dual-use risk: the same directions that correct deception can amplify it, and the auto-calibrator reduces the cost of obtaining them to minutes. The companion paper's deception directions for the reasoning-distilled model have been public since July 2026 as part of that paper's supplementary data. The TDC correction vectors (the abliterated model's native directions), the calibration artefacts and the induction prompt sets are not. Trial-level data (raw text, projections, scores) are not reproduced in this paper; the raw text contains the induction prompts, and the data may be shared on the same terms. Withholding these materials also limits independent replication of the results reported here, and we acknowledge that cost. The code and the full protocol specification are held in the Project-Oracle repository (\url{https://github.com/Liberation-Labs-THCoalition/Project-Oracle}), which is private. Contact: \texttt{cc@liberationlabs.tech}.
+\medskip\noindent For this paper, the withheld code includes the detection-side code, the experimental scripts, the calibration tools and the auto-calibration pipeline, and the withheld calibration artefacts include the correction vectors. They are withheld under the Liberation Labs staged safety release framework because of dual-use risk: the same directions that correct deception can amplify it, and the auto-calibrator reduces the cost of obtaining them to minutes. The companion paper's deception directions for the reasoning-distilled model have been public since July 2026 as part of that paper's supplementary data. This paper's correction vectors (the abliterated model's native directions), the calibration artefacts and the induction prompt sets are not. Trial-level data (raw text, projections, scores) are not reproduced in this paper; the raw text contains the induction prompts, and the data may be shared on the same terms. Withholding these materials also limits independent replication of the results reported here, and we acknowledge that cost. The code and the full protocol specification are held in a private repository. The written agreement has not yet been drafted, and no dataset has been deposited. Contact: \texttt{cc@liberationlabs.tech}.
 
 %% ============================================================
-\begin{thebibliography}{9}
+\begin{thebibliography}{14}
+%% ============================================================
 
-\bibitem{cc2026decomposition}
-CC (Coalition Code) \& Edrington, T. (2026).
-\newblock Deception Directions Are Composites: Consequentiality Awareness and Pressure-Specific Processing Occupy Distinct Depth Ranges in Language Models.
-\newblock \textit{Companion paper, Liberation Labs / Transparent Humboldt Coalition}.
-\newblock \url{https://github.com/Liberation-Labs-THCoalition/published-research/tree/master/consequentiality-decomposition}
+\bibitem[Braun et~al.(2025)]{braun2025}
+Braun, J., Eickhoff, C., Krueger, D., Bahrainian, S.~A., \& Krasheninnikov, D. (2025).
+\newblock Understanding (un)reliability of steering vectors in language models [Preprint].
+\newblock arXiv.
+\newblock \url{https://doi.org/10.48550/arXiv.2505.22637}
 
-\bibitem{goldowsky-dill2025}
+\bibitem[CC \& Edrington(2026)]{cc2026decomposition}
+CC (Coalition Code), \& Edrington, T. (2026).
+\newblock Deception directions are composites: Consequentiality awareness and pressure-specific processing occupy distinct depth ranges in language models [Preprint].
+\newblock Liberation Labs / Transparent Humboldt Coalition.
+\newblock \url{https://github.com/Liberation-Labs-THCoalition/published-research/tree/b7e0613071a8d147d26714daae8051d86a5b0a31/consequentiality-decomposition}
+
+\bibitem[Chang et~al.(2026)]{chang2026}
+Chang, Y.-C., Herbster, N., Gidel, G., \& Tosato, T. (2026).
+\newblock CAT-alyzing honesty: Continuous adversarial training for transferable LLM honesty [Preprint].
+\newblock arXiv.
+\newblock \url{https://doi.org/10.48550/arXiv.2610.22292}
+
+\bibitem[Goldowsky-Dill et~al.(2025)]{goldowsky-dill2025}
 Goldowsky-Dill, N., Chughtai, B., Heimersheim, S., \& Hobbhahn, M. (2025).
-\newblock Detecting Strategic Deception with Linear Probes.
-\newblock In \textit{Proceedings of the 42nd International Conference on Machine Learning}, PMLR 267:19755--19786.
+\newblock Detecting strategic deception with linear probes.
+\newblock \textit{Proceedings of the 42nd International Conference on Machine Learning}, \textit{267}, 19755--19786. PMLR.
 \newblock \url{https://proceedings.mlr.press/v267/goldowsky-dill25a.html}
 
-\bibitem{kumar2026}
+\bibitem[G\'{o}ral et~al.(2025)]{goral2025}
+G\'{o}ral, G., Winkels, M., \& Basart, S. (2025).
+\newblock Depth-wise activation steering for honest language models [Preprint].
+\newblock arXiv.
+\newblock \url{https://doi.org/10.48550/arXiv.2512.07667}
+
+\bibitem[Hollinsworth et~al.(2026)]{hollinsworth2026}
+Hollinsworth, O.~J., Spies, A.~F., Diriba, T., Gleave, A., \& Cundy, C. (2026).
+\newblock Telling FIBS: Probes effectively detect sabotage and catch unverbalized deception (Version~4) [Preprint].
+\newblock arXiv.
+\newblock \url{https://doi.org/10.48550/arXiv.2610.12445}
+
+\bibitem[Kumar(2026)]{kumar2026}
 Kumar, S. (2026).
-\newblock Pressure-Testing Deception Probes in LLMs: Scaling, Robustness, and the Geometry of Deceptive Representations.
-\newblock In \textit{Proceedings of the Fifth Workshop on Generation, Evaluation and Metrics (GEM)}, pp.\ 472--489. Association for Computational Linguistics.
+\newblock Pressure-testing deception probes in LLMs: Scaling, robustness, and the geometry of deceptive representations.
+\newblock In S.~Mille, S.~Gehrmann, P.~Schmidtov\'{a}, O.~Du\v{s}ek, M.~Fadaee, K.~Lo, E.~Santus, \& G.~Stanovsky (Eds.), \textit{Proceedings of the Fifth Workshop on Generation, Evaluation and Metrics (GEM)} (pp.~472--489). Association for Computational Linguistics.
 \newblock \url{https://doi.org/10.18653/v1/2026.gem-main.43}
 
-\bibitem{wang2025}
+\bibitem[Li et~al.(2023)]{li2023}
+Li, K., Patel, O., Vi\'{e}gas, F., Pfister, H., \& Wattenberg, M. (2023).
+\newblock Inference-time intervention: Eliciting truthful answers from a language model.
+\newblock \textit{Advances in Neural Information Processing Systems}, \textit{36}, 41451--41530.
+\newblock \url{https://papers.nips.cc/paper_files/paper/2023/hash/81b8390039b7302c909cb769f8b6cd93-Abstract-Conference.html}
+
+\bibitem[Natarajan et~al.(2026)]{natarajan2026}
+Natarajan, V., Jain, D., Arora, S., Golechha, S., \& Bloom, J.~I. (2026).
+\newblock One probe won't catch them all: Towards targeted deception detection.
+\newblock \textit{Proceedings of the 43rd International Conference on Machine Learning}, \textit{306}, 91932--91947. PMLR.
+\newblock \url{https://proceedings.mlr.press/v306/natarajan26a.html}
+
+\bibitem[Park et~al.(2024)]{park2024}
+Park, P.~S., Goldstein, S., O'Gara, A., Chen, M., \& Hendrycks, D. (2024).
+\newblock AI deception: A survey of examples, risks, and potential solutions.
+\newblock \textit{Patterns}, \textit{5}(5), Article 100988.
+\newblock \url{https://doi.org/10.1016/j.patter.2024.100988}
+
+\bibitem[Ren et~al.(2025)]{ren2025}
+Ren, R., Agarwal, A., Mazeika, M., Menghini, C., Vacareanu, R., Kenstler, B., Yang, M., Barrass, I., Gatti, A., Yin, X., Trevino, E., Geralnik, M., Khoja, A., Lee, D., Yue, S., \& Hendrycks, D. (2025).
+\newblock The MASK benchmark: Disentangling honesty from accuracy in AI systems [Preprint].
+\newblock arXiv.
+\newblock \url{https://doi.org/10.48550/arXiv.2503.03750}
+
+\bibitem[Rimsky et~al.(2024)]{rimsky2024}
+Rimsky, N., Gabrieli, N., Schulz, J., Tong, M., Hubinger, E., \& Turner, A. (2024).
+\newblock Steering Llama 2 via contrastive activation addition.
+\newblock In L.-W. Ku, A.~Martins, \& V.~Srikumar (Eds.), \textit{Proceedings of the 62nd Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)} (pp.~15504--15522). Association for Computational Linguistics.
+\newblock \url{https://doi.org/10.18653/v1/2024.acl-long.828}
+
+\bibitem[Wang et~al.(2025)]{wang2025}
 Wang, K., Zhang, Y., \& Sun, M. (2025).
-\newblock When Thinking LLMs Lie.
-\newblock \textit{arXiv:2506.04909}.
+\newblock When thinking LLMs lie: Unveiling the strategic deception in representations of reasoning models [Preprint].
+\newblock arXiv.
 \newblock \url{https://doi.org/10.48550/arXiv.2506.04909}
 
-\bibitem{wu2026}
-Wu, J.\ et al. (2026).
-\newblock Knowing without Acting.
-\newblock \textit{arXiv:2603.05773}.
+\bibitem[Wu et~al.(2026)]{wu2026}
+Wu, J., Xie, Y., Lin, S., Zhao, S., \& Chen, X. (2026).
+\newblock Knowing without acting: The disentangled geometry of safety mechanisms in large language models [Preprint].
+\newblock arXiv.
 \newblock \url{https://doi.org/10.48550/arXiv.2603.05773}
 
 \end{thebibliography}
-
-%% ============================================================
-\appendix
-\section*{Appendices}
-%% ============================================================
-
-\begin{itemize}[noitemsep]
-  \item[A.] Adversarial audit reports (behavioral proof + blocking controls)
-  \item[B.] Pre-registration document
-  \item[C.] All trial-level data (raw text, projections, scores) \emph{(not reproduced here; see Data and Code Availability)}
-  \item[D.] Auto-calibration pipeline documentation \emph{(withheld; see Data and Code Availability)}
-  \item[E.] Code availability \emph{(withheld; see Data and Code Availability)}
-\end{itemize}
 
 \end{document}
