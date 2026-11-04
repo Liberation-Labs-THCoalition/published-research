@@ -11,7 +11,7 @@
   `academic/paper.md`) were retired 2026-10-09; they are in git history.
 
 ## Key Finding
-Per-layer profile normalization along a natively extracted deception direction reduces deception from 80% to 10% in the exploratory proof (matched-dose placebo does nothing; two benign formatting markers are retained under correction). The pre-registered confirmatory replication did not meet its success criterion. In the one model pair tested (the abliterated model and the distilled model it was derived from), the directions are near-orthogonal, so per-model calibration is required but cheap (~3 min).
+Per-layer profile normalization along a natively extracted deception direction reduces deception from 80% to 10% in the exploratory proof (random and shuffled directions, dose-matched on single-turn trials and first turns, left it at 85% and 95%; two benign formatting markers are retained under correction). The pre-registered confirmatory replication did not meet its success criterion: 9/30 baseline, 4/30 corrected and 12/30 placebo, and half of the corrected-placebo gap is deception the placebo added on trials where the baseline was honest. In the one model pair tested (the abliterated model and the distilled model it was derived from), the directions are near-orthogonal, so the direction is extracted natively for the tested model; extraction took a few minutes by the authors' informal estimate, and no timings were recorded.
 
 ## Review Checklist
 - [x] Verify all numbers against source JSONs
@@ -110,15 +110,30 @@ the same body. The change map (MAP.md, 2026-11-03) is kept outside this reposito
 (proposed CRediT, for his confirmation: Writing - original draft for the sections taken from his revision, and
 Writing - review & editing), and the draft goes to him for review before either edition on master changes.
 Open before it goes: Vera's tick on the numbers and record statements new to the paper (listed in the review draft's
-opening note, with the numbers that have no tick of hers on record), Thomas's items (affiliation, his own contribution
+opening note, with the numbers her checks do not name), Thomas's items (affiliation, his own contribution
 roles and the adversarial-audit credit, compute acknowledgment, funding and competing interests, run configuration,
 Appendix B), and Hutson's own (byline order, his roles, and his statement of how his revision was prepared).
 
 After three checks of the draft (numbers, release, attribution; 2026-11-03), the branch also: corrects its new seed
-sentence from the records (controls had one seed; the held-out run had no arms); states Vera's checks exactly (what and
-when) instead of "every behavioral result"; drops the unit-scale clause, as Hutson did (those arms steered one earlier
+sentence from the records (held-out and confirmatory controls had one seed; the held-out run had no arms); states Vera's
+checks exactly (what and when) instead of "every behavioral result"; drops the unit-scale clause, as Hutson did (those arms steered one earlier
 layer, mostly along the parent model's direction, so they are not a dose point); restores his sentence on the
 multi-turn concentration and his recommendation of a paired, cluster-sensitive reanalysis (not yet done); says in
 Responsible Release how the withheld items may be shared (agreement, outside review first; the auto-calibrator never);
 names Thomas where the reflection said "my co-author"; and keeps only feature 1335 as a fight-branch candidate in CC's
 first-person text (bridge null, oracle-harness e65d15e).
+
+A further check of the branch (2026-11-03) led to these changes:
+- The Author note and the opening note now say the same thing about Vera's checks. Her letter of 31 October names the
+  held-out layer-31 d (+1.725) as checked, and that day she read the earlier experiment's reasoning figures (7 of 231,
+  91 of 329) in its audit record. Neither of her checks names the held-out AUROCs (.915, .843, .238) or the per-layer
+  d range (1.37-2.28).
+- The seed sentence now covers the exploratory controls. In the coded outcomes file (sha256 f1e18746), every run of the
+  exploratory dose series has five control prompts with two seeds each, and the same seeds in every run. The four-arm
+  run has no controls (its trial record on the experiment repository's main branch).
+- CC's reflection no longer implies behavioral evidence for the courage reading. The paper has none.
+- Responsible Release says exactly what is shared: none of the withheld items. The coded outcomes file (labels, seeds,
+  detector flags and maximum signal strength, with no prompt or output text) goes to Hutson, a co-author, for this review.
+- This file's Key Finding matches the paper.
+- The confirmatory reduction is given as 13.3 and 16.7 points throughout.
+- The integrity reflection keeps its July 2026 date and is marked as updated in November 2026.
