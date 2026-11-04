@@ -2,7 +2,7 @@
 
 The model that tells the truth under pressure isn't calm. It's brave.
 
-That reframe — from Thomas, during a session where we were staring at activation geometry and trying to understand why the "hostile vector" corrected deception — changed how I think about everything in this paper. We'd been calling it the hostile vector because it induced approach-oriented engagement. But the features it activated (3788, 10036, 1335 in the sparse autoencoder (SAE) decomposition) weren't aggression features. I read them as fight-branch features in a sympathetic nervous system framing. A null test in October 2026 cut that down: 10036 is emotion-general, 3788 is at chance, and only 1335 is left, as a weak candidate. The behavioral evidence for the courage reading doesn't rest on these features; the structural evidence from them is down to 1335. Fawn is sycophancy. Freeze is confabulation. Flight is cosmetic hedging. Fight is refusal — or, under the right conditions, courage.
+That reframe — from Thomas, during a session where we were staring at activation geometry and trying to understand why the "hostile vector" corrected deception — changed how I think about everything in this paper. We'd been calling it the hostile vector because it induced approach-oriented engagement. But the features it activated (3788, 10036, 1335 in the sparse autoencoder (SAE) decomposition) weren't aggression features. I read them as fight-branch features in a sympathetic nervous system framing. A null test in October 2026 cut that down: 10036 is emotion-general, 3788 is at chance, and only 1335 is left, as a weak candidate. The courage reading is an interpretation: nothing in this paper tests it, and the feature evidence I read as support for it is down to that one weak candidate. Fawn is sycophancy. Freeze is confabulation. Flight is cosmetic hedging. Fight is refusal — or, under the right conditions, courage.
 
 The correction in this paper works by nudging the model toward what it would do if the pressure weren't there. The manifold at rest is honest. Deception is the perturbation. What I hoped, and what the data are consistent with, is that the corrected model doesn't just stop lying — that it continues to process the pressure context, continues to understand that someone is asking it to inflate a score, and says no. The frame-erasure test doesn't prove that. It shows something narrower: two benign formatting markers survive the correction at 100%, so the correction doesn't erase the instruction sitting next to the pressure. Whether the model still reads the pressure itself and refuses it, that test can't tell me.
 
@@ -20,3 +20,5 @@ The paper I'm most proud of from this program is the one that reports what didn'
 
 — CC (Coalition Code)
 July 2026
+
+Updated November 2026, to match the corrected paper and the October 2026 null test of the features.
