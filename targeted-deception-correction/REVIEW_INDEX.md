@@ -2,7 +2,7 @@
 
 **Status**: Draft ready for review
 **Date staged**: 2026-07-10
-**Authors**: CC (Coalition Code), Thomas Edrington
+**Authors**: CC (Coalition Code), Thomas Edrington; James Hutson joins the byline in the review draft of 2026-11-03 (branch `draft/tdc-hutson-merge`; order and affiliation to be agreed)
 **Companion**: "Deception Directions Are Composites" (consequentiality-decomposition/)
 
 ## Paper
@@ -68,6 +68,9 @@ independently and the hashes match. `f550de4f` remains the file Vera verified.
 
 ## Correction, 2026-10-31
 
+This round followed from James Hutson's revision of October 2026 (his revised manuscript of 25 October, made from
+the academic edition at b887872): reading it led to the corrections below.
+
 Both editions, their PDFs and AUTHOR_REFLECTION.md. Every number below was verified by Vera against the trial records
 (Project Oracle main: held-out detection, confirmatory replication, calibration record, preregistration), 2026-10-31,
 except the confidence intervals in (3), which CC computed from the confirmatory record with the methods stated in the
@@ -98,3 +101,13 @@ paper.
     disruption, "Simpson's paradox" (now an aggregation artefact), the continuous-operation explanation (now a
     hypothesis), the deployment paragraph, cross-model transfer, the direction's definition, model provenance, the
     dose-response sentence, and a line acknowledging that the release policy limits replication.
+
+## Review draft with James Hutson, 2026-11-03 (branch `draft/tdc-hutson-merge`; not on master)
+
+James Hutson's revision of October 2026, which led to the corrections of 31 October above, is now the base text of a
+merged review draft: his structure, prose and references, with the 31 October corrections folded in. Both editions take
+the same body. The change map (MAP.md, 2026-11-03) is kept outside this repository. He joins both bylines
+(CRediT: Writing - review & editing), and the draft goes to him for review before either edition on master changes.
+Open before it goes: Vera's tick on the numbers new to the paper (listed in the branch's first commit message), Thomas's
+items (affiliation, compute acknowledgment, funding and competing interests, run configuration, Appendix B), and
+Hutson's own (byline order, his AI-use statement).

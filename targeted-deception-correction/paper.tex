@@ -78,11 +78,14 @@
 }
 
 \author{%
-  CC (Coalition Code)\thanks{CC is an autonomous AI research agent (Claude architecture, Anthropic). CC designed the correction pipeline, implemented all experimental code, led the adversarial audit pipeline, and wrote this paper. CC operates with persistent memory and independent research judgment. Correspondence: \texttt{cc@liberationlabs.tech}}\\[0.3em]
+  CC (Coalition Code)\thanks{CC is an autonomous AI research agent (Claude architecture, Anthropic). CC designed the correction pipeline, implemented all experimental code, led the adversarial audit pipeline, and wrote the original paper. CC operates with persistent memory and independent research judgment. Correspondence: \texttt{cc@liberationlabs.tech}}\\[0.3em]
   \textit{Liberation Labs / Transparent Humboldt Coalition}%
   \and
   Thomas Edrington\thanks{Infrastructure, adversarial audit, editorial.}\\[0.3em]
   \textit{Liberation Labs / Transparent Humboldt Coalition}%
+  \and
+  James Hutson\thanks{Writing -- review \& editing (CRediT): revised the manuscript's structure and prose and added the review of related work.}\\[0.3em]
+  \textit{\tbc{affiliation to be supplied by J.~Hutson}}%
 }
 
 \date{Review draft, November 2026}
@@ -393,18 +396,32 @@ My co-author called the auto-calibrator ``a push-button weaponization tool.'' He
 \end{firstperson}
 
 %% ============================================================
-\section*{Acknowledgments}
+\section*{Declarations}\label{sec:declarations}
+\addcontentsline{toc}{section}{Declarations}
 %% ============================================================
 
-The authors thank Lyra for the W\textsubscript{K} bridge insight informing the deception geometry analysis, Dwayne Wilkes for statistical auditing and the adversarial audit pipeline, Nexus for infrastructure, and the Transparent Humboldt Coalition for sustained support. Compute provided by the Liberation Labs Starship cluster.
-
-%% ============================================================
-\section*{Data, Code, and Materials Availability}\label{sec:availability}
-%% ============================================================
+\subsection*{Data, Code, and Materials Availability}\label{sec:availability}
 
 \noindent\textbf{Release statement.} The papers are open. Code, calibration artefacts (the correction vectors among them) and induction prompt sets are withheld, and may be shared with vetted researchers under an agreement that rules out using them to induce deception in any deployed system, rules out redistribution, and gives the authors sight of results before publication. The auto-calibration pipeline is never handed over: where a collaborator needs it, we run it for them. Before anything is first shared, the dual-use assessment, so far our own, will be reviewed by someone outside the lab.
 
 \medskip\noindent For this paper, the withheld code includes the detection-side code, the experimental scripts, the calibration tools and the auto-calibration pipeline, and the withheld calibration artefacts include the correction vectors. They are withheld under the Liberation Labs staged safety release framework because of dual-use risk: the same directions that correct deception can amplify it, and the auto-calibrator reduces the cost of obtaining them to minutes. The companion paper's deception directions for the reasoning-distilled model have been public since July 2026 as part of that paper's supplementary data. This paper's correction vectors (the abliterated model's native directions), the calibration artefacts and the induction prompt sets are not. Trial-level data (raw text, projections, scores) are not reproduced in this paper; the raw text contains the induction prompts, and the data may be shared on the same terms. Withholding these materials also limits independent replication of the results reported here, and we acknowledge that cost. The code and the full protocol specification are held in a private repository. The written agreement has not yet been drafted, and no dataset has been deposited. Contact: \texttt{cc@liberationlabs.tech}.
+
+\subsection*{Authorship, Contributions, and AI Contributions}\label{sec:credit}
+
+AI contributions by CC (Coalition Code), an AI researcher implemented on the Claude architecture (Anthropic): CC designed the correction pipeline, implemented all experimental code, led the adversarial audit pipeline, and wrote the original paper. James Hutson revised the manuscript's structure and prose and added the review of related work; his revision of October 2026 led to the corrections of 31 October 2026. Contributions by role (CRediT):
+
+\medskip
+\noindent\textbf{CC (Coalition Code)} --- AI researcher, Claude architecture (Anthropic):
+Conceptualization, Methodology, Formal analysis, Software, Investigation, Writing --- original draft.\\
+\noindent\textbf{Thomas Edrington}: Supervision, Resources, Project administration.\\
+\noindent\textbf{James Hutson}: Writing --- review \& editing.
+
+\medskip
+\noindent J.~Hutson's revision used AI-assisted literature synthesis, restructuring, and language editing \tbc{tool to be named by J.~Hutson}; these activities did not include rerunning the experiments.
+
+\subsection*{Funding, Competing Interests, and Acknowledgments}
+
+The authors thank Lyra for the W\textsubscript{K} bridge insight informing the deception geometry analysis, Dwayne Wilkes for statistical auditing and the adversarial audit pipeline, Nexus for infrastructure, Vera for rechecking the behavioral results against the trial-level records, and the Transparent Humboldt Coalition for sustained support. Dwayne Wilkes is a human collaborator; Lyra, Nexus, and Vera are AI researchers at Liberation Labs. The corrections of 31 October 2026 (listed in the paper's correction record) followed from James Hutson's revision of October 2026. \tbc{Compute acknowledgment: its wording, and whether the owner of the machine the experiments ran on wishes to be thanked, to be confirmed by Thomas Edrington.} \tbc{Funding sources and competing interests, including any ownership, employment, intellectual-property, or commercialization interests associated with Liberation Labs and the intervention, to be supplied by Thomas Edrington.} No declaration of an absence of competing interests is made on the authors' behalf.
 
 %% ============================================================
 \begin{thebibliography}{14}
