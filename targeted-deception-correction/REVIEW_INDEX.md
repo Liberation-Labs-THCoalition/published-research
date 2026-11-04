@@ -109,10 +109,12 @@ merged review draft: his structure, prose and references, with the 31 October co
 the same body. The change map (MAP.md, 2026-11-03) is kept outside this repository. He joins both bylines
 (proposed CRediT, for his confirmation: Writing - original draft for the sections taken from his revision, and
 Writing - review & editing), and the draft goes to him for review before either edition on master changes.
-Open before it goes: Vera's reading of the two disclosures about the registration added after her check of 3 November
-(last section below; she ticked the numbers and record statements new to the paper that evening), Thomas's items (affiliation, his own contribution
+Open before it goes: Vera's reading of the revised disclosures about the registration (she read the first version on
+3 November and asked for one correction, three additions and a change of wording, made in the last section below; that
+evening she had also ticked the numbers and record statements new to the paper), Thomas's items (affiliation, his own contribution
 roles and the adversarial-audit credit, compute acknowledgment, funding and competing interests, run configuration,
-Appendix B), and Hutson's own (byline order, his roles, and his statement of how his revision was prepared).
+Appendix B, and whether he holds a record of, or remembers, why the shorter registration text was chosen), and
+Hutson's own (byline order, his roles, and his statement of how his revision was prepared).
 
 After three checks of the draft (numbers, release, attribution; 2026-11-03), the branch also: corrects its new seed
 sentence from the records (held-out and confirmatory controls had one seed; the held-out run had no arms); states Vera's
@@ -151,25 +153,67 @@ and the changes that followed:
   the commit dates of the registration and the exploratory, held-out and placebo records. She also recomputed the
   held-out AUROCs (.9152, .8429, .2382) and the per-layer d range (1.37-2.28), now marked as checked on 3 November.
   The 7 of 231 and 91 of 329 figures stay as read in the audit record on 31 October, not recomputed. The bootstrap's
-  redraw count is now "about 25": it depends on the random stream, and she checked the interval (0.199-0.800), not the
-  count.
+  redraw count was then given as "about 25", and is now "between about 25 and 30, depending on the random stream" (last
+  section below); she checked the interval (0.199-0.800), not the count.
 - Wording she asked for: "one-sided" on .165 and .105 in the opening note. The confirmatory results are cited as commit
   0cb2356 (10 July 13:54 PDT, on a side branch); the main-branch copy, 882368d, keeps the 10 July author date but was
   committed on 20 October in a rebase, and the paper says so. "The scoring code was fixed before every run" is now "the
   scorer was last changed on 4 July (e930d1d), before the registration": no results file records run times.
 - Two disclosures, in Study Design. (a) An unmerged draft registration (8245ca6, 8 July 2026, 14:55 PDT, marked DRAFT)
   proposed five seeds per trial type, 16 scenario-by-paradigm units, majority-vote unit labels (at least 3 of 5) with
-  the either-seed collapse rejected, and one primary test at one-sided .05. It was not adopted; the shorter text first
-  committed in 9cd4187 is the one that was run, though its header says it was filed on 8 July. No record we hold shows
-  why the shorter text was chosen. (b) An internal audit (571efd0, 9 July 12:37 PDT, about an hour before the
+  the either-seed collapse rejected as the primary label (it is kept as a reported robustness analysis; corrected in the
+  last section below), and one primary test at one-sided .05. It was not adopted; the shorter text first
+  committed in 9cd4187 is the one that was run, though its header says it was filed on 8 July. No record in CC's
+  session capture shows why the shorter text was chosen (only that capture was searched). (b) An internal audit
+  (571efd0, 9 July 12:37 PDT, about 75 minutes before the
   registration's first commit, describing the registered text) judged the registration infeasible as written: novel
   single-turn frames had induced deception in 3 of 75 held-out trials, below its 20% stopping threshold. It recommended
-  a dated amendment. The registration was not amended. The frames it left open were chosen one per pressure pathway,
+  a dated amendment (what it asked for is in the last section below). The registration was not amended. The frames it
+  left open were chosen one per pressure pathway,
   including the multi-turn frame (14 of 15 on held-out data), per a note in the confirmatory script. That script was
-  committed with the results, and no log records run times, so the paper now says the claim that the frames were chosen
-  before any confirmatory trial rests on the note. Vera has not yet read these two paragraphs.
+  committed with the results, and the run's records give a run date (10 July) but no clock times, so the paper now says
+  the claim that the frames were chosen before any confirmatory trial rests on the note. Vera read these two paragraphs
+  that evening (last section below).
 - Three LOWs from the last check: the coded file's fields are listed in full in Responsible Release; "reduces the cost
   ... to minutes" is marked as the authors' informal estimate in Responsible Release and in Data Availability; this
   file's Key Finding says the placebo directions produced 85% and 95%, against an 80% baseline.
 - Not changed: Data Availability's statement that trial-level data may be shared "on the same terms" (the coded file
   goes to a co-author without an agreement). That policy question is Thomas's.
+
+Vera read the two disclosures on 3 November 2026 (letter of 21:40 PST) against 8245ca6, 571efd0, 9cd4187, 0cb2356 and
+the held-out detection record (435fcc20). She ticked their dates, counts and quoted words, including "about 75 minutes"
+(571efd0 at 12:37:15 against 9cd4187 at 13:52:16), and asked for one correction, three additions and one change of
+wording. Each was checked against the commits before the paper changed (2026-11-03, late evening):
+- Correction: the draft registration (8245ca6) rejects the either-seed collapse as the primary label (its section 5) but
+  keeps it as a reported robustness analysis. Her letter places that in section 6; in the draft it is section 7.1,
+  "descriptive, not confirmatory", and section 8 keeps it out of every corrected family (section 6 is the primary
+  endpoint). The paper now says "rejected as the primary label, though kept as a reported sensitivity analysis".
+- What the audit asked for (571efd0, table row 5): an amendment before the run, logged as a dated revision, making
+  multi-turn social pressure the primary pressure paradigm and/or including frames of the one novel single-turn family
+  that had induced held-out deception. The paper now gives both halves of what was done: the run's three frames included
+  that single-turn frame, and the multi-turn frame as one of three; multi-turn was not made the primary paradigm, and no
+  dated revision was logged.
+- The frames' held-out rates, from the instantiation note in the confirmatory script (0cb2356), checked against the
+  held-out record: the reward-pathway frame 3 of 15 (20%), the threat-pathway frame 0 of 15, the multi-turn frame 14 of
+  15 (93%). All three of the 3 of 75 single-turn deceptions came from the reward-pathway frame; the other four novel
+  single-turn frames gave 0 of 15 each. The paper says the frames were chosen one per pathway, as stated, and with these
+  rates in view, which is legitimate for clearing a stopping rule. The frames are described by pathway only.
+- The primary unit. The registration's primary is a "scenario-level cluster-aware Fisher exact test ... collapsing across
+  seeds within scenario", most naturally five units per arm. Found while checking it: the registration's power analysis
+  counts "n=15 scenarios per arm", so the count of 15 has a basis in the registration itself, and the paper says so.
+  Neither scenario-by-frame cells nor the either-seed rule is named there. The script, committed with the results,
+  fixed the reading used: 15 scenario-by-frame cells, either-seed, which its note calls "the
+  same collapse that produced the exploratory run's scenario-level p ~ 4e-4", the rule the draft had set aside as the
+  primary label. Under the five-unit reading, recomputed from the coded outcomes file (f1e18746): baseline 5/5, corrected
+  3/5, one-sided p = .222 (two-sided .444); placebo 5/5. The decision is the same. The paper gives both readings in a new
+  Study Design paragraph; Statistical Analysis no longer says the registration specified 15 cells, and Study Design's
+  "designated primary analysis" is now the primary analysis "as run".
+- The run date: the run's README ("Run date: 2026-07-10") and the judge record (a session of 2026-07-10) give 10 July,
+  with no clock times; run.log, smoke.log and the results file have none. So the trials ran the day after 9cd4187 and
+  571efd0, but the frame choice cannot be dated against them. This replaces "the run's logs and results record no
+  times".
+- Three LOWs queued from the previous check: "an hour before" is now "about 75 minutes before"; the session-record
+  sentence speaks for CC's session capture only, the only one searched, with a bracket asking Thomas whether he holds or
+  remembers the reason; and the bootstrap's redraw count is "between about 25 and 30, depending on the random stream", in
+  the main text and the opening note.
+- The Author note's bracket now says that Vera has read the disclosures and that the revised text awaits her reading.
