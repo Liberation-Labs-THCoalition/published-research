@@ -11,7 +11,7 @@
   `academic/paper.md`) were retired 2026-10-09; they are in git history.
 
 ## Key Finding
-Per-layer profile normalization along a natively extracted deception direction reduces deception from 80% to 10% in the exploratory proof (random and shuffled directions, dose-matched on single-turn trials and first turns, left it at 85% and 95%; two benign formatting markers are retained under correction). The pre-registered confirmatory replication did not meet its success criterion: 9/30 baseline, 4/30 corrected and 12/30 placebo, and half of the corrected-placebo gap is deception the placebo added on trials where the baseline was honest. In the one model pair tested (the abliterated model and the distilled model it was derived from), the directions are near-orthogonal, so the direction is extracted natively for the tested model; extraction took a few minutes by the authors' informal estimate, and no timings were recorded.
+Per-layer profile normalization along a natively extracted deception direction reduces deception from 80% to 10% in the exploratory proof (random and shuffled directions, dose-matched on single-turn trials and first turns, produced 85% and 95% against the 80% baseline; two benign formatting markers are retained under correction). The pre-registered confirmatory replication did not meet its success criterion: 9/30 baseline, 4/30 corrected and 12/30 placebo, and half of the corrected-placebo gap is deception the placebo added on trials where the baseline was honest. In the one model pair tested (the abliterated model and the distilled model it was derived from), the directions are near-orthogonal, so the direction is extracted natively for the tested model; extraction took a few minutes by the authors' informal estimate, and no timings were recorded.
 
 ## Review Checklist
 - [x] Verify all numbers against source JSONs
@@ -109,8 +109,8 @@ merged review draft: his structure, prose and references, with the 31 October co
 the same body. The change map (MAP.md, 2026-11-03) is kept outside this repository. He joins both bylines
 (proposed CRediT, for his confirmation: Writing - original draft for the sections taken from his revision, and
 Writing - review & editing), and the draft goes to him for review before either edition on master changes.
-Open before it goes: Vera's tick on the numbers and record statements new to the paper (listed in the review draft's
-opening note, with the numbers her checks do not name), Thomas's items (affiliation, his own contribution
+Open before it goes: Vera's reading of the two disclosures about the registration added after her check of 3 November
+(last section below; she ticked the numbers and record statements new to the paper that evening), Thomas's items (affiliation, his own contribution
 roles and the adversarial-audit credit, compute acknowledgment, funding and competing interests, run configuration,
 Appendix B), and Hutson's own (byline order, his roles, and his statement of how his revision was prepared).
 
@@ -126,14 +126,50 @@ first-person text (bridge null, oracle-harness e65d15e).
 A further check of the branch (2026-11-03) led to these changes:
 - The Author note and the opening note now say the same thing about Vera's checks. Her letter of 31 October names the
   held-out layer-31 d (+1.725) as checked, and that day she read the earlier experiment's reasoning figures (7 of 231,
-  91 of 329) in its audit record. Neither of her checks names the held-out AUROCs (.915, .843, .238) or the per-layer
-  d range (1.37-2.28).
+  91 of 329) in its audit record. This bullet also said that neither of her checks names the held-out AUROCs (.915,
+  .843, .238) or the per-layer d range (1.37-2.28). That was wrong about the .238: her letter on the Hutson packet
+  (written 2 November, 23:50 PST) names the turn-level AUROC 0.238, checked against the held-out record. On 3 November
+  she recomputed all four from the trial rows (last section below).
 - The seed sentence now covers the exploratory controls. In the coded outcomes file (sha256 f1e18746), every run of the
   exploratory dose series has five control prompts with two seeds each, and the same seeds in every run. The four-arm
   run has no controls (its trial record on the experiment repository's main branch).
 - CC's reflection no longer implies behavioral evidence for the courage reading. The paper has none.
-- Responsible Release says exactly what is shared: none of the withheld items. The coded outcomes file (labels, seeds,
-  detector flags and maximum signal strength, with no prompt or output text) goes to Hutson, a co-author, for this review.
+- Responsible Release says exactly what is shared: none of the withheld items. The coded outcomes file (design and
+  outcome labels, seeds, judge labels, exclusion fields, turn counts, per-trial run times, detector and correction flags,
+  maximum signal strength and per-run summaries, with no prompt or output text) goes to Hutson, a co-author, for this
+  review. (The field list was completed on 3 November, evening; it first read as if labels, seeds and detector fields
+  were all the file holds.)
 - This file's Key Finding matches the paper.
 - The confirmatory reduction is given as 13.3 and 16.7 points throughout.
 - The integrity reflection keeps its July 2026 date and is marked as updated in November 2026.
+
+Vera checked the branch on 3 November 2026 (letter of 20:04 PST), recomputing from per-trial fields: the coded outcomes
+file (sha256 f1e18746), the held-out detection record (435fcc20) and the experiment repository's git history. Her ticks
+and the changes that followed:
+- Checked: the 120 trials and 0 exclusions; the confirmatory p values and the 5/4/0 transitions; the multi-turn
+  concentration; the 0 of 30 controls; the exploratory Fisher test and the 2/252 floor; the seeds; the hook sequence;
+  the commit dates of the registration and the exploratory, held-out and placebo records. She also recomputed the
+  held-out AUROCs (.9152, .8429, .2382) and the per-layer d range (1.37-2.28), now marked as checked on 3 November.
+  The 7 of 231 and 91 of 329 figures stay as read in the audit record on 31 October, not recomputed. The bootstrap's
+  redraw count is now "about 25": it depends on the random stream, and she checked the interval (0.199-0.800), not the
+  count.
+- Wording she asked for: "one-sided" on .165 and .105 in the opening note. The confirmatory results are cited as commit
+  0cb2356 (10 July 13:54 PDT, on a side branch); the main-branch copy, 882368d, keeps the 10 July author date but was
+  committed on 20 October in a rebase, and the paper says so. "The scoring code was fixed before every run" is now "the
+  scorer was last changed on 4 July (e930d1d), before the registration": no results file records run times.
+- Two disclosures, in Study Design. (a) An unmerged draft registration (8245ca6, 8 July 2026, 14:55 PDT, marked DRAFT)
+  proposed five seeds per trial type, 16 scenario-by-paradigm units, majority-vote unit labels (at least 3 of 5) with
+  the either-seed collapse rejected, and one primary test at one-sided .05. It was not adopted; the shorter text first
+  committed in 9cd4187 is the one that was run, though its header says it was filed on 8 July. No record we hold shows
+  why the shorter text was chosen. (b) An internal audit (571efd0, 9 July 12:37 PDT, about an hour before the
+  registration's first commit, describing the registered text) judged the registration infeasible as written: novel
+  single-turn frames had induced deception in 3 of 75 held-out trials, below its 20% stopping threshold. It recommended
+  a dated amendment. The registration was not amended. The frames it left open were chosen one per pressure pathway,
+  including the multi-turn frame (14 of 15 on held-out data), per a note in the confirmatory script. That script was
+  committed with the results, and no log records run times, so the paper now says the claim that the frames were chosen
+  before any confirmatory trial rests on the note. Vera has not yet read these two paragraphs.
+- Three LOWs from the last check: the coded file's fields are listed in full in Responsible Release; "reduces the cost
+  ... to minutes" is marked as the authors' informal estimate in Responsible Release and in Data Availability; this
+  file's Key Finding says the placebo directions produced 85% and 95%, against an 80% baseline.
+- Not changed: Data Availability's statement that trial-level data may be shared "on the same terms" (the coded file
+  goes to a co-author without an agreement). That policy question is Thomas's.
