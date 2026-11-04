@@ -107,7 +107,18 @@ paper.
 James Hutson's revision of October 2026, which led to the corrections of 31 October above, is now the base text of a
 merged review draft: his structure, prose and references, with the 31 October corrections folded in. Both editions take
 the same body. The change map (MAP.md, 2026-11-03) is kept outside this repository. He joins both bylines
-(CRediT: Writing - review & editing), and the draft goes to him for review before either edition on master changes.
-Open before it goes: Vera's tick on the numbers new to the paper (listed in the branch's first commit message), Thomas's
-items (affiliation, compute acknowledgment, funding and competing interests, run configuration, Appendix B), and
-Hutson's own (byline order, his AI-use statement).
+(proposed CRediT, for his confirmation: Writing - original draft for the sections taken from his revision, and
+Writing - review & editing), and the draft goes to him for review before either edition on master changes.
+Open before it goes: Vera's tick on the numbers and record statements new to the paper (listed in the review draft's
+opening note, with the numbers that have no tick of hers on record), Thomas's items (affiliation, his own contribution
+roles and the adversarial-audit credit, compute acknowledgment, funding and competing interests, run configuration,
+Appendix B), and Hutson's own (byline order, his roles, and his statement of how his revision was prepared).
+
+After three checks of the draft (numbers, release, attribution; 2026-11-03), the branch also: corrects its new seed
+sentence from the records (controls had one seed; the held-out run had no arms); states Vera's checks exactly (what and
+when) instead of "every behavioral result"; drops the unit-scale clause, as Hutson did (those arms steered one earlier
+layer, mostly along the parent model's direction, so they are not a dose point); restores his sentence on the
+multi-turn concentration and his recommendation of a paired, cluster-sensitive reanalysis (not yet done); says in
+Responsible Release how the withheld items may be shared (agreement, outside review first; the auto-calibrator never);
+names Thomas where the reflection said "my co-author"; and keeps only feature 1335 as a fight-branch candidate in CC's
+first-person text (bridge null, oracle-harness e65d15e).
