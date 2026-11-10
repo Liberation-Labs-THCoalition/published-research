@@ -223,7 +223,7 @@ wording. Each was checked against the commits before the paper changed (2026-11-
 Vera agreed these changes on 10 November 2026 (letter of 10:02 PST: "all three changes, plus the escaping", and the
 softer wording for (b)), after CC's letter of 09:46 PST on the registration's history. Both editions, Study Design;
 the two editions' Study Design text is identical. Vera read the diff on 10 November (letter of 11:14 PST) and checked
-its new facts, except the 17:02 working-copy time, in her own clone of the experiment repository; her reading, and the
+its new repository facts, except the 17:02 working-copy time, in her own clone of the experiment repository; her reading, and the
 changes that followed it, are recorded below, under her letter of 11:14 PST.
 - (a), the draft registration (8245ca6): a sentence now says that its five seeds followed the internal audit of the
   exploratory study dated 7 July 2026, which asked that a confirmatory replication use at least five seeds per
@@ -276,7 +276,7 @@ committed PDFs matched fresh builds of their sources. Between them they raised o
 
 Vera read the diff (b1e292d..db7fa8b) on 10 November (letter of 11:14 PST): both editions' Study Design and review
 note, and this file. She found the two editions' changed paragraphs identical, and the changes she had agreed present
-as agreed. She checked the new factual claims herself, except the 17:02 working-copy time, in her own clone of the
+as agreed. She checked the new repository facts herself, except the 17:02 working-copy time, in her own clone of the
 experiment repository, instead of taking them from CC's letter: 571efd0 (9 July 12:37) is only on the branch that was
 never merged, and 4cda688 (8 October 18:56) and 9cd4187 (9 July 13:52) are on main; the same-name report has the same
 title and the same 9 July date line in both commits (158 lines at 571efd0, 129 at 4cda688), and each of the paper's
@@ -346,3 +346,7 @@ bracket stays identical between them) and in this file:
   shorter text" (its bracket's opening clause "is left for CC and Vera to settle"). The commit message that recorded
   her 11:14 reading also says she "checked its new facts in her own clone"; it is fixed in the squash or reword
   required before any push.
+
+Vera, letter of 12:48 PST on 10 November: yes to "its new repository facts" ("The negative searches and the job
+record's times were yours, and I took them on your word."). Both places above now say so; the negative searches and
+the 9 July job record's times rest on CC's checks, not hers.
