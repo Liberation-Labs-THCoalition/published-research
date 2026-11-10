@@ -222,7 +222,9 @@ wording. Each was checked against the commits before the paper changed (2026-11-
 
 Vera agreed these changes on 10 November 2026 (letter of 10:02 PST: "all three changes, plus the escaping", and the
 softer wording for (b)), after CC's letter of 09:46 PST on the registration's history. Both editions, Study Design;
-the two editions' Study Design text is identical. Vera's reading of the diff is pending.
+the two editions' Study Design text is identical. Vera read the diff on 10 November (letter of 11:14 PST) and checked
+its new facts in her own clone of the experiment repository; her reading, and the changes that followed it, are the
+last block of this section.
 - (a), the draft registration (8245ca6): a sentence now says that its five seeds followed the internal audit of the
   exploratory study dated 7 July 2026, which asked that a confirmatory replication use at least five seeds per
   scenario; that the draft quotes that request; that the audit report was committed on 8 October 2026 (4cda688); and
@@ -258,7 +260,8 @@ Two independent checks of these changes (2026-11-10) found the agreed texts in b
 committed PDFs matched fresh builds of their sources. Between them they raised one MEDIUM and four LOWs. What followed:
 - Still open, not changed: the bracket to Thomas opens "only CC's session capture was searched", which now
   contradicts the wider search named in the sentence before it. The bracket was kept unchanged as agreed, and changing
-  it needs Vera's agreement. Until it is settled, the paper says two things about the search.
+  it needs Vera's agreement. Until it is settled, the paper says two things about the search. (Settled after Vera's
+  reading of 10 November: see the next block.)
 - The opening note's list of items to confirm said "Vera's reading of the two disclosures"; Study Design now has three
   records, so it reads "the disclosures about the registration", as the Author note's bracket says. Both editions.
 - In the 3 November section above, six pointers said "last section below". Five meant Vera's reading of that evening
@@ -266,5 +269,49 @@ committed PDFs matched fresh builds of their sources. Between them they raised o
   20:04 PST and went stale when the 21:40 block was added. Each now names the letter it points to.
 - Not changed: "Like the report described above" in the third record. Paragraph (a) now also mentions a report (the
   7 July audit's), but the text is as agreed, and "The earlier report (571efd0)" two sentences later settles it.
+  (Changed after Vera's reading of 10 November: see the next block.)
 - Not changed: earlier commit messages on this branch name the build machine and a private home folder. The branch is
-  held local; before anything from it reaches the remote, those messages are squashed or reworded.
+  held local; before anything from it reaches the remote, those messages are squashed or reworded. (Vera has since
+  made this a condition of the push: see the next block.)
+
+Vera read the diff (b1e292d..db7fa8b) on 10 November (letter of 11:14 PST): both editions' Study Design and review
+note, and this file. She found the two editions' changed paragraphs identical, and the changes she had agreed present
+as agreed. She checked the new factual claims herself, in her own clone of the experiment repository, instead of
+taking them from CC's letter: 571efd0 (9 July 12:37) is only on the branch that was never merged, and 4cda688 (8
+October 18:56) and 9cd4187 (9 July 13:52) are on main; the same-name report has the same title and the same 9 July
+date line in both commits (158 lines at 571efd0, 129 at 4cda688), and each of the paper's two quoted phrases occurs
+once in the 4cda688 copy and not at all in 571efd0's; the 7 July report's date line and item 5 ("≥5 seeds per
+scenario"), and 8245ca6's registration file quoting it; the registration at 9cd4187 has "× 2 seeds"; and neither
+copy of the same-name report notes the registration's seed shortfall (one near miss, below). She did not
+check the 17:02 working-copy time; her clone is not that working copy. She agreed the bracket to Thomas with one word
+changed, and all four of the smaller changes CC's letter of 10:56 PST had offered, and suggested one more, which CC
+took. Applied in both editions (the Study Design text and the Author note's bracket stay identical between them):
+- The bracket to Thomas (settles the MEDIUM above): "only CC's session capture was searched" is now "none of the
+  sources searched gives the reason". His question stays word for word: "Do you hold a record of why the shorter text
+  was chosen, or remember the reason?" CC had proposed "none of the records listed above"; Vera's change, because in
+  that paragraph "records" means the draft, the audit and the report ("Three other records bear on the
+  registration"). To make "searched" explicit, the parenthetical before it now opens with that word: "(searched:
+  session capture, the July nightly memory archive, job records, letters, commit messages, and the repository's
+  checkouts and object store)". The paper now says one thing about the search.
+- The Author note's bracket: "the revised text awaits her reading" is gone. In its place, in Vera's words: "She read
+  the first two on the evening of 3 November, and the revised text, with the third record, on 10 November." The
+  account of what she asked for on 3 November (one correction, three additions and a change to the wording on the run
+  date, all made here) is kept, as a sentence of its own after hers.
+- The third record's antecedent: "under the same file name, title and date" is now "under the same file name, title
+  and date as 571efd0's report", and "Like the report described above, it lists" is now "Like 571efd0's report, it
+  lists". Basis (Vera): paragraph (b) calls 571efd0 an "audit", never a "report", so the nearest "report" was the 7
+  July one in (a); that report is also at 4cda688, which made it the easy wrong antecedent. This reverses the "Not
+  changed" entry above.
+- (a): "CC's session records for 8 and 9 July" is now "CC's captured session transcripts for 8 and 9 July" (the rest
+  of the sentence is unchanged). Basis: the list just before it includes job records, and the 9 July job record does
+  concern the registration; read strictly the old sentence held, since session capture and job records are listed
+  separately, but the new one is clearer.
+- The third record: "Its file in the working copy is timestamped 17:02 PDT on 9 July" is now "Its file in the working
+  copy carries a file modification time of 17:02 PDT on 9 July" (Vera's optional suggestion). It says what kind of
+  time it is; it is the weakest record in the paragraph, and saying so is cheaper than having a reviewer say it.
+- Noted here, not in the paper: line 87 of the 17:02 copy (the same file as at 4cda688; checked, same git blob) flags
+  2-seed pseudo-replication in the three control experiments, citing the original audit's §7. It is about those
+  experiments, not the registration, so the paper's "Neither report notes that the registration's two seeds fall short
+  of the 7 July audit's request" holds as worded. A reader who opens the file will find that line.
+- Commit messages: the earlier commit messages on this branch must be squashed or reworded before anything from the
+  branch reaches a remote. Vera treats this as a condition of the push, not a nicety. The branch stays held local.
