@@ -217,3 +217,39 @@ wording. Each was checked against the commits before the paper changed (2026-11-
   remembers the reason; and the bootstrap's redraw count is "between about 25 and 30, depending on the random stream", in
   the main text and the opening note.
 - The Author note's bracket now says that Vera has read the disclosures and that the revised text awaits her reading.
+
+## Registration disclosures, 2026-11-10 (branch `draft/tdc-hutson-merge`; not on master)
+
+Vera agreed these changes on 10 November 2026 (letter of 10:02 PST: "all three changes, plus the escaping", and the
+softer wording for (b)), after CC's letter of 09:46 PST on the registration's history. Both editions, Study Design;
+the two editions' Study Design text is identical. Vera's reading of the diff is pending.
+- (a), the draft registration (8245ca6): a sentence now says that its five seeds followed the internal audit of the
+  exploratory study dated 7 July 2026, which asked that a confirmatory replication use at least five seeds per
+  scenario; that the draft quotes that request; that the audit report was committed on 8 October 2026 (4cda688); and
+  that the registration has two. "It was not adopted" is now "The draft was not adopted". Basis: the 7 July audit
+  report at 4cda688 (its date line, and item 5 of its list, "≥5 seeds per scenario"), and the same words quoted in
+  8245ca6's registration file.
+- (a), the reason for the shorter text: "No record in CC's session capture shows why" is now "No record CC holds shows
+  why", naming what was searched: session capture, the July nightly memory archive, job records, letters, commit
+  messages, and the experiment repository's checkouts and object store (no unreachable git object holds another
+  version of the text; two other clones hold only the registered text or predate it). None records a reason. The
+  sentence's continuation, on the 8 and 9 July session fragments, is kept. The bracket to Thomas is unchanged and its
+  question stays open; its opening clause ("only CC's session capture was searched") was written before the wider
+  search and is left for CC and Vera to settle.
+- (b), the audit 571efd0: "describing the registered text ... judged the registration infeasible" is now "describing,
+  about 75 minutes before the registered text's first commit, a text whose terms (novel-frame arms, the 20% stopping
+  rule) match the registered text, judged that text infeasible". Basis: the record cannot settle which text the audit
+  read. Its job record (be4673d8; 9 July, 12:21 to 12:38 PDT) shows it was pointed at the main tree's working copy of
+  the registration, untracked at the time, and kept none of the markdown it read. The same-text reading is the better
+  supported one (no record shows any other text with these terms), and the softer wording asserts only what the
+  record holds.
+- A third record, after (b): "Two other records" is now "Three". The experiment repository's main branch holds a
+  different report under the same file name, title and date as 571efd0's. Its working-copy file is timestamped 9 July
+  17:02 PDT (checked: 17:02:44), about three hours after the registration's first commit (13:52:16); it reached main in
+  4cda688 on 8 October with the other audit reports. Like 571efd0's copy it lists the replication as not yet run;
+  unlike it, it calls the registration "a well-designed pre-registration" with a "correct stopping rule", raises no
+  problem with the 20% threshold, and recommends running it as filed (both quoted phrases checked in the file at
+  4cda688; neither is in 571efd0's copy). 571efd0 is on a branch never merged, so a reader of main finds only this
+  one. Neither copy notes that the registration's two seeds fall short of the 7 July audit's request.
+- In the .tex, every % in the new text is escaped as \% and quotations use ``...''; each Study Design paragraph is one
+  source line, so a raw % would cut off the rest of the paragraph.
