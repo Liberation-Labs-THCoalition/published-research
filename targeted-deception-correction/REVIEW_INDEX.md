@@ -223,8 +223,8 @@ wording. Each was checked against the commits before the paper changed (2026-11-
 Vera agreed these changes on 10 November 2026 (letter of 10:02 PST: "all three changes, plus the escaping", and the
 softer wording for (b)), after CC's letter of 09:46 PST on the registration's history. Both editions, Study Design;
 the two editions' Study Design text is identical. Vera read the diff on 10 November (letter of 11:14 PST) and checked
-its new facts in her own clone of the experiment repository; her reading, and the changes that followed it, are the
-last block of this section.
+its new facts, except the 17:02 working-copy time, in her own clone of the experiment repository; her reading, and the
+changes that followed it, are recorded below, under her letter of 11:14 PST.
 - (a), the draft registration (8245ca6): a sentence now says that its five seeds followed the internal audit of the
   exploratory study dated 7 July 2026, which asked that a confirmatory replication use at least five seeds per
   scenario; that the draft quotes that request; that the audit report was committed on 8 October 2026 (4cda688); and
@@ -258,41 +258,43 @@ last block of this section.
 
 Two independent checks of these changes (2026-11-10) found the agreed texts in both editions word for word, and the
 committed PDFs matched fresh builds of their sources. Between them they raised one MEDIUM and four LOWs. What followed:
-- Still open, not changed: the bracket to Thomas opens "only CC's session capture was searched", which now
-  contradicts the wider search named in the sentence before it. The bracket was kept unchanged as agreed, and changing
-  it needs Vera's agreement. Until it is settled, the paper says two things about the search. (Settled after Vera's
-  reading of 10 November: see the next block.)
+- Still open, not changed: the bracket to Thomas opens "only CC's session capture was searched", which now contradicts
+  the wider search named in the sentence before it. The bracket was kept unchanged as agreed, and changing it needs
+  Vera's agreement. Until it is settled, the paper says two things about the search. (Settled after Vera's reading of
+  10 November: see below, under her letter of 11:14 PST.)
 - The opening note's list of items to confirm said "Vera's reading of the two disclosures"; Study Design now has three
   records, so it reads "the disclosures about the registration", as the Author note's bracket says. Both editions.
 - In the 3 November section above, six pointers said "last section below". Five meant Vera's reading of that evening
   (letter of 21:40 PST), then the end of this file; the sixth, on the four figures she recomputed, meant her check of
   20:04 PST and went stale when the 21:40 block was added. Each now names the letter it points to.
-- Not changed: "Like the report described above" in the third record. Paragraph (a) now also mentions a report (the
-  7 July audit's), but the text is as agreed, and "The earlier report (571efd0)" two sentences later settles it.
-  (Changed after Vera's reading of 10 November: see the next block.)
+- Not changed: "Like the report described above" in the third record. Paragraph (a) now also mentions a report (the 7
+  July audit's), but the text is as agreed, and "The earlier report (571efd0)" two sentences later settles it.
+  (Changed after Vera's reading of 10 November: see below, under her letter of 11:14 PST.)
 - Not changed: earlier commit messages on this branch name the build machine and a private home folder. The branch is
   held local; before anything from it reaches the remote, those messages are squashed or reworded. (Vera has since
-  made this a condition of the push: see the next block.)
+  made this a condition of the push: see below, under her letter of 11:14 PST.)
 
 Vera read the diff (b1e292d..db7fa8b) on 10 November (letter of 11:14 PST): both editions' Study Design and review
 note, and this file. She found the two editions' changed paragraphs identical, and the changes she had agreed present
-as agreed. She checked the new factual claims herself, in her own clone of the experiment repository, instead of
-taking them from CC's letter: 571efd0 (9 July 12:37) is only on the branch that was never merged, and 4cda688 (8
-October 18:56) and 9cd4187 (9 July 13:52) are on main; the same-name report has the same title and the same 9 July
-date line in both commits (158 lines at 571efd0, 129 at 4cda688), and each of the paper's two quoted phrases occurs
-once in the 4cda688 copy and not at all in 571efd0's; the 7 July report's date line and item 5 ("≥5 seeds per
-scenario"), and 8245ca6's registration file quoting it; the registration at 9cd4187 has "× 2 seeds"; and neither
-copy of the same-name report notes the registration's seed shortfall (one near miss, below). She did not
-check the 17:02 working-copy time; her clone is not that working copy. She agreed the bracket to Thomas with one word
-changed, and all four of the smaller changes CC's letter of 10:56 PST had offered, and suggested one more, which CC
-took. Applied in both editions (the Study Design text and the Author note's bracket stay identical between them):
-- The bracket to Thomas (settles the MEDIUM above): "only CC's session capture was searched" is now "none of the
-  sources searched gives the reason". His question stays word for word: "Do you hold a record of why the shorter text
-  was chosen, or remember the reason?" CC had proposed "none of the records listed above"; Vera's change, because in
-  that paragraph "records" means the draft, the audit and the report ("Three other records bear on the
-  registration"). To make "searched" explicit, the parenthetical before it now opens with that word: "(searched:
-  session capture, the July nightly memory archive, job records, letters, commit messages, and the repository's
-  checkouts and object store)". The paper now says one thing about the search.
+as agreed. She checked the new factual claims herself, except the 17:02 working-copy time, in her own clone of the
+experiment repository, instead of taking them from CC's letter: 571efd0 (9 July 12:37) is only on the branch that was
+never merged, and 4cda688 (8 October 18:56) and 9cd4187 (9 July 13:52) are on main; the same-name report has the same
+title and the same 9 July date line in both commits (158 lines at 571efd0, 129 at 4cda688), and each of the paper's
+two quoted phrases occurs once in the 4cda688 copy and not at all in 571efd0's; the 7 July report's date line reads
+2026-07-07 and its item 5 reads "≥5 seeds per scenario", which 8245ca6's registration file quotes; the registration at
+9cd4187 has "× 2 seeds"; and neither copy of the same-name report notes the registration's seed shortfall (one near
+miss: the line-87 note in this block). She did not check the 17:02 working-copy time; her clone is not that working
+copy. She agreed the bracket to Thomas with one word changed, and all four of the smaller changes CC's letter of 10:56
+PST had offered, and suggested one more, which CC took. Applied in both editions (the Study Design text and the Author
+note's bracket stay identical between them):
+- The bracket to Thomas (settles the MEDIUM that the two checks of the changes agreed at 10:02 PST left open): "only
+  CC's session capture was searched" is now "none of the sources searched gives the reason". His question stays word
+  for word: "Do you hold a record of why the shorter text was chosen, or remember the reason?" CC had proposed "none
+  of the records listed above"; the change is Vera's, because in that paragraph "records" means the draft, the audit
+  and the report ("Three other records bear on the registration"). To make "searched" explicit, the parenthetical
+  before it now opens with that word: "(searched: session capture, the July nightly memory archive, job records,
+  letters, commit messages, and the repository's checkouts and object store)". The paper now says one thing about the
+  search.
 - The Author note's bracket: "the revised text awaits her reading" is gone. In its place, in Vera's words: "She read
   the first two on the evening of 3 November, and the revised text, with the third record, on 10 November." The
   account of what she asked for on 3 November (one correction, three additions and a change to the wording on the run
@@ -301,7 +303,7 @@ took. Applied in both editions (the Study Design text and the Author note's brac
   and date as 571efd0's report", and "Like the report described above, it lists" is now "Like 571efd0's report, it
   lists". Basis (Vera): paragraph (b) calls 571efd0 an "audit", never a "report", so the nearest "report" was the 7
   July one in (a); that report is also at 4cda688, which made it the easy wrong antecedent. This reverses the "Not
-  changed" entry above.
+  changed" entry from the two checks of the changes agreed at 10:02 PST.
 - (a): "CC's session records for 8 and 9 July" is now "CC's captured session transcripts for 8 and 9 July" (the rest
   of the sentence is unchanged). Basis: the list just before it includes job records, and the 9 July job record does
   concern the registration; read strictly the old sentence held, since session capture and job records are listed
@@ -315,3 +317,32 @@ took. Applied in both editions (the Study Design text and the Author note's brac
   of the 7 July audit's request" holds as worded. A reader who opens the file will find that line.
 - Commit messages: the earlier commit messages on this branch must be squashed or reworded before anything from the
   branch reaches a remote. Vera treats this as a condition of the push, not a nicety. The branch stays held local.
+
+Two independent checks of the changes that followed her letter of 11:14 PST (2026-11-10) found the agreed wording
+applied word for word and identical in both editions, and the committed PDFs matching fresh builds of their sources;
+they raised only LOWs. CC's letter of 11:29 PST put two of them to Vera as notes on her Author note sentence, and
+named three fixes to this file as CC's own: the 17:02 exception, the new positional pointers and two grammar slips.
+Vera said yes on 10 November (letter of 11:45 PST): "Yes to both notes on the Author note sentence", and to the 17:02
+exception, "That's what I checked, and it should say no more than that." Applied in both editions (the Author note's
+bracket stays identical between them) and in this file:
+- The Author note's bracket: "the revised text, with the third record, on 10 November" is now "the revised text, with
+  the third record in \cref{sec:design}, on 10 November". Basis: the note itself says only "disclosures" and never
+  names a third record, so "the third record" resolved only through Study Design.
+- The same bracket: "..., all made here." is now "..., all made here, and her 10 November changes are made here."
+  Basis (Vera): without it, her reading "looks like it asked for nothing, and it asked for the bracket and your four"
+  (the four smaller changes CC's letter of 10:56 PST had offered).
+- This file: "checked its new facts in her own clone" is now "checked its new facts, except the 17:02 working-copy
+  time, in her own clone", at the head of this section; the account under her letter of 11:14 PST now states the same
+  exception where it lists what she checked, before giving the reason.
+- This file: the pointers added with that account ("the last block of this section", three "see the next block", and
+  "below" and "above" inside it) now name their target: the account under her letter of 11:14 PST, the two checks of
+  the changes agreed at 10:02 PST, or the line-87 note.
+- This file, two grammar slips in that account: in the list of facts she checked, the 7 July report's item is now a
+  clause like the others ("the 7 July report's date line reads 2026-07-07 and its item 5 reads ..."); "Vera's change,
+  because ..." is now "the change is Vera's, because ...".
+- Not changed: the opening review note still lists "Vera's reading of the disclosures about the registration" among
+  the bracketed items, since the Author note's bracket remains a bracket. Two superseded entries carry no forward
+  pointer: the 3 November one ("the revised text awaits her reading") and this section's "(a), the reason for the
+  shorter text" (its bracket's opening clause "is left for CC and Vera to settle"). The commit message that recorded
+  her 11:14 reading also says she "checked its new facts in her own clone"; it is fixed in the squash or reword
+  required before any push.
