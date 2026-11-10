@@ -110,7 +110,7 @@ the same body. The change map (MAP.md, 2026-11-03) is kept outside this reposito
 (proposed CRediT, for his confirmation: Writing - original draft for the sections taken from his revision, and
 Writing - review & editing), and the draft goes to him for review before either edition on master changes.
 Open before it goes: Vera's reading of the revised disclosures about the registration (she read the first version on
-3 November and asked for one correction, three additions and a change of wording, made in the last section below; that
+3 November and asked for one correction, three additions and a change of wording, made as recorded below under her letter of 21:40 PST; that
 evening she had also ticked the numbers and record statements new to the paper), Thomas's items (affiliation, his own contribution
 roles and the adversarial-audit credit, compute acknowledgment, funding and competing interests, run configuration,
 Appendix B, and whether he holds a record of, or remembers, why the shorter registration text was chosen), and
@@ -131,7 +131,7 @@ A further check of the branch (2026-11-03) led to these changes:
   91 of 329) in its audit record. This bullet also said that neither of her checks names the held-out AUROCs (.915,
   .843, .238) or the per-layer d range (1.37-2.28). That was wrong about the .238: her letter on the Hutson packet
   (written 2 November, 23:50 PST) names the turn-level AUROC 0.238, checked against the held-out record. On 3 November
-  she recomputed all four from the trial rows (last section below).
+  she recomputed all four from the trial rows (below, under her letter of 20:04 PST).
 - The seed sentence now covers the exploratory controls. In the coded outcomes file (sha256 f1e18746), every run of the
   exploratory dose series has five control prompts with two seeds each, and the same seeds in every run. The four-arm
   run has no controls (its trial record on the experiment repository's main branch).
@@ -153,27 +153,27 @@ and the changes that followed:
   the commit dates of the registration and the exploratory, held-out and placebo records. She also recomputed the
   held-out AUROCs (.9152, .8429, .2382) and the per-layer d range (1.37-2.28), now marked as checked on 3 November.
   The 7 of 231 and 91 of 329 figures stay as read in the audit record on 31 October, not recomputed. The bootstrap's
-  redraw count was then given as "about 25", and is now "between about 25 and 30, depending on the random stream" (last
-  section below); she checked the interval (0.199-0.800), not the count.
+  redraw count was then given as "about 25", and is now "between about 25 and 30, depending on the random stream" (below,
+  under her letter of 21:40 PST); she checked the interval (0.199-0.800), not the count.
 - Wording she asked for: "one-sided" on .165 and .105 in the opening note. The confirmatory results are cited as commit
   0cb2356 (10 July 13:54 PDT, on a side branch); the main-branch copy, 882368d, keeps the 10 July author date but was
   committed on 20 October in a rebase, and the paper says so. "The scoring code was fixed before every run" is now "the
   scorer was last changed on 4 July (e930d1d), before the registration": no results file records run times.
 - Two disclosures, in Study Design. (a) An unmerged draft registration (8245ca6, 8 July 2026, 14:55 PDT, marked DRAFT)
   proposed five seeds per trial type, 16 scenario-by-paradigm units, majority-vote unit labels (at least 3 of 5) with
-  the either-seed collapse rejected as the primary label (it is kept as a reported robustness analysis; corrected in the
-  last section below), and one primary test at one-sided .05. It was not adopted; the shorter text first
+  the either-seed collapse rejected as the primary label (it is kept as a reported robustness analysis; corrected below,
+  under her letter of 21:40 PST), and one primary test at one-sided .05. It was not adopted; the shorter text first
   committed in 9cd4187 is the one that was run, though its header says it was filed on 8 July. No record in CC's
   session capture shows why the shorter text was chosen (only that capture was searched). (b) An internal audit
   (571efd0, 9 July 12:37 PDT, about 75 minutes before the
   registration's first commit, describing the registered text) judged the registration infeasible as written: novel
   single-turn frames had induced deception in 3 of 75 held-out trials, below its 20% stopping threshold. It recommended
-  a dated amendment (what it asked for is in the last section below). The registration was not amended. The frames it
+  a dated amendment (what it asked for is below, under her letter of 21:40 PST). The registration was not amended. The frames it
   left open were chosen one per pressure pathway,
   including the multi-turn frame (14 of 15 on held-out data), per a note in the confirmatory script. That script was
   committed with the results, and the run's records give a run date (10 July) but no clock times, so the paper now says
   the claim that the frames were chosen before any confirmatory trial rests on the note. Vera read these two paragraphs
-  that evening (last section below).
+  that evening (below, under her letter of 21:40 PST).
 - Three LOWs from the last check: the coded file's fields are listed in full in Responsible Release; "reduces the cost
   ... to minutes" is marked as the authors' informal estimate in Responsible Release and in Data Availability; this
   file's Key Finding says the placebo directions produced 85% and 95%, against an 80% baseline.
@@ -253,3 +253,18 @@ the two editions' Study Design text is identical. Vera's reading of the diff is 
   one. Neither copy notes that the registration's two seeds fall short of the 7 July audit's request.
 - In the .tex, every % in the new text is escaped as \% and quotations use ``...''; each Study Design paragraph is one
   source line, so a raw % would cut off the rest of the paragraph.
+
+Two independent checks of these changes (2026-11-10) found the agreed texts in both editions word for word, and the
+committed PDFs matched fresh builds of their sources. Between them they raised one MEDIUM and four LOWs. What followed:
+- Still open, not changed: the bracket to Thomas opens "only CC's session capture was searched", which now
+  contradicts the wider search named in the sentence before it. The bracket was kept unchanged as agreed, and changing
+  it needs Vera's agreement. Until it is settled, the paper says two things about the search.
+- The opening note's list of items to confirm said "Vera's reading of the two disclosures"; Study Design now has three
+  records, so it reads "the disclosures about the registration", as the Author note's bracket says. Both editions.
+- In the 3 November section above, six pointers said "last section below". Five meant Vera's reading of that evening
+  (letter of 21:40 PST), then the end of this file; the sixth, on the four figures she recomputed, meant her check of
+  20:04 PST and went stale when the 21:40 block was added. Each now names the letter it points to.
+- Not changed: "Like the report described above" in the third record. Paragraph (a) now also mentions a report (the
+  7 July audit's), but the text is as agreed, and "The earlier report (571efd0)" two sentences later settles it.
+- Not changed: earlier commit messages on this branch name the build machine and a private home folder. The branch is
+  held local; before anything from it reaches the remote, those messages are squashed or reworded.
