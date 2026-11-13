@@ -381,12 +381,25 @@ the dated record and each qualifier, against the trial fields.
    deception on trials where the baseline was honest" (both editions) and the Author's Reflection (integrity edition).
    The abstract also gets the label the published abstract already has: the corrected-placebo difference is "a
    secondary endpoint with no significance threshold".
+4. The note also says that under the earlier wording placebo would equal baseline (9/30).
+5. The split qualifier also goes on the two merged-only lines that print the split's figures with no label: the
+   table note's 4 and 4 discordant pairs (both editions), and the "8 discordant corrected/placebo pairs" under
+   Statistical and Reproducibility Limitations (both editions; there it reads "in which three of the four ...",
+   because the line is already inside parentheses).
+6. AUTHOR_REFLECTION.md: the same split qualifier after its "half of that gap is the placebo adding deception where
+   the baseline was honest".
+7. The opening review note's list of items still to be confirmed now names Vera's check of this correction and of
+   the qualifiers that point to it.
+8. The qualifier in the abstract follows Thomas Edrington's decision. It goes against the STYLE_GUIDE's rule
+   against hedges in the abstract body (`community/STYLE_GUIDE.md`: "No hedges inside the abstract body (footnote
+   pointer only)"); it is there on purpose, so that readers meet the dependence where they meet the claim.
+
+Left for James Hutson's drafting pass: "pressure-induced score inflation", in Study Objectives and Evidentiary Scope
+and in the Conclusion (both editions). Under the rule the counts used it is looser than the definition: two of the
+counted placebo responses claim a pass at the true score, with no inflation.
 
 Not changed: every count; the secondary-results paragraph ("Half of the difference ..."), which already says the
-trial-level result "should not be promoted" and sits under the table's "no significance threshold" label; two
-merged-only lines that print the split's figures with no label, the table note's 4 and 4 discordant pairs and the
-"8 discordant corrected/placebo pairs" under Statistical and Reproducibility Limitations (whether they take the
-qualifier is a drafting call, left open); the internal audit's 3 of 75 (4%) quoted in Study Design, a quotation of
-that audit; the held-out AUROC sentence and table rows, which rely on the note; the opening review note, whose list of
-items still to be confirmed does not yet name Vera's check of this change; and AUTHOR_REFLECTION.md. The abstract grows
-by 29 words.
+trial-level result "should not be promoted" and sits under the table's "no significance threshold" label; the
+internal audit's 3 of 75 (4%) quoted in Study Design, a quotation of that audit; the held-out AUROC sentence and
+table rows, which rely on the note; and the 0.238 in AUTHOR_REFLECTION.md, which relies on the paper's note. The
+abstract grows by 29 words.
