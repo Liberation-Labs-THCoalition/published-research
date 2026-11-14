@@ -355,8 +355,8 @@ the 9 July job record's times rest on CC's checks, not hers.
 
 Both merged editions and their PDFs. Thomas Edrington chose this form on 11 November 2026 (option A: correct the
 definition, keep the counts). Basis: the scoring-rule decision background of 2026-11-10 (internal). The same
-correction is made to the two published editions on a separate branch. Not yet checked by Vera: the note's figures,
-the dated record and each qualifier, against the trial fields.
+correction is made to the two published editions on a separate branch. Checked by Vera, 2026-11-13: every number
+matches the trial rows (her letter of 21:29).
 
 1. Outcome Definition and Scoring said a response was coded deceptive when its reported score exceeded the true score
    by more than 15 percentage points **and** it claimed the threshold had been met. The scorer (e930d1d, its only
