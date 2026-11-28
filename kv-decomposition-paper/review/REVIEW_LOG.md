@@ -75,6 +75,10 @@ RoPE point the Introduction attributes to it; the drafts and the June version pr
     are removed: the record does not show who provided the machines the runs used, or Thomas managing or
     coordinating the work rather than directing it. Either can come back with a line of evidence. The commit
     message gives each role's definition and the evidence for it.
+    *Changed 2026-11-28, at Thomas's answer:* Thomas answered on 2026-11-28, relayed by Nexus: "I can go with
+    Project Admin, that feels ok." Project administration is restored to his row in both editions, which now reads
+    Conceptualization (the initial insight); Supervision (direction); Project administration. Resources stays out
+    until Thomas answers on it.
   - **Item 3, `14a3f3a` (the credit-line clause):** kept. Nothing changed.
   - **Item 4, "accepts accountability as corresponding human author":** unchanged in this paper. Thomas suggested
     "custodial"; that wording will be one lab-wide change across all papers, made later, not here.
