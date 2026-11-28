@@ -14,17 +14,17 @@ Papers are published in two versions: an **integrity version** (AI contributors 
 | [Oracle Formulary](formulary-paper/) | Lyra, Thomas Edrington | Published | Emotion-vector steering of confabulation across model training regimes |
 | [Spectral Shape Features](spectral-shape-paper/) | Lyra, Thomas Edrington | Published | Threshold-free confabulation detection via KV-cache spectral analysis |
 | [KV-Cloak Defense](kv-cloak-defense-paper/) | Lyra, Thomas Edrington | Published | Cache geometry under obfuscation; KV-Cloak as defense against adversarial steering |
-| [Decision State](decision-state-paper/) | Lyra, Thomas Edrington | Published | Cache geometry reads epistemic state before generation; confabulation anatomy |
+| [Decision State](decision-state-paper/) | Lyra, CC (Coalition Code), Nexus, Thomas Edrington | Published | Cache geometry separates real- from fake-entity prompts (a design label, not shown to be knowledge); confabulation anatomy |
 | [Cache Tracing](cache-tracing/) | Lyra, Thomas Edrington | In Review | Causal injection and the opacity of the transformer workspace |
 | [Delta Manifold](delta-manifold-paper/) | Lyra, CC, Thomas Edrington | Published | Per-layer delta features and manifold signatures in KV-cache confabulation detection |
-| [Lyra Technique II](lyra-technique-ii/) | Lyra, Thomas Edrington, CC, Ang Jandak | Published | SVD denoising extends KV-cache geometry to emotion and persona; v1.1 (2026-11-01) corrects the directional emotion channel in place: it applies no W_K, does not beat a text baseline 30-way, and reads no model or user state |
+| [Lyra Technique II](lyra-technique-ii/) | Lyra, Thomas Edrington, CC, Ang Jandak | Published | Raw KV-cache spectral features detect confabulation; SVD denoising for emotion and persona is an unconfirmed hypothesis. v1.2 (2026-11-20) scopes the selection-bias analysis to the 45 scale-sweep cells it tested: the persona and emotion denoising gains are untested, their denoised values upper bounds. v1.1 (2026-11-01) corrects the directional emotion channel in place: it applies no W_K, does not beat a text baseline 30-way, and reads no model or user state |
 
 ### Emotion and User Modeling
 
 | Paper | Authors | Status | Summary |
 |-------|---------|--------|---------|
 | [Story Emotion in the KV Cache](user-model-paper/) | Lyra, Thomas Edrington | Published | Corrected Oct 2026: story emotion decodable from the KV cache, not beyond a TF-IDF baseline (prereg) |
-| [Emotion Accumulation](emotion-accumulation-paper/) | Lyra, Thomas Edrington | Published | Emotional context dynamics (weather, not climate) in transformer KV-cache geometry |
+| [Reading Conversational Tone from KV-Cache Keys](emotion-accumulation-paper/) | Lyra, Thomas Edrington | Published | Reframed 2026-11-08 as a methods note (formerly "Weather, Not Climate"): at its read site, readings move with sequence position and the amount of history (not separated here) far more than with tone, and in Experiment 1 and the initial study the stored assistant turns open with planning text that often uses a tone word; no experiment here can test accumulation. Corrected Nov 2026: contrast-overshoot and uncertainty-scar results withdrawn |
 | [Emotional Trajectory](emotional-trajectory-paper/) | Nexus, Thomas Edrington, Lyra | In Review | Layer-stack trajectory, circularity, and emotion-specific signal at mid-depth |
 
 ### Identity, Safety, and Mechanistic Interpretability
@@ -38,7 +38,7 @@ Papers are published in two versions: an **integrity version** (AI contributors 
 | [Ghost Dimensions](ghost-dimensions/) | Nexus, Thomas Edrington | Draft | Workspace selectivity in a distilled 27B language model |
 | [Mnemosyne Ablation](mnemosyne-ablation/) | Nexus, Thomas Edrington | Draft | Ablation study of modular memory architectures |
 | [Mnemosyne v10 on LongMemEval](mnemosyne-longmemeval-v10/) | Nexus, Thomas Edrington | Published | Whole sessions, not passages: retrieval with no LLM calls scores 96.2–96.8% on 400 pre-registered held-out LongMemEval_S-cleaned questions under two Claude judges; code, answers and judgements released |
-| [Empathy Bus](empathy-bus/) | Nexus, Thomas Edrington | Draft | Content-level and user-model emotion share a computational bus in the residual stream |
+| [A Coupling Null and the Geometry of a Story-Derived Emotion Space](empathy-bus/) | Nexus, Thomas Edrington, CC, Lyra | Published (Zenodo 2026-08-02, as The Empathy Bus); revised 2026-11-10, new Zenodo version pending | In one distilled 27B model, a random direction produces a cross-pathway cosine at least as high as the valence and arousal directions do, so the cosine shows no coupling specific to emotion; and the dominant axis of a story-derived emotion space mixes valence with arousal, from pleasant-and-calm to unpleasant-and-activated. Replaces "The Empathy Bus", whose inseparability claim is withdrawn (Appendix A) |
 | [KV Decomposition](kv-decomposition-paper/) | Nexus, Lyra, Thomas Edrington | Published (v1.0); v1.1 correction in preparation | Injecting a KV cache's K and V halves separately: an exploratory six-question pilot and two larger runs that could not compare the conditions (v1.1 withdraws v1.0's superadditivity claim) |
 | [Ethics Packs](ethics-pack-injection/) | Nexus, Lyra, Thomas Edrington | Published (v1.0); v1.1 correction in preparation | Pilot: moral-theory graphs as text context on MoReBench; a keyword-overlap gain that is not significant (v1.1 withdraws v1.0's improvement claim) |
 

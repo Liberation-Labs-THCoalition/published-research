@@ -58,7 +58,8 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 from claude_isolation import (AUTO_MEMORY_KEY, NO_AUTO_MEMORY_ENV, NO_CAPTURE_ENV,  # noqa: E402
-                              NO_SKILLS_FLAG, claude_md_excludes, isolated_claude_cmd)
+                              NO_HOOKS_KEY, NO_SKILLS_FLAG, claude_md_excludes, isolated_claude_cmd)
+from claude_isolation import NO_PERSIST_FLAG, env_allowed  # noqa: E402
 
 HOME = Path.home().as_posix().rstrip("/")
 WANT_EXCLUDES = {HOME + "/.claude/CLAUDE.md", HOME + "/.claude/**"}
@@ -142,8 +143,12 @@ def strip_skills(cmd):
     return [a for a in cmd if a != NO_SKILLS_FLAG]
 
 
+def strip_persist(cmd):
+    return [a for a in cmd if a != NO_PERSIST_FLAG]
+
+
 def strip_isolation(cmd):
-    return strip_skills(strip_mcp(strip_settings(cmd)))
+    return strip_persist(strip_skills(strip_mcp(strip_settings(cmd))))
 
 
 class InferCliIsIsolated(unittest.TestCase):
@@ -179,8 +184,9 @@ class InferCliIsIsolated(unittest.TestCase):
         self.assertIsNotNone(env, "infer_cli passed no env= (child inherits capture hooks)")
         self.assertEqual(env.get(NO_CAPTURE_ENV), "1")
         rest = {k: v for k, v in env.items() if k not in ADDED_ENV}
-        base = {k: v for k, v in os.environ.items() if k not in ADDED_ENV}
-        self.assertEqual(rest, base, "env must be os.environ plus %s only" % " and ".join(ADDED_ENV))
+        base = {k: v for k, v in os.environ.items() if k not in ADDED_ENV and env_allowed(k)}
+        self.assertEqual(rest, base, "env must be os.environ's allowlisted variables plus %s only"
+                         % " and ".join(ADDED_ENV))
 
     def test_auto_memory_off(self):
         cmd, kw = self.call(model="haiku")
@@ -190,9 +196,22 @@ class InferCliIsIsolated(unittest.TestCase):
         self.assertEqual((kw.get("env") or {}).get(NO_AUTO_MEMORY_ENV), "1",
                          "child env must carry %s=1" % NO_AUTO_MEMORY_ENV)
 
+    def test_hooks_disabled(self):
+        # 2026-11-07: LYRA_NO_CAPTURE stops only Lyra's hooks; another account's SessionStart hook would still run.
+        cmd, _ = self.call(model="haiku")
+        s = settings_of(cmd)
+        self.assertIsNotNone(s, "infer_cli passed no single --settings flag: %r" % cmd)
+        self.assertIs(s.get(NO_HOOKS_KEY), True, "--settings must carry disableAllHooks: true: %r" % s)
+
     def test_skills_disabled(self):
         cmd, _ = self.call(model="haiku")
         self.assertEqual(cmd.count(NO_SKILLS_FLAG), 1, "infer_cli must pass %s once: %r" % (NO_SKILLS_FLAG, cmd))
+
+    def test_no_transcript_left(self):
+        # 2026-11-08: every review on the lab server left its session, prompt included, in the account's
+        # ~/.claude/projects.
+        cmd, _ = self.call(model="haiku")
+        self.assertEqual(cmd.count(NO_PERSIST_FLAG), 1, "infer_cli must pass %s once: %r" % (NO_PERSIST_FLAG, cmd))
 
     def test_mcp_is_strict_and_empty(self):
         cmd, _ = self.call(model="haiku")
@@ -202,14 +221,23 @@ class InferCliIsIsolated(unittest.TestCase):
     def test_everything_else_unchanged(self):
         cmd, kw = self.call(model="haiku", add_dirs=["dir_a", "dir_b"])
         self.assertEqual(strip_isolation(cmd),
-                         [FAKE_BIN, "-p", "--model", "haiku", "--add-dir", "dir_a", "--add-dir", "dir_b"])
+                         [FAKE_BIN, "-p", "--tools", "Read,Grep,Glob", "--model", "haiku", "--add-dir", "dir_a",
+                          "--add-dir", "dir_b"])
         self.assertIn("THE SYSTEM", kw["input"])
         self.assertTrue(kw["input"].endswith("THE PROMPT"))
         for k, v in (("capture_output", True), ("text", True), ("encoding", "utf-8"),
                      ("errors", "replace"), ("timeout", 7)):
             self.assertEqual(kw.get(k), v, k)
         cmd2, _ = self.call(model="qwen3.8:27b-mxfp8")   # ollama tags are never forwarded
-        self.assertEqual(strip_isolation(cmd2), [FAKE_BIN, "-p"])
+        self.assertEqual(strip_isolation(cmd2), [FAKE_BIN, "-p", "--tools", "Read,Grep,Glob"])
+
+    def test_the_reviewer_gets_read_only_tools(self):
+        # 1.1.3: Read, Grep and Glob only, as one token (no Bash, no Edit, no Write, no web)
+        cmd, _ = self.call(model="haiku")
+        self.assertEqual(cmd.count("--tools"), 1, cmd)
+        tools = cmd[cmd.index("--tools") + 1].split(",")
+        self.assertEqual(sorted(tools), ["Glob", "Grep", "Read"])
+        self.assertFalse([a for a in cmd if a.startswith("--allowedTools") or a.startswith("--tools=")], cmd)
 
 
 class Helper(unittest.TestCase):
@@ -221,13 +249,13 @@ class Helper(unittest.TestCase):
     def test_merges_existing_settings_and_does_not_mutate(self):
         base = ["claude", "-p", "--settings", '{"disableAllHooks": true}', "--model", "haiku"]
         snapshot = list(base)
-        cmd, env = isolated_claude_cmd(base, environ={"A": "1"})
+        cmd, env = isolated_claude_cmd(base, environ={"PATH": "1", "A": "1"})     # "A" is not on the allowlist
         self.assertEqual(base, snapshot)
         self.assertEqual(cmd.count("--settings"), 1)
         s = settings_of(cmd)
         self.assertTrue(s["disableAllHooks"])
         self.assertEqual(set(s["claudeMdExcludes"]), WANT_EXCLUDES)
-        self.assertEqual(env, {"A": "1", NO_CAPTURE_ENV: "1", NO_AUTO_MEMORY_ENV: "1"})
+        self.assertEqual(env, {"PATH": "1", NO_CAPTURE_ENV: "1", NO_AUTO_MEMORY_ENV: "1"})
 
     def test_equals_form_and_file_form(self):
         cmd, _ = isolated_claude_cmd(["claude", "--settings={}"])
@@ -238,7 +266,15 @@ class Helper(unittest.TestCase):
     def test_fresh_settings_turn_auto_memory_off(self):
         cmd, _ = isolated_claude_cmd(["claude", "-p"])
         self.assertEqual(settings_count(cmd), 1, cmd)
-        self.assertEqual(settings_of(cmd), {"claudeMdExcludes": claude_md_excludes(), AUTO_MEMORY_KEY: False})
+        self.assertEqual(settings_of(cmd), {"claudeMdExcludes": claude_md_excludes(), AUTO_MEMORY_KEY: False,
+                                            NO_HOOKS_KEY: True})
+
+    def test_callers_hooks_switch_is_overridden_both_forms(self):
+        for raw in ('{"disableAllHooks": false}', '{"hooks": {"SessionStart": []}}'):
+            for base in (["claude", "-p", "--settings", raw], ["claude", "-p", "--settings=" + raw]):
+                cmd, _ = isolated_claude_cmd(base)
+                self.assertEqual(settings_count(cmd), 1, cmd)
+                self.assertIs(settings_of(cmd).get(NO_HOOKS_KEY), True, base)
 
     def test_auto_memory_merged_into_callers_settings_both_forms(self):
         # A caller's own value, even true, is overridden: the reviewer never gets the owner's memory.
@@ -259,6 +295,42 @@ class Helper(unittest.TestCase):
         self.assertEqual(env.get(NO_AUTO_MEMORY_ENV), "1")
         self.assertEqual(environ, {"A": "1"})
 
+    def test_the_calling_sessions_variables_are_dropped(self):
+        # 2026-11-08: run from inside a Claude Code session, the child got its messaging socket and token
+        session = {"CLAUDECODE": "1", "CLAUDE_PID": "4242", "CLAUDE_EFFORT": "high", "CLAUDE_CODE_SESSION_ID": "s",
+                   "CLAUDE_CODE_CHILD_SESSION": "1", "CLAUDE_CODE_SESSION_ATTENDED": "1",
+                   "CLAUDE_CODE_ENTRYPOINT": "cli", "CLAUDE_CODE_EXECPATH": "/x/claude",
+                   "CLAUDE_CODE_MESSAGING_SOCKET": "/tmp/sock", "CLAUDE_CODE_MESSAGING_TOKEN": "TOKEN-CANARY",
+                   "CLAUDE_CODE_BRIDGE_SESSION_ID": "b"}
+        _, env = isolated_claude_cmd(["claude", "-p"], environ={**session, "PATH": "/usr/bin"})
+        self.assertFalse(set(session) & set(env), sorted(set(session) & set(env)))
+        self.assertNotIn("TOKEN-CANARY", json.dumps(env))
+
+    def test_only_allowlisted_variables_reach_the_child(self):
+        # 1.1.3 (Lyra): an allowlist; keys and tokens go whatever they are named
+        kept = {"PATH": "/usr/bin", "HOME": "/h", "LANG": "C.UTF-8", "LC_ALL": "C", "TERM": "xterm",
+                "HTTPS_PROXY": "http://p:3128", "SSL_CERT_FILE": "/c.pem", "CLAUDE_CONFIG_DIR": "/cfg",
+                "SystemRoot": "C:\\Windows", "Path": "C:\\bin"}          # Windows names come in any case
+        dropped = {"GEMINI_API_KEY": "G-CANARY", "OPENAI_MCP_SERVERS": "{}", "AWS_SECRET_ACCESS_KEY": "A-CANARY",
+                   "ANTHROPIC_API_KEY": "K-CANARY", "GITHUB_TOKEN": "T-CANARY", "SOME_NEW_SECRET_NAME": "S-CANARY",
+                   "ANTHROPIC_MODEL": "m", "CLAUDE_CODE_USE_BEDROCK": "1", "PATH_EXTRA": "x", "LCX": "x",
+                   "CALC_TOKEN": "C-CANARY"}                         # holds "LC_", but not at the start
+        environ = {**kept, **dropped}
+        _, env = isolated_claude_cmd(["claude", "-p"], environ=environ)
+        for k, v in kept.items():
+            self.assertEqual(env.get(k), v, k)
+        self.assertFalse(set(dropped) & set(env), sorted(set(dropped) & set(env)))
+        self.assertNotIn("CANARY", json.dumps(env))
+        self.assertEqual(environ, {**kept, **dropped})            # the caller's mapping is not modified
+
+    def test_keep_env_lets_a_caller_name_what_its_login_needs(self):
+        environ = {"PATH": "/usr/bin", "ANTHROPIC_API_KEY": "K", "CLAUDE_CODE_USE_BEDROCK": "1", "GEMINI_API_KEY": "G"}
+        _, env = isolated_claude_cmd(["claude", "-p"], environ=environ,
+                                     keep_env=("anthropic_api_key", "CLAUDE_CODE_USE_BEDROCK"))
+        self.assertEqual(env.get("ANTHROPIC_API_KEY"), "K")         # names compared without case
+        self.assertEqual(env.get("CLAUDE_CODE_USE_BEDROCK"), "1")
+        self.assertNotIn("GEMINI_API_KEY", env)
+
     def test_skills_flag_present_once(self):
         cmd, _ = isolated_claude_cmd(["claude", "-p", "--model", "haiku"])
         self.assertEqual(cmd.count(NO_SKILLS_FLAG), 1, cmd)
@@ -267,7 +339,30 @@ class Helper(unittest.TestCase):
         base = ["claude", "-p", NO_SKILLS_FLAG, "--model", "haiku"]
         cmd, _ = isolated_claude_cmd(base)
         self.assertEqual(cmd.count(NO_SKILLS_FLAG), 1, cmd)
-        self.assertEqual(strip_mcp(strip_settings(cmd)), base)   # the caller's flag, where it was
+        self.assertEqual(strip_persist(strip_mcp(strip_settings(cmd))), base)   # the caller's flag, where it was
+
+    def test_no_persistence_in_print_mode_either_spelling(self):
+        for p in ("-p", "--print"):
+            cmd, _ = isolated_claude_cmd(["claude", p, "--model", "haiku"])
+            self.assertEqual(cmd.count(NO_PERSIST_FLAG), 1, cmd)
+            self.assertEqual(strip_isolation(cmd), ["claude", p, "--model", "haiku"])
+
+    def test_no_persistence_flag_only_in_print_mode(self):
+        # The CLI accepts the flag only with --print; a version call or an interactive session is left alone.
+        for base in (["claude", "--version"], ["claude", "--model", "haiku"]):
+            cmd, _ = isolated_claude_cmd(base)
+            self.assertNotIn(NO_PERSIST_FLAG, cmd, base)
+
+    def test_callers_no_persistence_flag_not_repeated(self):
+        base = ["claude", "-p", NO_PERSIST_FLAG, "--model", "haiku"]
+        cmd, _ = isolated_claude_cmd(base)
+        self.assertEqual(cmd.count(NO_PERSIST_FLAG), 1, cmd)
+        self.assertEqual(strip_skills(strip_mcp(strip_settings(cmd))), base)   # the caller's flag, where it was
+
+    def test_keep_transcript_opts_out(self):
+        cmd, _ = isolated_claude_cmd(["claude", "-p"], keep_transcript=True)
+        self.assertNotIn(NO_PERSIST_FLAG, cmd)
+        self.assertEqual(strip_isolation(cmd), ["claude", "-p"])
 
     def test_strict_mcp_flag_present(self):
         cmd, _ = isolated_claude_cmd(["claude", "-p"])
@@ -287,7 +382,7 @@ class Helper(unittest.TestCase):
             cmd, _ = isolated_claude_cmd(base)
             self.assertEqual(mcp_configs_of(cmd), ["servers.json"], cmd)
             self.assertEqual(cmd.count(STRICT), 1, cmd)
-            self.assertEqual([a for a in strip_skills(strip_settings(cmd)) if a != STRICT], base)
+            self.assertEqual([a for a in strip_persist(strip_skills(strip_settings(cmd))) if a != STRICT], base)
 
     def test_callers_strict_flag_not_repeated(self):
         cmd, _ = isolated_claude_cmd(["claude", "-p", STRICT])
