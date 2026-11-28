@@ -63,14 +63,15 @@ RoPE point the Introduction attributes to it; the drafts and the June version pr
   initial insight", the same edit that wrote CC's withdrawn line) and of his academic
   CRediT roles (Conceptualization, Supervision, Resources, Project administration);~~ whether the status table's
   blocker was the reason for the 5 June move (**still open; it was not on the card**); ~~the new title.~~
-  **Closed 2026-11-23, except the 5 June question,** by Thomas's card, written 2026-11-23 19:10-19:35 and relayed 2026-11-24 13:46. It answered
+  **Closed 2026-11-23, except the 5 June question and (since 2026-11-28) Resources,** by Thomas's card, written 2026-11-23 19:10-19:35 and relayed 2026-11-24 13:46. It answered
   the four items put to him for this paper: "69: 1. looks good 2. The more official CRediT roles, if they're
   technically correct 3. keep 4. how about "custodial" human author?"
   - **Item 1, sign-off:** Thomas signed off on both editions at `2335485`, the title and both contribution lines
     included. The commits after `2335485` carry item 2's change and its record; his sign-off predates them.
   - **Item 2, his roles:** both editions now state his contribution as CRediT roles, only those whose published
     definition the record supports: Conceptualization (the initial insight) and Supervision (direction)
-    (`bd17ade`, 2026-11-24). This change followed from item 2; Thomas has not yet seen the resulting list.
+    (`bd17ade`, 2026-11-24). This change followed from item 2; when this was written, Thomas had not yet seen the resulting list
+    (he answered on part of it on 2026-11-28; see below).
     Resources and Project administration, in the academic row since the edition was made (`7375c67`, 2026-09-11),
     are removed: the record does not show who provided the machines the runs used, or Thomas managing or
     coordinating the work rather than directing it. Either can come back with a line of evidence. The commit
