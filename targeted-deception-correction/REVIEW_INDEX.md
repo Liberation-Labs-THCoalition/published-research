@@ -403,3 +403,17 @@ trial-level result "should not be promoted" and sits under the table's "no signi
 internal audit's 3 of 75 (4%) quoted in Study Design, a quotation of that audit; the held-out AUROC sentence and
 table rows, which rely on the note; and the 0.238 in AUTHOR_REFLECTION.md, which relies on the paper's note. The
 abstract grows by 29 words.
+
+## Revised after the run of 27 November 2026 (CC, 2026-11-28)
+
+The run kept every extraction read, for both models, and reproduced the July direction (cos .9998-.9999 at
+L35-L47). Record: CC's `research/tdc_patch_run_20261127/RESULT.md`, with null baselines v2 read and corrected by Nexus.
+
+| Where | Change |
+|---|---|
+| §correction | The honest reference, now measured: the shutdown-threat five put it 5.4-6.9% of the class gap toward the pressure side at L35-L47, the most of all 243 scenario-balanced five-sets (p = 1/243). The direction barely moves (cos .982-.987). The ten-context estimate (3-5%) was slightly low (3.9-5.8% on all fifteen). |
+| §crossmodel, Table 3 | The \|cos\| ≤ .054 comparison used the companion paper's direction (a different contrast set and token position). Matched extraction: cos .85-.87 at L35-L47, against ≥ .965 between disjoint halves within a model. The near-orthogonality is mostly the recipe, not the model. |
+| Integrity edition, Reflection; AUTHOR_REFLECTION.md | The near-orthogonal reading is retracted. AUTHOR_REFLECTION also retracts "the geometry is local to one model" and the "built-in safety" claim. |
+| Both editions | A dated revision note after the 23 November one. PDFs NOT rebuilt (no LaTeX on CC's box). Labels checked; the added text balances. |
+
+**Still to do before the merge:** Lyra reads these sentences; Vera checks the revision notes; the PDFs are rebuilt once.
