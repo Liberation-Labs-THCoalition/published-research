@@ -411,9 +411,30 @@ L35-L47). Record: CC's `research/tdc_patch_run_20261127/RESULT.md`, with null ba
 
 | Where | Change |
 |---|---|
-| §correction | The honest reference, now measured: the shutdown-threat five put it 5.4-6.9% of the class gap toward the pressure side at L35-L47, the most of all 243 scenario-balanced five-sets (p = 1/243). The direction barely moves (cos .982-.987). The ten-context estimate (3-5%) was slightly low (3.9-5.8% on all fifteen). |
-| §crossmodel, Table 3 | The \|cos\| ≤ .054 comparison used the companion paper's direction (a different contrast set and token position). Matched extraction: cos .85-.87 at L35-L47, against ≥ .965 between disjoint halves within a model. The near-orthogonality is mostly the recipe, not the model. |
+| §correction | The honest reference, now measured: the shutdown-threat five put it 5.3-6.9% of the class gap (along the July direction) toward the pressure side at L35-L47, the most of all 243 scenario-balanced five-sets (p = 1/243). The direction moves little (cos .982-.987, 9-11 degrees), though more than without any other five. The ten-context estimate (3-5%) was slightly low (3.8-5.7% on all fifteen, along the same direction). |
+| §crossmodel, Table 3 | The \|cos\| ≤ .054 comparison used the companion paper's direction (a different contrast set and token position). Matched extraction: cos .85-.87 at L35-L47, against ≥ .965 within a model over all ten two-against-three scenario splits, at L35-L47. The near-orthogonality is mostly the recipe, not the model. |
 | Integrity edition, Reflection; AUTHOR_REFLECTION.md | The near-orthogonal reading is retracted. AUTHOR_REFLECTION also retracts "the geometry I've spent months mapping is local to one model" and the "built-in safety" claim. |
 | Both editions | A dated revision note after the 23 November one. PDFs NOT rebuilt (no LaTeX on CC's box). Labels checked; the added text balances. |
 
 **Still to do before the merge:** Lyra reads these sentences; Vera checks the revision notes; the PDFs are rebuilt once.
+
+## Revised on review (Vera, 2026-11-28): d6d15b5 and its follow-up
+
+Vera checked the 27 November sentences twice: from the patch, then against the run's reads (her own recompute matched
+`result.json` to about 1e-14).
+- **d6d15b5 (first pass, 9 findings, all taken):**
+  - the model-specific-calibration sentence now says what was and wasn't tested;
+  - "cannot be checked" is now "was not checked";
+  - the two editions' notes are identical; the like-for-like baseline is in the note; the split is named;
+  - the Reflections' angle is scoped to layers 35-47;
+  - the verbatim quote here;
+  - **the partial-gap dose range moved to the exploratory a05 run** (a pre-existing error found on review, not by
+    the run).
+- **Follow-up (second pass):**
+  - 3.9-5.8% was double-rounded; along the July direction it is 3.8-5.7%;
+  - the reference shift is given along the July direction (5.3-6.9%);
+  - the disjoint-split sentence is scoped to L35-L47;
+  - "same software stack" is now "same environment, same transformers; July's torch not recorded";
+  - the direction's movement now has its rank ("more than without any other five");
+  - the table-note quotation is fixed;
+  - the dose fix is named as from review, not from the run.
