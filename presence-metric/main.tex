@@ -364,9 +364,9 @@ $0.9778 \pm 0.0028$, while its 168~trials give $0.9781 \pm 0.0022$
 
 The noise floor is below 1.000 because different prompts activate
 different subsets of the V-space geometry. With 20~diverse prompts,
-the natural prompt-to-prompt variance
-($\text{SD}{=}0.012$) is substantially larger than observed with
-2~prompts ($\text{SD}{=}0.003$). Self-test (presence
+the natural prompt-to-prompt spread
+($\text{SD}{=}0.012$) is substantially larger than the spread of the
+2-prompt run's 168~trials ($\text{SD}{=}0.002$). Self-test (presence
 of the baseline against itself) returns exactly 1.000, confirming the
 metric is correctly implemented.
 
@@ -497,8 +497,11 @@ A random-baseline orthogonality test (1000~random unit vectors, $d{=}1024$)
 reveals that emotion correction vectors share 22--25\% of their energy with
 the identity subspace at injection layer L3 ($z{=}{+}56$ to ${+}62$
 above random expectation) and 10--15\% at L7
-(\nolinkurl{data/orthogonality_results.json}, rows \texttt{without\_sv1},
-$k{=}8$). The test uses the raw correction vectors; Arm~A's vectors are
+(\nolinkurl{data/orthogonality_results.json}, $k{=}8$, rows
+\texttt{without\_sv1}, whose identity basis drops its first singular
+vector: the analysis script's primary setting). The rows that keep it
+(\texttt{with\_sv1}), as Step~1 of the presence definition does, give
+more: 31--33\% at L3 and 15--21\% at L7. The test uses the raw correction vectors; Arm~A's vectors are
 projected out of the identity subspace before injection. Despite this substantial alignment, presence at
 deep layers is unchanged.
 
@@ -858,11 +861,18 @@ this one reading, and at $\alpha \le 0.50$ metric insensitivity is not
 excluded; the Introduction now says the same.
 (11)~Finding~1 said the flat result ``extends to deeper layers''
 (first version: ``confirming preservation throughout the model's
-depth''). The L43--L51 values come from a separate, earlier run with a
+depth''), and Metric Validation said presence at L43, L47 and L51
+``is $0.999{+}$ under injection, confirming the result is not specific
+to L35''. The L43--L51 values come from a separate, earlier run with a
 same-probe protocol and baseline $1.000$; they are now reported as that
-run, which does not test Finding~1's conditions. ``$0.965$ or above''
+run, which does not test Finding~1's conditions, so whether the flat
+result is specific to L35 is open. ``$0.965$ or above''
 and ``$0.964$ or above'' now read ``above $0.96$'': the stored values
 are $0.96485$ and $0.96363$.
+(12)~The noise-floor section compared the 720~trials' SD with
+``2-prompt greedy decoding ($\text{SD}{=}0.003$)''. That value is the
+168-trial run's configured floor, not its trials' spread (item~(2)); the
+comparison now uses the 168~trials' own SD, $0.002$.
 
 \bibliographystyle{plainnat}
 \bibliography{references}
