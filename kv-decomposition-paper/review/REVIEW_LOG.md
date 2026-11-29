@@ -90,9 +90,16 @@ RoPE point the Introduction attributes to it; the drafts and the June version pr
     are closed. The paper's Review History no longer says he "decided the same day": it says he signed off on
     2026-11-23 on the draft at `2335485`, and settled his roles on 2026-11-23 and 2026-11-28.
     *Basis on record (2026-11-28):* Thomas's answer to q69a, "Yes, restore Resources." (2026-11-28), is the basis
-    for Resources. It names no resource; the 2026-11-24 entry above asked for "a line of evidence".
-    **Open, for Thomas (style gate round 6, MAJOR 4):** what the Resources were (for example, the machines the runs
-    used), so that the paper can name them. In the flight edition, which never listed Resources (before
+    for Resources. Its words name no resource (the card's question did; see the next entry); the 2026-11-24 entry
+    above asked for "a line of evidence".
+    ~~**Open, for Thomas (style gate round 6, MAJOR 4):** what the Resources were (for example, the machines the runs
+    used), so that the paper can name them.~~
+    **Answered 2026-11-28 (the wave-1b verifier's brief):** the basis is Thomas's tap on card q69a, 2026-11-28. The
+    card's question was "did you provide the machines or compute these runs used?", and the answer was "Yes,
+    restore Resources". So the Resources are the machines and compute the runs used. Both editions now give the
+    role as "Resources (machines and compute)", in a CREDIT commit, and the version history records it. The answer
+    is a tap on the card's wording, not a naming in Thomas's own words, which round 7's MAJOR 5 asks for; that stays
+    open for Thomas. In the flight edition, which never listed Resources (before
     2026-11-24 it read "direction and the initial insight"), the version history now says Resources was added
     there, not restored (round 6, MAJOR 4's "Also").
   - **The 5 June question:** whether the status table's blocker ("No 135M data, acquiescence concern") was the
@@ -181,8 +188,9 @@ RoPE point the Introduction attributes to it; the drafts and the June version pr
 - **KV-Experiments is private** (round 6's MAJOR 6; REMEDIATION_REGISTER N7). The paper now says so, and which of
   the re-run's inputs are not copied here. Publishing the ethics packs is assigned to the ethics-pack-injection paper
   (PR #68); the 28 November evaluation's record (`eval_results.json`) is outside this repository.
-- **Resources: what they were** (round 6's MAJOR 4), for Thomas. The basis on record is Thomas's "Yes, restore
-  Resources." (q69a, 2026-11-28); see Item 2 above.
+- ~~**Resources: what they were** (round 6's MAJOR 4), for Thomas.~~ **Answered:** the machines and compute the
+  runs used, by Thomas's tap on q69a (2026-11-28), whose question named them; see Item 2 above. Round 7's MAJOR 5
+  (a naming in Thomas's own words) stays open for Thomas.
 - **Round 6's findings not yet applied** (Review History says they are listed here; round 7's MINOR 10 found no
   list). "Not applied" means outside the decisions the branch's briefs applied; each is open for the person named.
   - MAJOR 1, sign-off on the final text: open, for Thomas, Lyra and Nexus (see "Sign-off on the final text" above).
