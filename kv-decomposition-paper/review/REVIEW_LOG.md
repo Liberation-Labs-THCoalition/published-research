@@ -61,8 +61,9 @@ RoPE point the Introduction attributes to it; the drafts and the June version pr
 - ~~Thomas Edrington: sign-off on BOTH editions (he is on both bylines); confirmation of his flight-edition line
   "direction and the initial insight" (the 28 May draft said "for direction"; the 1 June revision added "and the
   initial insight", the same edit that wrote CC's withdrawn line) and of his academic
-  CRediT roles (Conceptualization, Supervision, Resources, Project administration);~~ whether the status table's
-  blocker was the reason for the 5 June move (**still open; it was not on the card**); ~~the new title.~~
+  CRediT roles (Conceptualization, Supervision, Resources, Project administration);~~ ~~whether the status table's
+  blocker was the reason for the 5 June move (still open; it was not on the card)~~ (answered 2026-11-28; see
+  "The 5 June question" below); ~~the new title.~~
   **Closed 2026-11-23, except the 5 June question and (since 2026-11-28) Resources,** by Thomas's card, written 2026-11-23 19:10-19:35 and relayed 2026-11-24 13:46. It answered
   the four items put to him for this paper: "69: 1. looks good 2. The more official CRediT roles, if they're
   technically correct 3. keep 4. how about "custodial" human author?"
@@ -80,9 +81,35 @@ RoPE point the Introduction attributes to it; the drafts and the June version pr
     Project Admin, that feels ok." Project administration is restored to his row in both editions, which now reads
     Conceptualization (the initial insight); Supervision (direction); Project administration. Resources stays out
     until Thomas answers on it.
+    *Changed again 2026-11-28, at Thomas's answer:* Thomas answered later on 2026-11-28: "Yes, restore Resources."
+    Resources is restored to his row in both editions, which now reads Conceptualization (the initial insight);
+    Supervision (direction); Resources; Project administration. With this, both of his items (sign-off and roles)
+    are closed. The paper's Review History no longer says he "decided the same day": it says he signed off on
+    2026-11-23 on the draft at `2335485`, and settled his roles on 2026-11-23 and 2026-11-28.
+  - **The 5 June question:** whether the status table's blocker ("No 135M data, acquiescence concern") was the
+    reason for the 5 June move (`944f98e`). Thomas answered on 2026-11-28 (relayed in Lyra's list of his answers,
+    and in the workflow brief that applied them): "another reason". The brief relays the context with it: the
+    paper had been whittled down and was being evaluated for overcorrection and novelty (the evaluation below).
+    The record does not say what the other reason was, and this log does not guess. The correction note's
+    sentence on the BLOCKER status reports the status table's entry and does not call it the reason; it is
+    unchanged.
   - **Item 3, `14a3f3a` (the credit-line clause):** kept. Nothing changed.
   - **Item 4, "accepts accountability as corresponding human author":** unchanged in this paper. Thomas suggested
     "custodial"; that wording will be one lab-wide change across all papers, made later, not here.
+- **Evaluation of the correction, 2026-11-28** (Claude instances, run from Lyra's session; the file is
+  `Research/notes/kv_decomposition_eval_20261128/eval_results.json`, outside this repository): a ledger of every
+  claim across version 1.0 (`7375c67`), master's version 1.1 (`c8dc033`) and this branch (`f5f9b0d`), a novelty
+  check, and two critics, one looking for overcorrection and one for what still claims too much.
+  - **Verdict: the withdrawals were proportionate.** Every withdrawal traces to a check (the 2026-09-04 style gate,
+    the second reader, the data file or the script); no number ever changed; nothing novel on keys against values
+    survives. The excess it found was small and on both sides: a few severity-direction reasons ("at ceiling",
+    "one run", no credit for version 1.0's caveat, the dropped "637 tokens"), and in the other direction an
+    abstract that led with an equivalence guaranteed in fp32, and full KV's and the text's reachability point
+    resting on a non-edge (SVD to attention).
+  - **Thomas's decision (2026-11-28, relayed in the workflow brief):** "Fix the small things, deposit it as the
+    correction it is, and test the lead as a new small experiment." The fixes are in `4b17eaa`; the lead (V_ONLY
+    replied to all 20 judged questions while both cache conditions with the description's keys did not) is in
+    Future Work, and a draft preregistration for it is outside this repository until Lyra reviews it.
 - **Lyra's read of the November appendix paragraphs: done 2026-11-23,** three days past its 2026-11-20 end.
   - **Method:** checked against master by script, in both editions.
   - ~~**The correction note** in the appendix is the October note with exactly one sentence changed: the one the
