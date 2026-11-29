@@ -146,12 +146,14 @@ from its own correction.)*
 
 *Not yet agreed. On 2026-11-28 a verifier's plants showed four defects that every gate passed. These
 three gates close them. Each one looks only at what a branch changes since its merge-base with the
-base, so none can fail on what master already holds. Each has a `--self-test`.*
+base, so none fails on a file the branch does not touch (for stale-pdfs, a changed source brings its
+edition's PDF into the check). Each has a `--self-test`. The same proposal extends
+`tools/check_home_paths.py` to refuse an added `user@IPv4[:path]` or Tailscale (100.64.0.0/10) address.*
 
 | gate | refuses | runs in |
 |---|---|---|
 | `tools/check_line_endings.py --base REF` / `--staged` | a CR byte in a text file the change adds or modifies (PDFs and other binary types skipped) | CI `line-endings`, and the pre-commit hook (`--staged`) |
-| `tools/check_stale_pdfs.py --base REF` | an edition whose `.tex`, `\input` files, `.bib` or figures changed after its committed PDF (by commit ancestry); a changed edition PDF whose text shows `??` or `[?]` | CI `stale-pdfs` |
+| `tools/check_stale_pdfs.py --base REF` | an edition whose `.tex`, `\input` files, `.bib` or figures changed after its committed PDF (by commit ancestry); a changed edition PDF whose text shows `??`, `[?]` or `[? ]` | CI `stale-pdfs` |
 | `tools/check_twin_numbers.py --base REF` | a change that widens the count gap of any number between the two editions of a paper; accepted differences go in `tools/twin_numbers_allow.txt` with a reason | CI `twin-numbers` |
 
 None of them checks personal emails or addresses, gendered pronouns, or a deleted CRediT row
