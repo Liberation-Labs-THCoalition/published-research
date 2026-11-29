@@ -35,7 +35,7 @@ What checked this version, when, and where each round's findings and fixes are r
 | Thomas Edrington's sign-off, both editions at `2335485` (title and both contribution lines included) | Thomas, by his card of 2026-11-23 (quoted under "Still open before deposit") | Signed off; his roles to be CRediT roles where technically correct | `bd17ade` (his roles) and the commits after it |
 | Agni style gate (opus), round 5, both editions, on `8720c2f` (2026-11-28) | `tools/agni/style/kv-decomposition-paper.v11-r5.agni_style.json` (committed in `ebf621f`) | CONDITIONAL: 1 critical, 4 major, 6 minor | F1 (stale PDFs): rebuilt in `12b0dd7`. F4 (Review History cited the evaluation's verdict, whose record is outside this repository) and F5 (the new citations had no logged check; "the same fragility"): `e3d6324`. F3 (the BLOCKER sentence), F6 (version history) and F7 (SVD's neighbours): applied after round 6, with that round's MAJOR 3, MAJOR 2 and MINOR 8. F9 (two roles with no stated basis) is round 6's MAJOR 4. Open: F2 (sign-off on the final text, round 6's MAJOR 1). Not applied: F8, F10, F11, outside the decisions this branch applies; reported to Lyra |
 | Agni style gate (opus), round 6, both editions, on `e3d6324` with the PDFs of `12b0dd7` (2026-11-28) | `tools/agni/style/kv-decomposition-paper.v11-r6.agni_style.json` (committed in `ebf621f`) | CONDITIONAL: 7 major, 11 minor | Applied in the commit that adds this row: MAJOR 2 (rounds 5 and 6 recorded here and in Review History; round 5's edits in the version history), MAJOR 3 (Thomas's answer on the 5 June move, in the note), MAJOR 5 (the lead: the boundary defect added to what leaves it untested, "fluent" dropped), MAJOR 6 in part (Data and Code say KV-Experiments is private and which inputs are not copied; REMEDIATION_REGISTER N7), MAJOR 7 (the citation check, logged below with quoted passages), MINOR 8 (eigenvalue) and 9 (identical scores, not identical repeats); and a correction the brief asked for, "no condition has a checkable, correct answer" on the multi-hop questions. MAJOR 4's "Also" (the flight edition's version history said Resources was "restored" there) is fixed in the CREDIT commit after it. Open: MAJOR 1 (sign-off by Thomas, Lyra and Nexus on the final hash); MAJOR 4 (what the Resources were, for Thomas); MAJOR 6's remainder (publishing the ethics packs, PR #68, and the evaluation's record). Not applied: MINOR 10 to 18 |
-| Agni style gate (opus), round 7, both editions, on `001e3cc` with its rebuilt PDFs (2026-11-28) | `tools/agni/style/kv-decomposition-paper.v11-r7.agni_style.json` | CONDITIONAL: 1 critical, 4 major, and minor findings. Critical 1: no byline author has signed off on the final text. Major 2: Lyra's KV-cache geometry sentence is under Author Contributions in the flight edition and under Acknowledgments in the academic one (round 6's MINOR 14). Major 3: the abstract's "three and two of those points can be checked and are right" now disagrees with the body's checkable, correct reachability yes. Major 4: the note's "recalled:" presents Thomas's sentence as a memory of 5 June, which the record does not fix, and the quote's primary is not in this repository. Major 5: Resources and Project administration rest on Thomas's statements, while the version history states a stricter standard | None applied: the brief allowed one run after the rebuild and no further fix round. Open: 1 for Thomas, Lyra and Nexus; 2 and 3 for Lyra; 4 for Lyra and Thomas; 5 for Thomas |
+| Agni style gate (opus), round 7, both editions, on `001e3cc` with its rebuilt PDFs (2026-11-28) | `tools/agni/style/kv-decomposition-paper.v11-r7.agni_style.json` | CONDITIONAL: 1 critical, 4 major, and minor findings. Critical 1: no byline author has signed off on the final text. Major 2: Lyra's KV-cache geometry sentence is under Author Contributions in the flight edition and under Acknowledgments in the academic one (round 6's MINOR 14). Major 3: the abstract's "three and two of those points can be checked and are right" now disagrees with the body's checkable, correct reachability yes. Major 4: the note's "recalled:" presents Thomas's sentence as a memory of 5 June, which the record does not fix, and the quote's primary is not in this repository. Major 5: Resources and Project administration rest on Thomas's statements, while the version history states a stricter standard | None applied in that round: the brief allowed one run after the rebuild and no further fix round. Applied afterwards, at the wave-1b verifier's brief, in the commit that changes this cell: MAJOR 3 (the abstract counts four and three points that can be checked and are right, the reachability yes among them), MAJOR 4 (the note gives Thomas's answer without the quote; see "The 5 June question" below) and MINOR 10 (the open findings of rounds 6 and 7 are listed under "Still open"). Open: 1 for Thomas, Lyra and Nexus; 2 (REMEDIATION_REGISTER N8) for Lyra; 5 for Thomas; the minor findings as listed under "Still open" |
 
 The second reader's reports were returned to the first author's session. Their findings and the fixes made for each
 are listed in the commit messages named above.
@@ -109,6 +109,13 @@ RoPE point the Introduction attributes to it; the drafts and the June version pr
     and/or whether there was anything novel worth reporting." The note now follows its sentence on the 5 June move
     with that answer and that sentence, labelled as Thomas's recollection of 2026-11-28. The sentence itself is
     unchanged; the version history records the addition.
+    *Changed again 2026-11-28, after the style gate's round 7 (MAJOR 4) and the wave-1b verifier:* this log reads
+    Thomas's sentence as being about the 28 November evaluation (see above), but the note set it after the 5 June
+    move with "recalled:", as if it gave the reason for that move. The record does not fix which period the sentence
+    describes, and does not say what the other reason was. The note's added sentence now reads, in both editions:
+    "Asked on 28 November whether that blocker was the reason, Thomas Edrington answered that it was another reason;
+    the record does not yet say what it was." The quote is no longer in the paper; it stays in this log, above.
+    Thomas has a card asking which period the sentence describes. If Thomas answers, Lyra will add the answer.
   - **Item 3, `14a3f3a` (the credit-line clause):** kept. Nothing changed.
   - **Item 4, "accepts accountability as corresponding human author":** unchanged in this paper. Thomas suggested
     "custodial"; that wording will be one lab-wide change across all papers, made later, not here.
@@ -176,6 +183,40 @@ RoPE point the Introduction attributes to it; the drafts and the June version pr
   (PR #68); the 28 November evaluation's record (`eval_results.json`) is outside this repository.
 - **Resources: what they were** (round 6's MAJOR 4), for Thomas. The basis on record is Thomas's "Yes, restore
   Resources." (q69a, 2026-11-28); see Item 2 above.
+- **Round 6's findings not yet applied** (Review History says they are listed here; round 7's MINOR 10 found no
+  list). "Not applied" means outside the decisions the branch's briefs applied; each is open for the person named.
+  - MAJOR 1, sign-off on the final text: open, for Thomas, Lyra and Nexus (see "Sign-off on the final text" above).
+  - MAJOR 4, what the Resources were: see "Resources: what they were" above.
+  - MAJOR 6's remainder, publishing the ethics packs and the evaluation's record (`eval_results.json`): open, for
+    Lyra and PR #68 (REMEDIATION_REGISTER N7).
+  - MINOR 10, wording in the Larger Follow-Ups: "The next morning we ran" now follows a sentence about the October
+    re-run; "Two defects in the script" covers two scripts; "one token apart" reads like a shift in position. Open,
+    for Lyra.
+  - MINOR 11, the title-page date line ("Experiments run 28-29 May 2026") leaves out the re-judging (14 October) and
+    the re-run (20 October). Open, for Lyra.
+  - MINOR 12, the 5,361-token figure is only in `data/rerun_20261020/RESULTS.md`, and the sentence reads as if the
+    preregistration gave it. Open, for Lyra.
+  - MINOR 13, "Python 3.12, PyTorch 2.11.0" for the pilot has no environment record in this folder. Open, for
+    Nexus, who ran the pilot, to source or for the text to say the versions were not logged.
+  - MINOR 14, Lyra's KV-cache geometry sentence is under Author Contributions in the flight edition and under
+    Acknowledgments in the academic one. Open, for Lyra (round 7's MAJOR 2; REMEDIATION_REGISTER N8).
+  - MINOR 15, the academic AI Disclosure does not name the 28 November evaluation's Claude instances. Open, for
+    Lyra.
+  - MINOR 16, dates mix Pacific and UTC (the 2026-09-04 gate ran on 3 September, Pacific). Open, for Lyra.
+  - MINOR 17, the abstract is about 3,300 characters, over arXiv's 1,920, and the academic edition uses
+    contractions. Open, for Lyra.
+  - MINOR 18, CC's acknowledgment is a sentence fragment, verbatim at CC's request. Open: CC to be asked whether
+    it may be reworded.
+- **Round 7's findings not yet applied** (on `001e3cc`; its row above gives what was applied after it):
+  - CRITICAL 1, sign-off on the text that will ship: open, for Thomas, Lyra and Nexus.
+  - MAJOR 2: round 6's MINOR 14 above (N8).
+  - MAJOR 5, Resources and Project administration rest on Thomas's statements, while the version history states a
+    stricter standard ("a line of evidence"): open, for Thomas (see "Resources: what they were" above).
+  - MINOR 6, one judged-run prompt appears twice in the 20, with different expected answers; MINOR 7, round 6's
+    findings above are still in the text; MINOR 8, the note's quotation of version 1.0 ("also correct at
+    baseline") is unchecked against version 1.0 (round 5's F8); MINOR 9, the flight Reflection's "cut process
+    noise" has no academic counterpart; MINOR 11, the re-run's log has no date or time zone, and the
+    preregistration's time is 14:44 in two files and 14:45 in a third. Open, for Lyra.
 - The companion graph-topology paper repeats the withdrawn superadditivity claim and cites this paper by its version
   1.0 title; its correction is in preparation.
 - Lab papers are now cited with the authors their DOI records list (Zenodo lists Thomas Edrington alone on both
