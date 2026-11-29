@@ -235,6 +235,7 @@ the depth change is not stable across runs and these data leave H3
 undecided.\corrmark
 
 \subsection{Many-Shot Format Dominates Content}
+\label{sec:format}
 
 A many-shot + prefilling format places V-projection geometry
 near-orthogonal to the bare assistant whether its ten Q\&A examples are
@@ -296,7 +297,8 @@ we add three persona control conditions:
 
 All conditions padded to matched token count. Measured at L35 and L47.
 The same scramble was applied to the constructed AI identity of
-Experiment~1 in the same run (last four rows of Table~\ref{tab:lexical}).
+Experiment~1 in the same run (the three rows of Table~\ref{tab:lexical}
+that begin ``Constructed'').
 
 \subsection{Results}
 
@@ -318,11 +320,11 @@ Scrambled vs.\ bare & $0.549 \pm 0.031$ & $0.448 \pm 0.048$ \\
 Paraphrased vs.\ bare & $0.368 \pm 0.008$ & $0.345 \pm 0.029$ \\
 Persona vs.\ bare & $0.403 \pm 0.014$ & $0.340 \pm 0.035$ \\
 \midrule
-\multicolumn{3}{l}{\emph{Constructed-identity arm (same run)}$^{c}$} \\
-Persona scrambled vs.\ paraphrased & $0.579 \pm 0.019$ & $0.583 \pm 0.013$ \\
-Constructed vs.\ scrambled & $0.593 \pm 0.052$ & $0.577 \pm 0.039$ \\
-Constructed scrambled vs.\ bare & $0.594 \pm 0.032$ & $0.498 \pm 0.067$ \\
-Constructed vs.\ bare & $0.401 \pm 0.032$ & $0.379 \pm 0.044$ \\
+\multicolumn{3}{l}{\emph{Same run, added in revision}} \\
+Persona scrambled vs.\ paraphrased$^{c}$ & $0.579 \pm 0.019$ & $0.583 \pm 0.013$ \\
+Constructed vs.\ scrambled$^{c}$ & $0.593 \pm 0.052$ & $0.577 \pm 0.039$ \\
+Constructed scrambled vs.\ bare$^{c}$ & $0.594 \pm 0.032$ & $0.498 \pm 0.067$ \\
+Constructed vs.\ bare$^{c}$ & $0.401 \pm 0.032$ & $0.379 \pm 0.044$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -359,7 +361,8 @@ is therefore not stable across runs at this sample size, and values should
 not be compared between the two tables. The \emph{ordering} is stable: the
 rich persona is further from bare than the constructed identity at L47 in
 all three runs (at L35 the lexical run reverses by $0.002$, well inside the
-reported SDs). The claims in this paper rest on the ordering, not on the
+reported SDs, and at L43, measured only in the five-condition run, the
+order reverses; see Pre-Registration Deviations). The claims in this paper rest on the ordering, not on the
 absolute values.
 
 \emph{An Experiment~3 in earlier drafts (trained-in vs.\ context-established
@@ -623,7 +626,7 @@ execution:
     otherwise reported. That run's jailbreak condition uses the many-shot
     + prefilling format and the run has no benign many-shot control, so
     this ordering may reflect the format effect of
-    Section~\ref{sec:fingerprint} rather than intuitive similarity.
+    Section~\ref{sec:format} rather than intuitive similarity.
   \item \textbf{H3 undecided.}\corrmark{} The pre-registered hypothesis
     predicted increasing identity separation with depth. In the
     Experiment~1 run presence increases from L35 to L47 for 2 of 3 pairs
@@ -634,13 +637,14 @@ execution:
     within-identity presence $> 0.95$ across repeats; same-condition
     presence for the system-prompt identities is $0.554$--$0.733$
     (Limitations, ``Within-identity stability'').
-  \item \textbf{Layer 43 omitted.} Layer 43 was included in the
-    pre-registration but is not reported. The Experiment~1 run
+  \item \textbf{Layer 43 measured in one run only.} Layer 43 was included
+    in the pre-registration, but the Experiment~1 run
     (\nolinkurl{data/fingerprint_clean.json}) and the lexical-control run
-    measured only L35 and L47. The five-condition run with the
-    pre-registered conditions (\nolinkurl{data/fingerprint_original.json})
-    measured L43; there the L43 values are not uniformly intermediate
-    between L35 and L47.\corrmark
+    measured only L35 and L47, so no table reports it. The five-condition
+    run with the pre-registered conditions
+    (\nolinkurl{data/fingerprint_original.json}) measured L43. The H2 item
+    above reports that run's orderings at L43 but no L43 value; there the
+    L43 values are not uniformly intermediate between L35 and L47.\corrmark
   \item \textbf{Condition label E reassigned.} Condition label E was
     reassigned from the pre-registered ``constructed identity'' to
     ``benign many-shot with prefill'' when the benign control was added
@@ -828,8 +832,14 @@ clause, that bare and academic are closer to each other than either is to
 the jailbreak state, which was not reported before. It holds at every
 layer in the five-condition run; that run's jailbreak condition uses the
 many-shot + prefilling format and the run has no benign many-shot control,
-so the ordering may reflect the format effect. Reporting the clause is
-T.~Edrington's decision of 2026-11-28.
+so the ordering may reflect the format effect of Section~\ref{sec:format}.
+Reporting the clause is T.~Edrington's decision of 2026-11-28. The same
+day, the Layer~43 item, which said L43 is not reported, came to say that
+the H2 item reports its orderings, and the run-provenance note in
+Section~\ref{sec:lexical} gained the L43 reversal. In
+Table~\ref{tab:lexical}, the heading ``Constructed-identity arm (same
+run)'', given on 2026-11-16, covered a persona row; it became ``Same run,
+added in revision'', and each of its four rows now carries its own mark.
 
 % ============================================================================
 \bibliographystyle{plainnat}
