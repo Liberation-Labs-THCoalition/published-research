@@ -18,8 +18,12 @@ WHAT IT CHECKS, only for what changed since merge-base(--base, --head):
          \\includegraphics. For each edition with a changed source, the commit that last touched its
          PDF (same stem, .pdf) must have, as an ancestor or itself, the commit that last touched any
          of its sources. Ancestry, not time, so a rebase cannot fool it.
-  UNRESOLVED  Each changed edition PDF is run through pdftotext; "??" (an undefined \\ref) or "[?]"
-         (an undefined \\cite) fails it.
+  UNRESOLVED  Each changed edition PDF is run through pdftotext; "??" (an undefined \\ref) or a
+         bracket holding only question marks, "[?]", "[? ]", "[? ? ]" or "[?, ?]" (an undefined
+         \\cite or \\citep), fails it. natbib's bold "?" comes out of pdftotext with a space after
+         it: a real pdflatex build of mnemosyne-ablation/main.tex with \\citep{nobody2020} gave
+         "[? ]", and \\citep{nobody2020,nobody2021} gave "[? ? ]" (2026-11-28; the first version of
+         this check matched only "[?]" and passed both). A "?" in prose never sits alone in brackets.
 
 WHAT IT DOES NOT CHECK.
   - That the PDF was built from the sources as committed. A PDF built before the last edit and
@@ -59,7 +63,7 @@ INPUTS = re.compile(r"\\(?:input|include|subfile)\s*\{([^}]+)\}")
 BIBS = re.compile(r"\\(?:bibliography|addbibresource)\s*(?:\[[^\]]*\])?\{([^}]+)\}")
 GRAPHICS = re.compile(r"\\includegraphics\s*(?:\[[^\]]*\])?\s*\{([^}]+)\}")
 GRAPHIC_EXT = ("", ".pdf", ".png", ".jpg", ".jpeg", ".eps")
-UNRESOLVED = re.compile(r"\?\?|\[\?\]")
+UNRESOLVED = re.compile(r"\?\?|\[\s*\?(?:[\s,;]*\?)*\s*\]")
 LIGATURES = {"\x1b": "ff", "\x1c": "fi", "\x1d": "fl", "\x1e": "ffi", "\x1f": "ffl"}
 
 
@@ -90,6 +94,16 @@ def sources_of(tex_path, text, tracked):
     return out
 
 
+def find_editions(tracked, skips, read):
+    """(path, text) for each tracked .tex outside the skip list with an uncommented \\documentclass.
+    read(paths) returns their texts. The agent_skip paths are dropped BEFORE anything is read, so no
+    blob under them is opened (the first version read every .tex and filtered afterwards)."""
+    names = sorted(p for p in tracked if p.lower().endswith(".tex") and not any(rx.search(p) for rx in skips))
+    for p, text in zip(names, read(names)):
+        if text and DOCCLASS.search(COMMENT.sub("", text)):
+            yield p, text
+
+
 class Git:
     def __init__(self, root=ROOT):
         self.root = root
@@ -111,14 +125,28 @@ class Git:
         rc, out, _ = self.run(["diff", "--name-only", "-z", "--no-renames", a, b])
         return {p.decode("utf-8", "surrogateescape") for p in out.split(b"\0") if p}
 
-    def editions(self, rev, tracked):
-        """(path, text) for every tracked .tex at rev with an uncommented \\documentclass."""
-        rc, out, _ = self.run(["grep", "-l", "-z", "-e", "documentclass", rev, "--", "*.tex"])
-        names = [p.decode("utf-8", "surrogateescape").split(":", 1)[1] for p in out.split(b"\0") if p]
-        for p in names:
-            text = self.blob(rev, p).decode("utf-8", "replace")
-            if DOCCLASS.search(COMMENT.sub("", text)):
-                yield p, text
+    def editions(self, rev, tracked, skips):
+        return find_editions(tracked, skips, lambda ns: [b.decode("utf-8", "replace") for b in self.blobs(rev, ns)])
+
+    def blobs(self, rev, paths):
+        """Many blobs through one `git cat-file --batch`; b"" for a missing one."""
+        if not paths:
+            return []
+        rc, out, _ = self.run(["cat-file", "--batch"], "".join("%s:%s\n" % (rev, p) for p in paths).encode("utf-8"))
+        res, pos = [], 0
+        for _ in paths:
+            nl = out.find(b"\n", pos)
+            if nl < 0:
+                res.append(b"")
+                continue
+            header, pos = out[pos:nl].split(), nl + 1
+            if len(header) < 3 or header[1] != b"blob":
+                res.append(b"")
+                continue
+            size = int(header[2])
+            res.append(out[pos:pos + size])
+            pos += size + 1
+        return res
 
     def blob(self, rev, path):
         rc, out, _ = self.run(["cat-file", "blob", rev + ":" + path])
@@ -141,11 +169,9 @@ def stale_check(repo, mb, head, skips):
     tracked = repo.tracked(head)
     changed = repo.changed(mb, head)
     stale, notes, checked, edition_pdfs = [], [], 0, set()
-    for tex, text in repo.editions(head, tracked):
+    for tex, text in repo.editions(head, tracked, skips):
         pdf = tex[:-4] + ".pdf"
         edition_pdfs.add(pdf)
-        if any(rx.search(tex) for rx in skips):
-            continue
         srcs = sources_of(tex, text, tracked)
         touched = sorted(srcs & changed)
         if not touched:
@@ -163,7 +189,7 @@ def stale_check(repo, mb, head, skips):
 
 
 def unresolved_in(text, limit=5):
-    """(count, [context lines]) of "??" and "[?]" in pdftotext output."""
+    """(count, [context lines]) of "??" and "[?]"-style citations ("[? ]", "[? ? ]") in pdftotext output."""
     for k, v in LIGATURES.items():
         text = text.replace(k, v)
     hits = list(UNRESOLVED.finditer(text))
@@ -193,6 +219,7 @@ class FakeRepo:
 
     def __init__(self, files, touched_by, order, changed):
         self.files, self.touched_by, self.order, self._changed = files, touched_by, order, changed
+        self.read = []
 
     def tracked(self, rev):
         return set(self.files)
@@ -200,10 +227,11 @@ class FakeRepo:
     def changed(self, a, b):
         return set(self._changed)
 
-    def editions(self, rev, tracked):
-        for p, t in sorted(self.files.items()):
-            if p.endswith(".tex") and DOCCLASS.search(COMMENT.sub("", t)):
-                yield p, t
+    def editions(self, rev, tracked, skips):
+        def read(names):
+            self.read.extend(names)
+            return [self.files[n] for n in names]
+        return find_editions(tracked, skips, read)
 
     def last_commit(self, rev, paths):
         cs = [self.touched_by[p] for p in paths if p in self.touched_by]
@@ -218,8 +246,11 @@ def self_test(force_blind=False):
     acad = "\\documentclass{article}\n\\begin{document}\n\\input{sec/intro}\n\\bibliography{../references}\n\\end{document}\n"
     order = ["c0", "c1", "c2", "c3", "c4"]
 
-    def run(files, touched, changed, skips=()):
-        st, checked, notes, _ = stale_check(FakeRepo(files, touched, order, changed), "c0", "c4", list(skips))
+    def run(files, touched, changed, skips=(), seen=None):
+        repo = FakeRepo(files, touched, order, changed)
+        st, checked, notes, _ = stale_check(repo, "c0", "c4", list(skips))
+        if seen is not None:
+            seen.extend(repo.read)
         return len(st), notes
 
     base = {"p/main.tex": doc, "p/main.pdf": "", "p/academic/main.tex": acad, "p/academic/main.pdf": "",
@@ -247,12 +278,14 @@ def self_test(force_blind=False):
     ok = n == 0 and any(x.startswith("NO_PDF") for x in notes)
     fails += not ok
     print("  %s  edition with no tracked PDF is reported, not failed" % ("ok  " if ok else "FAIL"))
-    skipfiles = {"user-model-paper/main.tex": doc, "user-model-paper/main.pdf": ""}
+    skipfiles = {"user-model-paper/main.tex": doc, "user-model-paper/main.pdf": "", "p/main.tex": doc}
+    seen = []
     n, _ = run(skipfiles, {"user-model-paper/main.tex": "c2", "user-model-paper/main.pdf": "c0"},
-               ["user-model-paper/main.tex"], AGENT_SKIP)
-    ok = n == 0
+               ["user-model-paper/main.tex"], AGENT_SKIP, seen)
+    ok = n == 0 and "user-model-paper/main.tex" not in seen and "p/main.tex" in seen
     fails += not ok
-    print("  %s  agent_skip edition not read without --no-agent-skip" % ("ok  " if ok else "FAIL"))
+    print("  %s  agent_skip edition's blob is never read without --no-agent-skip (read: %s)"
+          % ("ok  " if ok else "FAIL", ", ".join(seen)))
     commented = {"p/notes.tex": "% \\documentclass{article}\ntext\n", "p/notes.pdf": ""}
     n, _ = run(commented, {"p/notes.tex": "c2", "p/notes.pdf": "c0"}, ["p/notes.tex"])
     ok = n == 0
@@ -266,8 +299,17 @@ def self_test(force_blind=False):
     texts = [
         ("undefined \\ref", "as shown in Section ??, the gap", 1),
         ("undefined \\cite", "following [?], we", 1),
+        # The next two are pdftotext's output, verbatim, for a real pdflatex build (natbib, numbers)
+        # of mnemosyne-ablation/main.tex with the plant line added (2026-11-28).
+        ("undefined \\citep, as pdftotext renders it", "Planted citation one [? ] here.", 1),
+        ("two undefined keys in one \\citep, as rendered", "Planted citation two [? ? ] here.", 1),
+        ("two undefined keys, comma form", "as in [?, ?] and", 1),
         ("two undefined refs on one line", "Tables ?? and ??", 2),
         ("ordinary question marks", "Is it real? Yes? (n = 3)", 0),
+        # pdftotext's output, verbatim, for the same build with this prose line instead.
+        ("prose question marks from a real build",
+         "Planted question: is the effect real? It held in 3 of 3 seeds (is it robust? yes).", 0),
+        ("a question mark inside brackets with words", "the label [why? see below] and [n = 3]", 0),
         ("ligature byte next to the text", "the e\x1bect in Figure 3", 0),
     ]
     for name, t, want in texts:
@@ -316,7 +358,7 @@ def main():
     tracked = repo.tracked(a.head)
     pdfs = sorted(p for p in changed & edition_pdfs & tracked if not any(rx.search(p) for rx in skips))
     have = shutil.which("pdftotext")
-    unres_note = "%d changed edition PDF(s) scanned for ?? and [?]" % len(pdfs)
+    unres_note = "%d changed edition PDF(s) scanned for ?? and [?]-style citations" % len(pdfs)
     if pdfs and not have:
         unres_note = "UNRESOLVED check NOT RUN: pdftotext not found (%d PDF(s) unscanned)" % len(pdfs)
         print(unres_note)
@@ -332,7 +374,7 @@ def main():
             n, ctx = unresolved_in(text)
             if n:
                 bad += 1
-                print("UNRESOLVED  %s: %d undefined reference(s) or citation(s) (\"??\" or \"[?]\"):" % (p, n))
+                print("UNRESOLVED  %s: %d undefined reference(s) or citation(s) (\"??\", \"[?]\" or \"[? ]\"):" % (p, n))
                 for c in ctx:
                     print("       ... %s" % c)
     summary = "%d edition(s) with changed sources checked; %s" % (checked, unres_note)

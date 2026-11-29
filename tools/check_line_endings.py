@@ -200,8 +200,12 @@ def main():
         print(msg, file=sys.stderr)
         print(msg)
         skips = []
-    blobs = read_blobs([prefix + p for p, _ in files])
-    bad, n, skipped = check([(p, b, d) for (p, b), d in zip(files, blobs)], skips)
+    # Filter BEFORE reading: no blob under an agent_skip path is opened (the first version read every
+    # changed file and filtered afterwards). Binary-extension files are not read either.
+    want = [i for i, (p, b) in enumerate(files)
+            if not b and not p.lower().endswith(BINARY_EXT) and not any(rx.search(p) for rx in skips)]
+    got = dict(zip(want, read_blobs([prefix + files[i][0] for i in want]))) if want else {}
+    bad, n, skipped = check([(p, b, got.get(i)) for i, (p, b) in enumerate(files)], skips)
     note = "%d binary skipped, %d agent_skip path(s) not read" % (skipped["binary"], skipped["agent_skip"])
     if bad:
         print("line-endings: %d changed text file(s) hold CR bytes:" % len(bad))
