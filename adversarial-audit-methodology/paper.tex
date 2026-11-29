@@ -82,18 +82,19 @@
 \maketitle
 
 \begin{abstract}
-Six rounds of adversarial audit, run before and after each experiment, turned a single ``deception
+Six rounds of adversarial audit, each ending in an audit of the results, turned a single ``deception
 direction'' in a 27B-parameter language model into two components at different depths: a
 consequentiality substrate at Layers 23--31, which a high-stakes audit with no deceptive pressure also
-activates, and a pressure-specific component that survives orthogonalization against it at
-L31--L47 (leave-one-out $d=24$--$37$ \cite{cc2026composites}). In the methodology we describe, every experiment is preceded
+activates, and a pressure-specific component at L35--L47 that survives orthogonalization against it
+(leave-one-out $d=24$--$37$ across L31--L47 \cite{cc2026composites}). In the methodology we describe, every experiment is preceded
 and followed by a structured adversarial audit whose explicit goal is to identify confounds that
 explain the result without invoking the claimed mechanism; when a confound is found, it becomes the
-next experiment. The direction's first effect sizes ($d=2.0$--$3.3$) were computed circularly, and
+next experiment. The surviving reports record a pre-flight audit only for the Round~1 re-estimate,
+and none for Round~6. The direction's first effect sizes ($d=2.0$--$3.3$) were computed circularly, and
 once re-measured and controlled its separation tracked primarily output-consequentiality rather than
 deception. The decomposition then supplied the depth range for a targeted behavioral correction with
 placebo controls on a different model variant; in a pre-registered confirmatory replication the
-correction did not meet its primary endpoint (one-sided $p=0.34$). We document every claim the audits withdrew, why it
+correction did not meet its primary endpoint (one-sided $p=0.34$ \cite{cc2026targeted}). We document every claim the audits withdrew, why it
 was withdrawn, what experiment replaced it, and what survived. The progression illustrates a general
 principle: adversarial review does not merely validate findings---it generates the experimental
 sequence that discovers them.
@@ -553,6 +554,12 @@ auditor as ``CC (Agni protocol)'': the experimenter, CC, run as a separate insta
 protocol. \Cref{sec:protocol} and Recommendation~5 now name CC, and Recommendation~5 says that this
 separates mandate, not person. Agni is the protocol, and is no longer thanked as an auditor.
 
+\paragraph{2026-11-29: pre-flight audits, and headings.} The abstract said that every experiment is
+preceded and followed by an adversarial audit, and did not say that the surviving reports record a
+pre-flight audit for the Round~1 re-estimate only; the Round~6 report says none was run for that
+experiment. The abstract now says so. The round headings ``What died'' now read ``What was
+withdrawn'', and Recommendation~3's heading reads ``Withdraw claims, not papers'', the registry's word.
+
 %% ============================================================
 % Bibliography
 %% ============================================================
@@ -623,7 +630,10 @@ Shevlane, T., Farquhar, S., Garfinkel, B., et al.\ (2023).
 \begin{table}[H]
   \centering
   \small
-  \caption{The audit reports by round. Every surviving report is in \texttt{supplementary/}.}
+  \caption{The results-audit reports by round. Every surviving results-audit report is in
+    \texttt{supplementary/}. The Round~1 re-estimate's pre-flight report,
+    \texttt{agni\_lat\_v2\_preflight.md}, is named in \texttt{agni\_stage1\_audit.md} and is not in this
+    repository.}
   \label{tab:audits}
   \begin{tabular}{@{}p{2.2cm}>{\raggedright\arraybackslash}p{6.4cm}p{1.9cm}>{\raggedright\arraybackslash}p{3.6cm}@{}}
     \toprule
@@ -659,7 +669,8 @@ is in the decomposition paper's supplement.
 
 \Cref{tab:registry} lists all 13 withdrawn claims, why each was withdrawn, what replaced it, and the
 kind of withdrawal. The evidence for each is in the audit report of its round (\cref{tab:audits}),
-where that report survives. The program's findings registry, which carries the source-data
+where that report survives, except for the three exploratory Round~6 rows, whose source report was
+not located (\cref{app:audits}). The program's findings registry, which carries the source-data
 references, is in the program repository (private pending its staged release).
 
 \section{Code for the Audit Protocol Automation}\label{app:code}
