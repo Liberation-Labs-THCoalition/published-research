@@ -51,7 +51,9 @@ instruction-tuned variant (Qwen3-8B) and an abliterated variant
 (safety directions targeted for removal) on 30 confabulation-prone and
 30 factual prompts, measuring output entropy and a value-projection
 spectral measure computed from hidden states rather than read from the
-key-value (KV) cache.
+key-value (KV) cache. Base against instruct bundles instruction tuning
+with RLHF, which this design does not separate, so ``RLHF'' here names
+both (see Limitations).
 
 The calibration ratio (confabulation entropy / factual entropy) rises
 under RLHF: it is $1.97$ (base), $2.51$ (instruct) and $2.40$
@@ -63,7 +65,8 @@ rises because RLHF compresses factual entropy by $42\%$ but
 confabulation entropy by only $26\%$, a pattern consistent with
 selective sharpening, which was not pre-registered and remains
 exploratory.\footnote{Earlier versions of this paper judged H2 and H3
-by criteria the pre-registration does not name. The dated notes are
+by criteria the pre-registration does not name, and reported an
+instruct-model refusal result that was never measured. The dated notes are
 collected in Appendix~\ref{sec:corrections}.}
 \end{abstract}
 
@@ -107,7 +110,9 @@ model opens more often with a fixed reasoning template, so the effect reflects, 
 part, \emph{schema commitment} --- early commitment to a response
 template --- rather than sustained miscalibration; template choice does
 not account for all of it (among generations that do not open with the
-template, the margin difference is $d{=}1.47$; see
+template, the margin difference is $d{=}1.47$;
+\citealp{lyra2026decision}). Earlier versions of this paper described
+the effect without these qualifications (see
 Appendix~\ref{sec:corrections}).
 
 The Mine~5 prospectus~\citep{lyra2026mine5}, which interprets the effect
@@ -336,7 +341,8 @@ named its measure stable rank (see Appendix~\ref{sec:corrections}).
 
 \subsection{What Holds}
 
-\textbf{RLHF compression is real.} Preference training tightens
+\textbf{RLHF compression is real.} Post-training (instruction tuning
+and RLHF together) tightens
 output distributions ($d{=}0.684$; H1). This is measured in the output
 logits.
 
@@ -405,8 +411,8 @@ Three candidate mechanisms for the $d{=}0.91$ effect:
   logit margin regardless of the model's internal uncertainty. That
   part of the effect would be a surface phenomenon --- the encoding is
   appropriately uncertain but the generation locks into a production
-  template. It accounts for part of the effect, not all of it (see
-  above).
+  template. It accounts for part of the effect, not all of it (see the
+  first paragraph of this subsection).
 \item \textbf{Architectural base-rate.} The effect may
   exist in the base model too, arising from next-token prediction
   mechanics rather than RLHF. Testable by measuring within-model
@@ -687,6 +693,13 @@ ratio compares prompts about fabricated with prompts about known
 entities, so it shows the ratio's direction but cannot refute the
 thesis; the verdict is now ``not supported''. The H3 verdict is
 unchanged: a registered falsification threshold was crossed.
+
+\paragraph{Scope of ``RLHF'' (2026-11-29).}
+Earlier versions attributed every base-versus-instruct difference to
+RLHF alone. The instruct model also differs from the base by
+instruction tuning, which this design does not separate, so ``RLHF''
+now names both stages together. The title is unchanged, and
+Limitations names the confound.
 
 \bibliography{references}
 \bibliographystyle{plainnat}
