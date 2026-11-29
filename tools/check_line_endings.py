@@ -43,7 +43,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
-from check_retracted_figures import AGENT_SKIP, NO_SKIP_WARNING  # noqa: E402
+from check_retracted_figures import AGENT_SKIP, warn_no_skip  # noqa: E402
 
 BINARY_EXT = (
     ".pdf", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp", ".tif", ".tiff", ".ico", ".svgz",
@@ -195,10 +195,7 @@ def main():
     files = list(parse_numstat_z(raw))
     skips = list(AGENT_SKIP)
     if a.no_agent_skip:
-        n = sum(1 for p, _ in files if any(rx.search(p) for rx in skips))
-        msg = NO_SKIP_WARNING.format(n=n)
-        print(msg, file=sys.stderr)
-        print(msg)
+        warn_no_skip(sum(1 for p, _ in files if any(rx.search(p) for rx in skips)))
         skips = []
     # Filter BEFORE reading: no blob under an agent_skip path is opened (the first version read every
     # changed file and filtered afterwards). Binary-extension files are not read either.
