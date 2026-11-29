@@ -664,8 +664,14 @@ specific computational transition. A matched-depth SAE comparison
 The primary finding is that emotion produces a specific, stable geometric
 signal at mid-layers (L8--20 in this model) that substantially exceeds
 non-emotional categorical content. This window---approximately 33--83\%
-of model depth---is where the emotion category of the prompt is most
-separable in the residual stream.
+of model depth---is where the emotion category of the prompt separates
+more than the control's non-emotional categories do, by $2.2$--$11.8\times$
+at every layer from L8 to L20 (\texttt{separation.real} in
+\texttt{data/permutation\_results\_v2.json} over the same field in
+\texttt{data/permutation\_results\_v2\_control.json}). It is not where
+the emotion category is most separable: \texttt{separation.real} and
+\texttt{separation.median\_ratio} both peak at L21--L23 (0.89--1.22 and
+$43.7$--$59.4\times$), where the control separates more ($0.6$--$0.9\times$).
 
 \citet{jeong2026emotion} independently found emotion localization at
 approximately 50\% depth across nine models, consistent with our
@@ -1026,7 +1032,8 @@ window is now called the candidate zone for monitoring and correction,
 not the optimal one, since no intervention has been tested
 (Limitation~\ref{lim:intervention}), and the Discussion says what the window separates, the
 emotion category of the prompt, where it said emotional state is most
-reliably readable there. The Introduction likewise motivates the work
+reliably readable there; it adds that the category is most separable at
+L21--L23, where the control separates more, and not in the window. The Introduction likewise motivates the work
 by where to monitor emotional content, where it said emotional state and
 model affect.
 
