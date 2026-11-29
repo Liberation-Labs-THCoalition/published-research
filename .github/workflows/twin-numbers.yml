@@ -2,14 +2,23 @@ name: twin-numbers
 
 # Rejects pull requests that change the numbers of one edition of a paper without its twin
 # (main.tex against academic/main.tex or academic_main.tex): a number's count gap between the two
-# editions must not widen. Accepted differences go in tools/twin_numbers_allow.txt with a reason.
-# Only pairs the PR touches are compared. See tools/check_twin_numbers.py.
+# editions must not widen, and a pair must not lose one of its editions. Accepted differences go in
+# tools/twin_numbers_allow.txt with a reason. Only pairs the PR touches are compared. See
+# tools/check_twin_numbers.py.
+# It also runs on every push to master, against the commit before the push, so a direct push is
+# checked too (scripts/ci_base.sh picks the base). Alerting on a red master run is Nexus's (MTH side); none is built here.
 on:
   pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
 
 jobs:
   twin-numbers:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
@@ -20,4 +29,10 @@ jobs:
       - name: Self-test (planted cases must behave)
         run: python tools/check_twin_numbers.py --self-test
       - name: Reject one-edition number changes
-        run: python tools/check_twin_numbers.py --base "origin/${{ github.base_ref }}" --no-agent-skip
+        env:
+          BASE: ${{ github.base_ref }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          REF=$(sh scripts/ci_base.sh)
+          if [ -z "$REF" ]; then exit 0; fi
+          python tools/check_twin_numbers.py --base "$REF" --no-agent-skip
