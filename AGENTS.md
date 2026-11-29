@@ -142,6 +142,21 @@ from its own correction.)*
 - **Do not bulk-commit a working tree you have not inventoried.** 98 files sat uncommitted on
   2026-09-09 and committing them would have published nine broken papers.
 
+## 6a. PROPOSED: three more gates (Lyra's proposal, 2026-11-28; for Thomas, CC and Nexus to accept)
+
+*Not yet agreed. On 2026-11-28 a verifier's plants showed four defects that every gate passed. These
+three gates close them. Each one looks only at what a branch changes since its merge-base with the
+base, so none can fail on what master already holds. Each has a `--self-test`.*
+
+| gate | refuses | runs in |
+|---|---|---|
+| `tools/check_line_endings.py --base REF` / `--staged` | a CR byte in a text file the change adds or modifies (PDFs and other binary types skipped) | CI `line-endings`, and the pre-commit hook (`--staged`) |
+| `tools/check_stale_pdfs.py --base REF` | an edition whose `.tex`, `\input` files, `.bib` or figures changed after its committed PDF (by commit ancestry); a changed edition PDF whose text shows `??` or `[?]` | CI `stale-pdfs` |
+| `tools/check_twin_numbers.py --base REF` | a change that widens the count gap of any number between the two editions of a paper; accepted differences go in `tools/twin_numbers_allow.txt` with a reason | CI `twin-numbers` |
+
+None of them checks personal emails or addresses, gendered pronouns, or a deleted CRediT row
+(section 3). A plant slipped those past every gate too. They are still checked by reading the diff.
+
 ## 7. Never
 
 - Delete files force-committed past ignore rules — **they are audit evidence** (README rule).
