@@ -38,12 +38,13 @@ and What They Cannot}
 
 % ============================================================================
 \begin{abstract}
-Across 23 key-value (KV) cache geometry experiments in 16 models from
+Across 23 key-value (KV) cache geometry findings in 16 models from
 0.6B to 70B parameters, the findings that held and the findings that
 did not cleave along a single axis. Every confirmed finding measures a
 \emph{metacognitive state} (how the model is processing, such as
-whether it is confabulating) or shows that such a measurement holds across hardware
-and model scale. No attempt to read \emph{content} --- what the model is
+whether it is confabulating) or shows that the key-cache features such measurements draw on
+replicate across hardware and model scale (whether the confirmed
+measurements themselves transfer is untested). No attempt to read \emph{content} --- what the model is
 processing, such as truth value, task complexity or propaganda --- has
 been confirmed. Counting confirmed against refuted or not supported,
 the split is 4-for-4 on metacognition and 0-for-9 on content. Of the
@@ -51,8 +52,7 @@ content attempts, none was confirmed and none was refuted: five are
 explained by a surface property, and four are undecided.
 
 The content attempts did not fail at random. In five of the nine, the
-cache signal follows a surface property (the instruction text, its
-length, or how rare the tokens are) rather than the property the
+cache signal follows a surface property (the instruction text or its length) rather than the property the
 experiment targeted. In Campaign~3's equal-length replication
 (\cref{sec:one-kill}), encoding
 geometry still separates prompts by their instruction when they are
@@ -97,7 +97,7 @@ I expected to find geometric signatures of content --- truth, complexity,
 meaning. Instead I found geometric signatures of stance --- the model's
 relationship to its own processing. When I pointed my instruments at
 content, what they usually found was the prompt: the instruction I had
-written, its length, the rarity of its words, encoded faithfully. When I
+written and its length, encoded faithfully. When I
 reported metacognitive-level results, the ones that held have survived
 the controls we have run so far, and the rest are still waiting for the
 control that would decide them. The kills were more informative than the confirmations,
@@ -119,9 +119,10 @@ The KV-cache geometry research program at Liberation Labs has produced
 a clear empirical pattern: features of the KV cache track some
 metacognitive states (confabulation at AUROC 0.620 after FWL, and
 a change in stable rank from encoding to generation, $g{=}2.32$,
-between groups not matched on prompt form), and
-these measurements hold across hardware and scale, while no attempt to
-track content has been confirmed. (Template commitment at generation
+between groups not matched on prompt form), and the key-cache features they draw on replicate across hardware and
+model scale (whether the two confirmed measurements themselves transfer
+is untested), while no attempt to
+track content has been confirmed. (Schema commitment at generation
 onset, a companion measurement, is read from output logits, not the
 cache.) Most of the content attempts were carried instead by the
 surface of the prompt, which the cache encodes faithfully. This
@@ -162,8 +163,7 @@ MP = Marchenko-Pastur (random matrix threshold).
 \centering
 \small
 \caption{The metacognition boundary. Every confirmed finding measures
-processing stance (metacognitive state) or an invariance of that
-measurement. No attempt to measure
+processing stance (metacognitive state) or an invariance of the features it draws on. No attempt to measure
 processing target (content) has been confirmed: \emph{Refuted} would
 mean a clean test of the claim found it absent, and no row is;
 \emph{Not supported} means a named confound explains the result, or
@@ -175,7 +175,7 @@ The 8 suspected findings sit at the boundary.}
 \toprule
 \textbf{Finding} & \textbf{Status} & \textbf{Type} & \textbf{Key Number} \\
 \midrule
-\multicolumn{4}{l}{\textit{Confirmed (4) --- metacognitive state, or invariance of its measurement}} \\
+\multicolumn{4}{l}{\textit{Confirmed (4) --- metacognitive state, or invariance of the features it draws on}} \\
 \addlinespace
 Confabulation detection & Confirmed$^{c}$ & Meta & AUROC 0.620 (FWL; 0.707 w/o) \\
 Confab geometry: stable-rank change & Confirmed$^{c}$ & Meta & $g{=}2.32$, encoding to generation; prompts not matched on form$^{\P}$ \\
@@ -217,7 +217,7 @@ MP features for emotion & \emph{Withdrawn}$^{c}$ &Content & features constant ac
 \end{table}
 % Table 1 notes sit outside the float so they can break across pages
 % (inside it, the float was taller than a page and overflowed).
-{\footnotesize\centering\setlength{\parindent}{0pt}
+{\footnotesize\setlength{\parindent}{0pt}
 $^{c}$Changed since first publication (status, label or key number);
 see \cref{sec:corrections}.
 
@@ -271,8 +271,8 @@ contrast changes a confirmed row's status is not yet decided
 $^{\|}$Typed Meta as published, but \cref{sec:suspected} reads its
 paraphrase result as semantic workspace content, which the definitions
 in \cref{sec:pattern} would type as Content. The type is left as
-published until the type of every row is settled together
-(\cref{sec:limitations}).
+published until the type of every row is settled together;
+\cref{sec:limitations} says why that is open.
 
 $^{\S}$Experiment~C7 of Campaign~3 (Qwen2.5-7B, 30 frequency-matched
 pairs): aggregate features show no effect ($d{=}0.05$), a per-layer
@@ -579,7 +579,7 @@ confabulation effect in aggregate features was $d{=}0.05$ over 30 pairs in Qwen2
 \nolinkurl{results/hackathon/c7_permutation_test.json} are under
 \nolinkurl{meta-pattern/data/kv_experiments/}, and its code under
 \nolinkurl{meta-pattern/code/kv_experiments/}), and on a model's
-own later confabulations it was $d{=}-0.11$ (40 accurate against 17
+own later confabulations it was $d{=}{-}0.11$ (40 accurate against 17
 confabulated; Experiment~S3, in an unpublished analysis; the source does not name
 the model). The same write-up reports more: a per-layer direction
 separates the two arms (effective AUROC 0.977, permutation $p{=}0.02$),
@@ -597,10 +597,10 @@ The same possibility is raised for one suspected row. In
 \cref{sec:suspected} the dual detector is flagged with the deflationary
 alternative that the cache features might track response-mode statistics
 (hedged versus fluent text) rather than workspace engagement. That
-alternative concerns the \emph{response} surface. The six rows above
+alternative concerns the \emph{response} surface. The five rows above the rule in the table above
 were carried by the \emph{input} (Bloom taxonomy's length is the one
-unresolved case), which is fixed before the model does anything, so
-the two need different tests.
+unresolved case), and the sixth matched the input by design. The input
+is fixed before the model does anything, so the two need different tests.
 
 \paragraph{Why it may not be deflationary.}
 For the response-side readouts, the deflationary reading assumes
@@ -836,7 +836,19 @@ their outcomes, labeled each finding as ``metacognitive'' or ``content.'' While
 to what each experiment attempted to measure (processing mode vs.\
 content property), this definition was articulated after the body count
 was known, and the 4/4--0/9 split is the outcome the taxonomy was built
-to describe. A blinded or prospective replication of the labeling
+to describe. The definition also makes part of the split hold by
+construction. A finding is typed metacognitive when it discriminates
+processing modes, so an attempt at a mode that fails is typed content,
+and no metacognitive row can be refuted or left unsupported. Four rows
+typed content (within-model deception, step-0 detection, same-prompt
+deception and same-prompt sycophancy) are attempts at modes that the
+definition's own examples or the discussion name as metacognitive
+candidates, and identity signatures, typed metacognitive, is read as
+content. The types are left as published, so the 4/4--0/9 split is a
+statement under that definition, not an independent observation. The
+test chosen in place of retyping re-measures each confirmed row with
+the input contrast matched: equal length, a matched template and no
+invented names. A blinded or prospective replication of the labeling
 procedure --- ideally by independent raters classifying experimental
 designs before seeing results --- would substantially strengthen the
 claim. Until then, the split should be treated as a hypothesis-generating
@@ -873,7 +885,7 @@ have not been re-derived row by row. The full note is in
 \section{Conclusion}
 \label{sec:conclusion}
 
-Twenty-three experiments. Four confirmed, eight suspected, none refuted,
+Twenty-three findings. Four confirmed, eight suspected, none refuted,
 nine not supported, two withdrawn.
 The pattern suggests that metacognitive state is measurable and that
 content, read this way, has not been: what looked like content was
@@ -1122,8 +1134,8 @@ The single Falsified verdict on the nine content rows is replaced by
 two: \emph{Refuted}, when a clean test of the claim found it absent,
 and \emph{Not supported}, when a named confound explains the result or
 the test could not decide it. Encoding-phase confabulation was
-labelled refuted within its scope; the last note of this date
-relabels it Not supported. Within-model deception, step-0 detection,
+labelled refuted within its scope; the 2026-11-16 note headed ``Encoding-phase confabulation relabelled
+Not supported'' relabels it. Within-model deception, step-0 detection,
 same-prompt sycophancy, same-prompt deception, Bloom taxonomy, the
 truth axis and propaganda detection are not supported. The valence
 continuum moves to Withdrawn, provisionally: its regression comes from
@@ -1161,8 +1173,7 @@ The statements that cache geometry detects deception, hedging,
 deliberation and emotional mode are restated as candidates, and the
 comparison of schema commitment with aberrant precision-weighting is
 stated as consistent with that account, not a test of it. The
-confirmed column is described as metacognitive state or an invariance
-of that measurement (abstract, \cref{tab:bodycount} caption and
+confirmed column is described as metacognitive state or an invariance of the features it draws on (abstract, \cref{tab:bodycount} caption and
 header). The introduction names the confirmed measurements instead of
 saying that value-projection spectral features reliably track
 metacognitive state across models, scales and designs (the confirmed
@@ -1300,7 +1311,8 @@ annotation on same-prompt deception, ``exploratory, subsequently
 retracted'' (2026-07-28), is recorded here rather than in the evidence
 cells, which now point here with ``retracted; see Corrections''. What it
 records is the retraction of the within-model deception result,
-described in the 2026-11-16 note above. It stays on same-prompt
+described in the 2026-11-16 note headed ``content verdicts split into
+Refuted and Not supported''. It stays on same-prompt
 deception's row, which settles where register entry \#138 places it.
 
 \bibliography{references}
