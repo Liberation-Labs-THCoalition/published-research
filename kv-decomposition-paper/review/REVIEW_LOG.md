@@ -206,22 +206,27 @@ RoPE point the Introduction attributes to it; the drafts and the June version pr
   - MAJOR 4, what the Resources were: see "Resources: what they were" above.
   - MAJOR 6's remainder, publishing the ethics packs and the evaluation's record (`eval_results.json`): open, for
     Lyra and PR #68 (REMEDIATION_REGISTER N7).
-  - MINOR 10, wording in the Larger Follow-Ups: "The next morning we ran" now follows a sentence about the October
-    re-run; "Two defects in the script" covers two scripts; "one token apart" reads like a shift in position. Open,
-    for Lyra.
+  - MINOR 10, wording in the Larger Follow-Ups: ~~"The next morning we ran" now follows a sentence about the October
+    re-run~~ (applied in `5ec55a0`, as round 8's MINOR 7(a): now "On 29 May, the morning after the pilot, we ran");
+    "Two defects in the script" covers two scripts (REMEDIATION_REGISTER N9(a)); "one token apart" reads like a shift
+    in position. These two: open, for Lyra.
   - MINOR 11, the title-page date line ("Experiments run 28-29 May 2026") leaves out the re-judging (14 October) and
     the re-run (20 October). Open, for Lyra.
-  - MINOR 12, the 5,361-token figure is only in `data/rerun_20261020/RESULTS.md`, and the sentence reads as if the
-    preregistration gave it. Open, for Lyra.
+  - ~~MINOR 12, the 5,361-token figure is only in `data/rerun_20261020/RESULTS.md`, and the sentence reads as if the
+    preregistration gave it.~~ Applied in `5ec55a0` (round 8's MINOR 7(c)): the sentence gives 5,361 as the results
+    summary's figure, and the version history says the preregistration does not state it.
   - MINOR 13, "Python 3.12, PyTorch 2.11.0" for the pilot has no environment record in this folder. Open, for
     Nexus, who ran the pilot, to source or for the text to say the versions were not logged.
   - MINOR 14, Lyra's KV-cache geometry sentence is under Author Contributions in the flight edition and under
     Acknowledgments in the academic one. Open, for Lyra (round 7's MAJOR 2; REMEDIATION_REGISTER N8).
-  - MINOR 15, the academic AI Disclosure does not name the 28 November evaluation's Claude instances. Open, for
-    Lyra.
+  - ~~MINOR 15, the academic AI Disclosure does not name the 28 November evaluation's Claude instances.~~ Applied in
+    `5ec55a0` (round 8's MINOR 11, in part): the academic AI Disclosure counts "the evaluation of the correction run
+    on 28 November 2026" among the Claude instances.
   - MINOR 16, dates mix Pacific and UTC (the 2026-09-04 gate ran on 3 September, Pacific). Open, for Lyra.
   - MINOR 17, the abstract is about 3,300 characters, over arXiv's 1,920, and the academic edition uses
-    contractions. Open, for Lyra.
+    contractions. Contractions: applied in `5ec55a0` (round 8's MINOR 11, in part: "can't" became "cannot" in both
+    editions; a search on 2026-11-28 finds no contraction left in the academic edition). Abstract length: open, for
+    Lyra (REMEDIATION_REGISTER N10).
   - MINOR 18, CC's acknowledgment is a sentence fragment, verbatim at CC's request. Open: CC to be asked whether
     it may be reworded.
 - **Round 7's findings not yet applied** (on `001e3cc`; its row above gives what was applied after it):
@@ -229,11 +234,20 @@ RoPE point the Introduction attributes to it; the drafts and the June version pr
   - MAJOR 2: round 6's MINOR 14 above (N8).
   - MAJOR 5, Resources and Project administration rest on Thomas's statements, while the version history states a
     stricter standard ("a line of evidence"): open, for Thomas (see "Resources: what they were" above).
-  - MINOR 6, one judged-run prompt appears twice in the 20, with different expected answers; MINOR 7, round 6's
-    findings above are still in the text; MINOR 8, the note's quotation of version 1.0 ("also correct at
-    baseline") is unchecked against version 1.0 (round 5's F8); MINOR 9, the flight Reflection's "cut process
-    noise" has no academic counterpart; MINOR 11, the re-run's log has no date or time zone, and the
-    preregistration's time is 14:44 in two files and 14:45 in a third. Open, for Lyra.
+  - ~~MINOR 6, one judged-run prompt appears twice in the 20, with different expected answers~~: applied in
+    `5ec55a0` (round 8's MINOR 6: the judged run's 20 questions are 19 distinct prompts).
+  - MINOR 7, round 6's findings above are still in the text; MINOR 8, the note's quotation of version 1.0 ("also
+    correct at baseline") is unchecked against version 1.0 (round 5's F8); MINOR 11, the re-run's log has no date
+    or time zone, and the preregistration's time is 14:44 in two files and 14:45 in a third. Open, for Lyra.
+  - MINOR 9, the flight Reflection's "cut process noise" has no academic counterpart: round 8's MINOR 5 below.
+- **Round 8's findings not yet applied** (on `b6f5287`; its row above gives what was applied after it):
+  - CRITICAL 1, sign-off on the final head and both PDF hashes: open, for Thomas, Lyra and Nexus.
+  - MAJOR 2: round 6's MINOR 14 above (N8). MINOR 7(b), 8 and 9: REMEDIATION_REGISTER N9.
+  - MINOR 5, the flight Reflection's "cut process noise" (from `260ac81`) has no academic counterpart: open, for
+    Nexus, since the Reflection is Nexus's voice (REMEDIATION_REGISTER N11; the row above gave it to Lyra and
+    Nexus). The Reflection is not changed here.
+  - MINOR 11's abstract length, a 1,920-character abstract for the deposit metadata: open, for Lyra
+    (REMEDIATION_REGISTER N10).
 - The companion graph-topology paper repeats the withdrawn superadditivity claim and cites this paper by its version
   1.0 title; its correction is in preparation.
 - Lab papers are now cited with the authors their DOI records list (Zenodo lists Thomas Edrington alone on both
