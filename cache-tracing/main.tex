@@ -98,7 +98,7 @@ Three experiments answer it.
 \item \textbf{Observational alignment} (\S\ref{sec:observational}):
   logit-lens concept directions explain significant variance in the
   $W_V$-projected residual stream. The signal is real per prompt, but
-  it does not support a workspace-content reading (item~2).
+  it does not support a workspace-content reading (\cref{sec:crossprompt}).
 \item \textbf{Cross-prompt control} (\S\ref{sec:crossprompt}): the
   alignment is a selection artifact. Directions chosen from the same
   hidden state trivially explain that hidden state.
@@ -253,8 +253,7 @@ self-referential projection.
 directions explain significantly more variance in the $W_V$-projected
 residual stream than random vocabulary directions at all layers (lift
 $2.1$--$8.4\times$), but the increasing depth profile is
-confound-consistent and the cross-prompt control collapses the lift
-(wording agreed in Project Agni review). The signal is real at the
+confound-consistent and the cross-prompt control collapses the lift. The signal is real at the
 per-prompt level. The workspace-content reading is not supported:
 same-state selection explains the lift.
 
@@ -516,10 +515,11 @@ geometry of this opacity --- the shape of the computational structure
 The central finding is that single-position intervention produced no
 behavioral change ($6{,}960$ trials, four methods; no positive control).
 Sequence-wide intervention along a native direction changed behavior
-in one study (Oracle Loop: 88\% of deceptive trials corrected in an exploratory proof; its pre-registered replication did not meet its primary endpoint). Both results are consistent with a workspace that integrates
+in one study (a deception-correction study built on the Oracle
+Loop~\citep{cc2026targeted}: 88\% of deceptive trials corrected in an exploratory proof; its pre-registered replication did not meet its primary endpoint). Both results are consistent with a workspace that integrates
 before it commits. If it does, reading it and writing to it require
 different strategies, and the one strategy that has changed behavior
-operates at a different depth and scope from the ones tested here.
+operates at a different scope from the ones tested here.
 
 Three results stand. The alignment of logit-lens concept directions with
 the value-projected residual stream is explained by same-state
@@ -529,7 +529,7 @@ reading is not supported (multi-position discriminator). And
 position-local causal intervention produced no behavioral change across
 four methods and $6{,}960$~trials. That null has no positive control, and
 its contrast with the sequence-wide Oracle Loop result is not controlled
-for model, scale or dose (\cref{sec:limitations}).
+for model, scale or dose (\cref{sec:causal,sec:limitations}).
 
 % ============================================================================
 \appendix
@@ -676,7 +676,7 @@ not apply.''
 concepts are written and read'', that the concepts are ``inside, doing
 work, invisible to readout until they surface at the materialization
 boundary'', and that ``Every positive result in our program measures
-computational structure, not content''. The author has revised it: it
+computational structure, not content''. It has since been revised: it
 now gives the workspace reading as the one this paper tests, says that
 whether the concepts can be read at the depth where they work is still
 open, and limits the last claim to the positive results so far.
@@ -727,7 +727,10 @@ real per prompt, so the rows now read ``Per prompt (selection)''
 and ``Collapses (control)''. Finally, the 2026-08-14 note says the
 spectral probe for emotion ``is at chance''. That chance-level result
 has been withdrawn at source~\citep[\S4.4]{lyra2026usermodel}, and the question
-is open.
+is open. The same note gives the figure's cause as ``an FWL-before-CV
+leakage artifact''. The source no longer supports that cause: it says
+the mechanism cannot be re-verified, and the figure stays
+withdrawn~\citep{lyra2026usermodel}.
 
 \paragraph{2026-11-16: the opacity thesis.}
 \textbf{Corrected 2026-11-16.} The abstract previously read ``The workspace band is
