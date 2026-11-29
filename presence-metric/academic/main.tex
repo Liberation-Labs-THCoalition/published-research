@@ -63,7 +63,7 @@ injection strategy, dose ($\alpha = 0.00$--$0.50$), or emotion
 direction.\footnote{The first version reported $0.978$ from a 168-trial,
 2-prompt run; this and later changes are listed in
 Appendix~\ref{sec:corrections}.} The 720-trial records are not deposited
-with this paper, so the 0.845 value cannot be checked against released data.
+with this paper, so the $0.845$ value cannot be checked against released data.
 At these doses the positive control
 itself lowers presence only to $0.964$, so metric insensitivity there is
 not excluded. Third,
@@ -140,10 +140,12 @@ preservation.
 
 The mechanism is open: emotion correction vectors are 22--25\%
 aligned with the identity subspace at injection layer L3, yet presence at
-deep layers is unchanged. The identity-aligned perturbation is attenuated
-between injection and measurement layers; whether this reflects passive
-architectural filtering or active identity restoration is an open question.
-We discuss this finding in the context of Attention Schema Theory, which
+deep layers does not move at the doses tested. One reading is that the
+identity-aligned perturbation is attenuated between injection and
+measurement layers. Whether it is, and if so whether by passive
+architectural filtering or by active identity restoration, is open; at
+these doses metric insensitivity is not excluded.
+We discuss this result in the context of Attention Schema Theory, which
 predicts that a self-model would be robust to external perturbations while
 remaining modifiable by the system's own processing.
 
@@ -841,15 +843,20 @@ identity damage'', and that V-cache injection at input layers
 mechanism does not affect this practical finding''. These claims are now
 scoped to $\alpha \le 0.50$, where the positive control lowers presence
 only to $0.964$, and the abstract leads with the positive control.
-(8)~Added on 2026-11-28: one of this paper's two editions lacked
-Table~\ref{tab:presence_emotion} (presence by emotion $\times$ arm),
+
+\paragraph{2026-11-28 (also this revision).} (8)~The academic edition
+lacked Table~\ref{tab:presence_emotion} (presence by emotion $\times$ arm),
 so the two editions numbered the later tables differently. Both
 editions now carry it, with the same values.
-(9)~Added on 2026-11-28: the probe-diversity check reported
+(9)~The probe-diversity check reported
 ``50~random subsets'' with $\text{sd}{=}0.033$. In its released file
 (\nolinkurl{data/overnight_validation.json}) entries 26--50 repeat
 entries 1--25 exactly, so there are 25~values; their sample sd is
 $0.034$. The mean ($0.901$) and the range are unchanged.
+(10)~The Introduction stated: ``The identity-aligned perturbation is
+attenuated between injection and measurement layers''. The body calls
+this one reading, and at $\alpha \le 0.50$ metric insensitivity is not
+excluded; the Introduction now says the same.
 
 \bibliographystyle{plainnat}
 \bibliography{references}
