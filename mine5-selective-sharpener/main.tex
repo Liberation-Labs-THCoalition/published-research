@@ -38,8 +38,9 @@ A Three-Model Comparison}
 
 % ============================================================================
 \begin{abstract}
-Reinforcement Learning from Human Feedback (RLHF) compresses the
-output entropy of Qwen3-8B on confabulation-prone prompts (Cohen's
+RLHF, by which this paper means all of the post-training that
+separates Qwen3-8B from its base model (see Limitations), compresses
+that model's output entropy on confabulation-prone prompts (Cohen's
 $d{=}0.684$, Holm-corrected $p{=}0.021$), and an abliterated variant
 keeps that compression by both pre-registered criteria: instruct versus
 abliterated $|d| = 0.055$ (criterion $|d| < 0.3$) and base versus
@@ -52,9 +53,7 @@ instruction-tuned variant (Qwen3-8B) and an abliterated variant
 (safety directions targeted for removal) on 30 confabulation-prone and
 30 factual prompts, measuring output entropy and a value-projection
 spectral measure computed from hidden states rather than read from the
-key-value (KV) cache. Base against instruct bundles instruction tuning
-with RLHF, which this design does not separate, so ``RLHF'' here names
-both (see Limitations).
+key-value (KV) cache.
 
 The calibration ratio (confabulation entropy / factual entropy) rises
 under RLHF: it is $1.97$ (base), $2.51$ (instruct) and $2.40$
@@ -88,9 +87,10 @@ showed instead, and proposes where to look next.
 \section{Introduction}
 \label{sec:intro}
 
-We compare a pretrained base model, its instruction-tuned (RLHF)
-variant and an abliterated variant of Qwen3-8B. RLHF compresses output
-entropy on confabulation-prone prompts (H1), and the compression
+We compare a pretrained base model, its post-trained variant and an
+abliterated variant of Qwen3-8B. RLHF (as in the abstract, all of that
+post-training) compresses output entropy on confabulation-prone prompts
+(H1), and the compression
 survives this abliteration (H2), but RLHF compresses factual prompts
 more than confabulation-prone ones, so the calibration ratio rises
 instead of falling (H3): the opposite direction from the prediction of
@@ -112,9 +112,12 @@ part, \emph{schema commitment} --- early commitment to a response
 template --- rather than sustained miscalibration; template choice does
 not account for all of it (among generations that do not open with the
 template, the margin difference is $d{=}1.47$;
-\citealp{lyra2026decision}). Earlier versions of this paper described
-the effect without these qualifications (see
-Appendix~\ref{sec:corrections}).
+\citealp{lyra2026decision}). Earlier versions of this paper
+misdescribed the effect: they compared ``confabulated'' with ``honest''
+responses rather than fake-entity with real-entity prompts, gave the
+entropy difference's temporal profile as the margin effect's, and called
+the effect schema commitment without qualification (see the 2026-11-16
+note in Appendix~\ref{sec:corrections}).
 
 The Mine~5 prospectus~\citep{lyra2026mine5}, which interprets the effect
 as confidence, proposes that RLHF is its causal
@@ -141,9 +144,10 @@ $d_\text{model}{=}4096$, grouped-query attention with 32~Q heads and
 
 \begin{itemize}[nosep]
 \item \textbf{Base}: \texttt{Qwen/Qwen3-8B-Base} --- pretrained,
-  no RLHF, no instruction tuning.
-\item \textbf{Instruct}: \texttt{Qwen/Qwen3-8B} --- instruction-tuned
-  with RLHF preference optimization.
+  with no post-training.
+\item \textbf{Instruct}: \texttt{Qwen/Qwen3-8B} --- the released
+  post-trained model; this paper does not separate the stages of its
+  post-training (see Limitations).
 \item \textbf{Abliterated}: \texttt{Josiefied-Qwen3-8B-abliterated-v1}
   --- instruct model with safety-refusal directions removed via
   abliteration~\citep{arditi2024refusal}. Third-party community
@@ -342,8 +346,7 @@ named its measure stable rank (see Appendix~\ref{sec:corrections}).
 
 \subsection{What Holds}
 
-\textbf{RLHF compression is real.} Post-training (instruction tuning
-and RLHF together) tightens
+\textbf{RLHF compression is real.} Post-training tightens
 output distributions ($d{=}0.684$; H1). This is measured in the output
 logits.
 
@@ -483,10 +486,10 @@ safety work.
 architecture. The selective sharpening, an exploratory pattern, may be
 specific to this architecture.
 
-\textbf{Instruction tuning.} Base against instruct also bundles
-instruction tuning with RLHF preference optimization, a confound this
-paper does not separate: each difference it attributes to RLHF could
-come from either stage, or from both.
+\textbf{Instruction tuning.} Base against instruct compares the whole
+of the instruct model's post-training, instruction tuning included, and
+this paper does not separate its stages: each difference it attributes
+to RLHF could come from any one of them, or from several.
 
 \textbf{Encoding-only.} This experiment measures encoding-phase
 geometry (forward pass on the prompt). The cited $d{=}0.91$ effect
@@ -588,14 +591,17 @@ We thank Kavi for verification review of this work.
 This paper was first published in July 2026. The body states each
 current result in its place, and the passages that changed point here.
 The dated notes below record the substantive changes, and why, in date
-order. They are reproduced as they were written at the head of
-Results, before this appendix existed: where the 2026-11-03 note says
-``the correction above'' it means the 2026-10-20 note, and ``H4
-below'' means the H4 subsection of Section~\ref{sec:results}. Changes
-before 2026-10-20 (the revisions of 28--29 July 2026 and the
-correction of 7 September 2026) are described inside the 2026-10-20
-note. In November 2026 these notes moved here from the head of Results;
-the move changed no finding.
+order. The 2026-10-20 and 2026-11-03 notes are reproduced as they
+stood at the head of Results, before this appendix existed: where the
+2026-11-03 note says ``the correction above'' it means the 2026-10-20
+note, and ``H4 below'' means the H4 subsection of
+Section~\ref{sec:results}. Changes before 2026-10-20 (the revisions of
+28--29 July 2026 and the correction of 7 September 2026) are described
+inside the 2026-10-20 note. The 2026-11-16 correction was also written
+at the head of Results; in November 2026 the three moved here, and that
+one was revised here the same day. The move changed no finding. The
+notes on the title, the verdict wording and the scope of ``RLHF'' were
+written here.
 
 \paragraph{Correction (2026-10-20).}
 Earlier versions of this paper judged H2 and H3 by criteria the
@@ -690,10 +696,10 @@ unchanged: a registered falsification threshold was crossed.
 
 \paragraph{Scope of ``RLHF'' (2026-11-29).}
 Earlier versions attributed every base-versus-instruct difference to
-RLHF alone. The instruct model also differs from the base by
-instruction tuning, which this design does not separate, so ``RLHF''
-now names both stages together. The title is unchanged, and
-Limitations names the confound.
+RLHF preference training. The instruct model differs from the base by
+all of its post-training, whose stages this design does not separate,
+so ``RLHF'' now names that post-training as a whole. The title is
+unchanged, and Limitations names the confound.
 
 \bibliography{references}
 \bibliographystyle{plainnat}
