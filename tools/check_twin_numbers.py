@@ -1,0 +1,419 @@
+#!/usr/bin/env python3
+"""check_twin_numbers.py: refuse a number changed in one edition of a paper but not in its twin.
+
+WHY THIS EXISTS. On 2026-11-28 a verifier changed a number in ONE edition of a paper and every gate
+passed it, including check_retracted_figures.py --twins --twins-strict, which fails only on
+MARKER_DESYNC (a retraction marker present in one edition and missing in the other). AGENTS.md
+section 2: "A fix applied to one edition is not applied."
+
+WHAT IT CHECKS. Twin pairs are found by check_retracted_figures.twin_pairs (imported, not copied):
+<paper>/academic/<file> and <paper>/academic_<file> against <paper>/<file>, for .tex, .md and .html.
+For each pair where either edition changed since merge-base(--base, --head), it counts every
+numeric token in each edition at the base and at the head. For each token, the GAP is its count in
+the flight edition minus its count in the academic one. The pair fails when the change WIDENS a
+gap (|gap at head| > |gap at base|), and the report names the token, the gap before and after,
+and the first added (or removed) line that carries it. A number changed in one edition only
+widens two gaps, the old number's and the new one's.
+
+HOW IT WAS TUNED (calibrated 2026-11-28 on the heads of PRs #69 and #75 to #78; the counts are
+in the PR that added this file). The first design compared the tokens on each edition's ADDED
+lines (--mode added). Two legitimate patterns tripped it:
+  1. REWRAP. The editions wrap paragraphs differently, so one word changed in a long paragraph
+     re-adds a whole long line in one edition and one short line in the other, and the added lines
+     carry different numbers although no number changed. --mode net (added minus removed, per
+     edition) cancels this.
+  2. A DESYNC BEING CLOSED. When a PR makes the editions agree where the base had them differ
+     (one edition's \\date or version line brought into line with the other's), the two editions'
+     diffs differ by construction. Net mode flags it; drift mode, the default, passes it, because
+     the gap shrinks.
+What drift cannot see: two numbers swapped within one edition (the counts are unchanged), and a
+number added to one edition when the other already carried extra copies of it elsewhere (the gap
+shrinks). --mode net catches both, at the cost of pattern 2.
+
+WHAT COUNTS AS A NUMBER. Digits with optional decimal parts (12.3, 0.840, .05, 2026-11-28 gives
+2026, 11 and 28), with a minus sign after a space, "$", "(", "=", "<", ">", "[", "{", ",", ";" or
+":". 1,459 and 1{,}459 and 1\\,459 are all 1459. Not counted, because the editions lay out the same
+content differently: TeX comments; the arguments of \\label, \\ref and its kin, \\cite and its kin,
+\\url, \\input, \\include, \\includegraphics, \\usepackage, \\documentclass, \\vspace, \\hspace,
+\\setlength and other layout commands (LAYOUT_CMDS below); the leading layout arguments of
+\\multicolumn, \\multirow, \\resizebox, \\scalebox, \\textcolor, \\href and tabular column specs (their
+content IS counted); TeX dimensions (2mm, 0.8\\linewidth); and http(s) URLs.
+
+ACCEPTED DIFFERENCES live in tools/twin_numbers_allow.txt, one per line:
+    <academic edition path> | <token> | <reason>
+The token is tolerated in either direction for that pair only. An entry outlives the PR that
+needed it, so prune it once that PR is merged.
+
+NOT COVERED: a number changed in a file that has no twin; words changed in one edition (only
+numbers are compared); a pair where one edition is new or deleted on the branch (reported as
+NOT_COMPARED); and the agent_skip paths of check_retracted_figures.py unless --no-agent-skip (CI).
+
+USAGE
+    python tools/check_twin_numbers.py --base origin/master [--head REF] [--mode net|added]
+    python tools/check_twin_numbers.py --self-test
+Exit 0 = every changed pair agrees, 1 = a pair disagrees, 2 = could not run.
+"""
+import argparse
+import difflib
+import os
+import re
+import subprocess
+import sys
+from collections import Counter
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+from check_retracted_figures import AGENT_SKIP, NO_SKIP_WARNING, TEXT_EXT, twin_pairs  # noqa: E402
+
+ALLOW_FILE = os.path.join(HERE, "twin_numbers_allow.txt")
+
+# Commands whose every argument is layout or a key, never prose.
+LAYOUT_CMDS = (
+    "label", "ref", "eqref", "autoref", "Autoref", "cref", "Cref", "pageref", "nameref", "hyperref",
+    "cite", "citep", "citet", "citealp", "citealt", "citeauthor", "citeyear", "parencite", "textcite",
+    "autocite", "nocite", "url", "input", "include", "subfile", "bibliography", "bibliographystyle",
+    "addbibresource", "includegraphics", "graphicspath", "usepackage", "RequirePackage", "documentclass",
+    "hypersetup", "definecolor", "colorlet", "setcounter", "addtocounter", "setlength", "addtolength",
+    "vspace", "hspace", "vskip", "hskip", "fontsize", "linespread", "cmidrule", "cline", "rule",
+    "geometry", "setcitestyle", "captionsetup", "titlespacing", "enlargethispage", "raisebox",
+)
+# Commands whose first N arguments are layout and whose later arguments are content.
+LEAD_ARGS = {"multicolumn": 2, "multirow": 2, "resizebox": 2, "scalebox": 1, "textcolor": 1,
+             "colorbox": 1, "href": 1, "makebox": 0, "parbox": 1, "rotatebox": 1, "adjustbox": 1}
+TABULAR = re.compile(r"\\begin\{(?:tabular\*?|tabularx|tabulary|longtable|array|xltabular)\}")
+CMD = re.compile(r"\\([A-Za-z]+)\*?")
+COMMENT = re.compile(r"(?<!\\)%.*$")
+DIMEN = re.compile(r"-?(?:\d+(?:\.\d+)?|\.\d+)(?:pt|mm|cm|in|em|ex|bp|pc|sp|mu)(?![A-Za-z])"
+                   r"|-?(?:\d+(?:\.\d+)?|\.\d+)?\s*\\(?:text|line|column|paper)(?:width|height)\b")
+URL = re.compile(r"https?://\S+")
+NUM = re.compile(r"(?:(?<=[\s$(=<>\[{,;:])-)?(?:\d+(?:\.\d+)*|(?<![\w.])\.\d+)")
+THOUSANDS = re.compile(r"(\d),(?=\d{3}(?!\d))")
+
+
+def _skip_group(s, i):
+    """Index just past one TeX argument ({...} balanced, [...], (...), or one token) starting at s[i]."""
+    while i < len(s) and s[i] in " \t":
+        i += 1
+    if i >= len(s):
+        return i
+    open_, close = {"{": ("{", "}"), "[": ("[", "]"), "(": ("(", ")")}.get(s[i], (None, None))
+    if not open_:
+        return i
+    depth = 0
+    for j in range(i, len(s)):
+        if s[j] == "\\":
+            continue
+        if s[j] == open_:
+            depth += 1
+        elif s[j] == close:
+            depth -= 1
+            if depth == 0:
+                return j + 1
+    return len(s)
+
+
+def strip_tex(line):
+    """Drop the parts of one TeX line that are layout or keys (see the module docstring)."""
+    line = COMMENT.sub("", line)
+    out, i = [], 0
+    while i < len(line):
+        m = TABULAR.match(line, i)
+        if m:
+            j = _skip_group(line, m.end())     # optional [pos] or {width}
+            if line[m.end():j].lstrip().startswith("["):
+                j = _skip_group(line, j)
+            if "tabular*" in m.group(0) or "tabularx" in m.group(0) or "xltabular" in m.group(0):
+                j = _skip_group(line, j)       # the width, then the column spec
+            out.append(" ")
+            i = j
+            continue
+        m = CMD.match(line, i)
+        if not m:
+            out.append(line[i])
+            i += 1
+            continue
+        name = m.group(1)
+        j = m.end()
+        if name in LAYOUT_CMDS:
+            while True:
+                k = _skip_group(line, j)
+                if k == j:
+                    break
+                j = k
+            out.append(" ")
+            i = j
+            continue
+        if name in LEAD_ARGS:
+            for _ in range(LEAD_ARGS[name]):
+                while True:                      # optional [..] arguments do not count
+                    k = _skip_group(line, j)
+                    if k != j and line[j:k].lstrip().startswith("["):
+                        j = k
+                        continue
+                    break
+                j = _skip_group(line, j)
+            out.append(" ")
+            i = j
+            continue
+        if name == "renewcommand" and line.startswith("{\\arraystretch}", j):
+            i = _skip_group(line, _skip_group(line, j))
+            continue
+        out.append(line[i:j])
+        i = j
+    return "".join(out)
+
+
+def tokens(line, tex=True):
+    if tex:
+        line = strip_tex(line)
+        line = line.replace("{,}", ",").replace("\\,", "").replace("\\!", "")
+    line = URL.sub(" ", line).replace("\u2212", "-")
+    line = DIMEN.sub(" ", line)
+    line = THOUSANDS.sub(r"\1", THOUSANDS.sub(r"\1", line))
+    return NUM.findall(line)
+
+
+def diff_sides(diff_text, tex=True, tok=tokens):
+    """Counter of tokens on '+' and on '-' lines of a unified diff, with each token's first new line."""
+    plus, minus, where = Counter(), Counter(), {}
+    new_ln = old_ln = 0
+    in_hunk = False
+    for raw in diff_text.splitlines():
+        if raw.startswith("@@"):
+            m = re.match(r"@@ -(\d+)(?:,\d+)? \+(\d+)", raw)
+            old_ln, new_ln = int(m.group(1)), int(m.group(2))
+            in_hunk = True
+            continue
+        if not in_hunk or raw.startswith("\\"):
+            continue
+        if raw.startswith("+"):
+            for t in tok(raw[1:], tex):
+                plus[t] += 1
+                where.setdefault(("+", t), new_ln)
+            new_ln += 1
+        elif raw.startswith("-"):
+            for t in tok(raw[1:], tex):
+                minus[t] += 1
+                where.setdefault(("-", t), old_ln)
+            old_ln += 1
+        else:
+            in_hunk = not raw.startswith("diff ")
+            new_ln += 1
+            old_ln += 1
+    return plus, minus, where
+
+
+def counts(text, tex=True, tok=tokens):
+    c = Counter()
+    for line in text.splitlines():
+        c.update(tok(line, tex))
+    return c
+
+
+def _at(w, sign, t, path, base_path):
+    ln = w.get((sign, t))
+    if ln is None:
+        return None
+    return ("%s:%d" % (path, ln)) if sign == "+" else ("%s, base line %d" % (base_path, ln))
+
+
+def compare(f_old, f_new, a_old, a_new, tex=True, mode="drift", allowed=(), tok=tokens,
+            names=("flight", "academic")):
+    """[] if the two editions' numeric changes agree, else rows (token, what, where).
+
+    drift (default): for each token, gap = count in flight - count in academic, over the whole
+        file. Fail when the change WIDENS a gap (|gap at head| > |gap at base|). A change that
+        brings the editions closer passes; a gap the base already had never fails.
+    net: each edition's tokens on added lines minus those on removed lines must match.
+    added: the tokens on added lines must match (the literal first design; rewraps trip it)."""
+    fn, an = names
+    fp, fm, fw = diff_sides(udiff(f_old, f_new), tex, tok)
+    ap_, am, aw = diff_sides(udiff(a_old, a_new), tex, tok)
+    rows = []
+    if mode == "drift":
+        fb, fh, ab, ah = (counts(t, tex, tok) for t in (f_old, f_new, a_old, a_new))
+        for t in sorted(set(fb) | set(fh) | set(ab) | set(ah)):
+            gb, gh = fb[t] - ab[t], fh[t] - ah[t]
+            if t in allowed or abs(gh) <= abs(gb):
+                continue
+            if gh > gb:   # flight gained on academic: flight added it, or academic removed it
+                where = _at(fw, "+", t, fn, fn) or _at(aw, "-", t, an, an)
+            else:
+                where = _at(aw, "+", t, an, an) or _at(fw, "-", t, fn, fn)
+            more = "flight" if gh > 0 else "academic"
+            rows.append((t, "%s now has %d more (gap %+d -> %+d)" % (more, abs(gh), gb, gh), where or "?"))
+        return rows
+    if mode == "net":
+        fp, fm = fp - fm, fm - fp
+        ap_, am = ap_ - am, am - ap_
+    else:
+        fm, am = Counter(), Counter()
+    for side, a, b, edition, w, path in (("added", fp, ap_, "flight", fw, fn), ("added", ap_, fp, "academic", aw, an),
+                                         ("removed", fm, am, "flight", fw, fn), ("removed", am, fm, "academic", aw, an)):
+        for t, n in sorted((a - b).items()):
+            if t in allowed:
+                continue
+            where = _at(w, "+" if side == "added" else "-", t, path, path) or "?"
+            rows.append((t, "%s only in %s x%d" % (side, edition, n), where))
+    return rows
+
+
+def load_allow(path):
+    allow = {}
+    if not os.path.exists(path):
+        return allow
+    with open(path, encoding="utf-8") as fh:
+        for n, line in enumerate(fh, 1):
+            line = line.strip()
+            if not line or line.startswith("#"):
+                continue
+            parts = [p.strip() for p in line.split("|")]
+            if len(parts) < 3 or not all(parts[:3]):
+                raise SystemExit("twin-numbers: %s:%d: want '<academic path> | <token> | <reason>'" % (path, n))
+            allow.setdefault(parts[0], set()).add(parts[1])
+    return allow
+
+
+def git(args):
+    r = subprocess.run(["git", "-C", ROOT, "-c", "core.quotepath=off"] + args, capture_output=True)
+    return r.returncode, r.stdout.decode("utf-8", "replace"), r.stderr.decode("utf-8", "replace")
+
+
+def udiff(old, new):
+    return "".join(difflib.unified_diff(old.splitlines(True), new.splitlines(True), "a", "b", n=0))
+
+
+def self_test(blind=False):
+    tok = (lambda line, tex=True: []) if blind else tokens
+    para = "We found AUROC 0.84 at layer 35 across 12 runs, and the effect held in 9 of 12 seeds.\n"
+    wrapped = "We found AUROC 0.84 at layer 35 across 12 runs,\nand the effect held in 9 of 12 seeds.\n"
+    p2 = para.replace("0.84", "0.85")
+    old_v, new_v = "Version 1.0 (May 2026)\n", "Version 1.1 (November 2026)\n"
+    # (name, flight old, flight new, academic old, academic new, want a failure in drift mode)
+    cases = [
+        ("number changed in flight only", para, p2, para, para, 1),
+        ("same number change in both", para, p2, wrapped, wrapped.replace("0.84", "0.85"), 0),
+        ("one word changed, editions wrapped differently", para, para.replace("held", "persisted"),
+         wrapped, wrapped.replace("held", "persisted"), 0),
+        ("sign flipped in academic only", "rho $0.872$ at L35\n", "rho $0.872$ at L35\n",
+         "rho $0.872$ at L35\n", "rho $-0.872$ at L35\n", 1),
+        ("sentence with a number deleted in academic only", para + "n = 300.\n", para + "n = 300.\n",
+         para + "n = 300.\n", para, 1),
+        ("1,459 vs 1{,}459", "a\n", "of 1,459 messages\n", "a\n", "of 1{,}459 messages\n", 0),
+        ("thin-space thousands", "a\n", "of 1,459 messages\n", "a\n", "of 1\\,459 messages\n", 0),
+        ("labels, refs, cites and widths differ", "a\n", "\\label{sec:3} see \\ref{fig:2} \\cite{x2024} "
+         "\\includegraphics[width=0.8\\textwidth]{f1} \\vspace{2mm} 0.84\n",
+         "a\n", "\\label{sec:three} see \\cref{fig:9} \\citep{y2025} \\includegraphics[width=0.95\\linewidth]{f2} 0.84\n", 0),
+        ("number only in a comment of one edition", "a\n", "x 0.84 % was 0.91\n", "a\n", "x 0.84\n", 0),
+        ("multicolumn span differs, content counted", "a\n", "\\multicolumn{3}{c}{AUROC 0.84} \\\\\n",
+         "a\n", "\\multicolumn{2}{l}{AUROC 0.84} \\\\\n", 0),
+        ("multicolumn content differs", "a\n", "\\multicolumn{3}{c}{AUROC 0.84} \\\\\n",
+         "a\n", "\\multicolumn{3}{c}{AUROC 0.85} \\\\\n", 1),
+        ("tabular column spec differs", "a\n", "\\begin{tabular}{lp{3cm}r}\n", "a\n", "\\begin{tabular}{@{}lrr@{}}\n", 0),
+        ("a dimension is not a number of the paper", "a\n", "\\\\[2pt] x\n", "a\n", "\\\\ x\n", 0),
+        ("'3 in 10 runs' is a number, not a length", "a\n", "3 in 10 runs\n", "a\n", "10 runs\n", 1),
+        ("flight catches up with academic (a desync closed)", old_v, new_v, new_v, new_v, 0),
+        ("one edition gains a number the other already lacked", "x\n", "x 0.5\n", "x\n", "x\n", 1),
+    ]
+    fails = 0
+    for name, fo, fn_, ao, an_, want in cases:
+        rows = compare(fo, fn_, ao, an_, tok=tok)
+        ok = (len(rows) > 0) == bool(want)
+        fails += not ok
+        print("  %s  %s (%d differing token(s))" % ("ok  " if ok else "FAIL", name, len(rows)))
+    ok = compare(para, p2, para, para, allowed={"0.84", "0.85"}, tok=tok) == []
+    fails += not ok
+    print("  %s  an allow-listed token is tolerated" % ("ok  " if ok else "FAIL"))
+    rows = compare(para, para.replace("held", "persisted"), wrapped, wrapped.replace("held", "persisted"),
+                   mode="added", tok=tok)
+    ok = len(rows) > 0
+    fails += not ok
+    print("  %s  --mode added flags the rewrap case (why it is not the default; %d token(s))" % ("ok  " if ok else "FAIL", len(rows)))
+    rows = compare(old_v, new_v, new_v, new_v, mode="net", tok=tok)
+    ok = len(rows) > 0
+    fails += not ok
+    print("  %s  --mode net flags a closed desync (why drift is the default; %d token(s))" % ("ok  " if ok else "FAIL", len(rows)))
+    pairs = list(twin_pairs(["p/main.tex", "p/academic/main.tex", "q/main.tex", "q/academic_main.tex", "r/main.tex"]))
+    ok = pairs == [("p/main.tex", "p/academic/main.tex"), ("q/main.tex", "q/academic_main.tex")]
+    fails += not ok
+    print("  %s  twin_pairs (imported) %r" % ("ok  " if ok else "FAIL", pairs))
+    print("self-test: %s" % ("PASS" if not fails else "FAIL (%d)" % fails))
+    return 1 if fails else 0
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    g = ap.add_mutually_exclusive_group(required=True)
+    g.add_argument("--base", metavar="REF", help="check merge-base(REF, HEAD)..HEAD (CI)")
+    g.add_argument("--self-test", action="store_true", help="run the planted cases")
+    ap.add_argument("--self-test-blind", action="store_true", help=argparse.SUPPRESS)
+    ap.add_argument("--head", metavar="REF", default="HEAD", help="the tip to check (default HEAD)")
+    ap.add_argument("--mode", choices=["drift", "net", "added"], default="drift",
+                    help="drift (default): fail when a change widens a token's count gap between the editions; "
+                         "net: added minus removed per edition must match; added: added lines only")
+    ap.add_argument("--allow", default=ALLOW_FILE, help="accepted differences (default tools/twin_numbers_allow.txt)")
+    ap.add_argument("--no-agent-skip", action="store_true", help="CI only: also check the agent_skip paths")
+    a = ap.parse_args()
+    if a.self_test:
+        return self_test(blind=a.self_test_blind)
+    rc, mb, err = git(["merge-base", a.base, a.head])
+    if rc != 0:
+        sys.stderr.write("twin-numbers: no merge-base for %s and %s: %s" % (a.base, a.head, err))
+        return 2
+    mb = mb.strip()
+    rc1, head_files, _ = git(["ls-tree", "-r", "--name-only", a.head])
+    rc2, base_files, _ = git(["ls-tree", "-r", "--name-only", mb])
+    rc3, changed, _ = git(["diff", "--name-only", "--no-renames", mb, a.head])
+    if rc1 or rc2 or rc3:
+        sys.stderr.write("twin-numbers: git ls-tree or diff failed\n")
+        return 2
+    head_set, base_set, changed = set(head_files.split("\n")), set(base_files.split("\n")), set(changed.split("\n"))
+    texts = [p for p in head_set | base_set if p.lower().endswith(TEXT_EXT)]
+    skips = list(AGENT_SKIP)
+    if a.no_agent_skip:
+        msg = NO_SKIP_WARNING.format(n="?")
+        print(msg, file=sys.stderr)
+        print(msg)
+        skips = []
+    allow = load_allow(a.allow)
+    bad = checked = 0
+    for flight, acad in twin_pairs(texts):
+        if flight not in changed and acad not in changed:
+            continue
+        if any(rx.search(p) for rx in skips for p in (flight, acad)):
+            continue
+        missing = [p for p in (flight, acad) if p not in head_set or p not in base_set]
+        if missing:
+            print("NOT_COMPARED  %s :: %s (new or deleted on this branch: %s)" % (flight, acad, ", ".join(missing)))
+            continue
+        checked += 1
+        texts4 = []
+        for rev in (mb, a.head):
+            for p in (flight, acad):
+                rc, d, err = git(["show", "%s:%s" % (rev, p)])
+                if rc != 0:
+                    sys.stderr.write("twin-numbers: git show %s:%s failed: %s" % (rev, p, err))
+                    return 2
+                texts4.append(d.replace("\r\n", "\n"))
+        f_old, a_old, f_new, a_new = texts4
+        rows = compare(f_old, f_new, a_old, a_new, tex=flight.lower().endswith(".tex"), mode=a.mode,
+                       allowed=allow.get(acad, set()), names=(flight, acad))
+        if rows:
+            bad += 1
+            print("TWIN_NUMBER_DESYNC  %s :: %s" % (flight, acad))
+            for t, what, where in rows:
+                print("    %-12s %s  (%s)" % (t, what, where))
+    note = "%d changed twin pair(s) compared, mode %s, %d allow-list entr(ies)" % (
+        checked, a.mode, sum(len(v) for v in allow.values()))
+    if bad:
+        print("twin-numbers: FAIL (%d pair(s) disagree; %s)" % (bad, note))
+        print("Apply the change to both editions, or add '<academic path> | <token> | <reason>' to %s."
+              % os.path.relpath(a.allow, ROOT).replace("\\", "/"))
+        return 1
+    print("twin-numbers: ok (%s)" % note)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

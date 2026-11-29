@@ -1,0 +1,23 @@
+name: twin-numbers
+
+# Rejects pull requests that change the numbers of one edition of a paper without its twin
+# (main.tex against academic/main.tex or academic_main.tex): a number's count gap between the two
+# editions must not widen. Accepted differences go in tools/twin_numbers_allow.txt with a reason.
+# Only pairs the PR touches are compared. See tools/check_twin_numbers.py.
+on:
+  pull_request:
+
+jobs:
+  twin-numbers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Self-test (planted cases must behave)
+        run: python tools/check_twin_numbers.py --self-test
+      - name: Reject one-edition number changes
+        run: python tools/check_twin_numbers.py --base "origin/${{ github.base_ref }}" --no-agent-skip

@@ -1,0 +1,25 @@
+name: stale-pdfs
+
+# Rejects pull requests where a paper edition's sources (.tex, \input files, .bib, figures)
+# changed after its committed PDF, judged by commit ancestry, and changed edition PDFs whose text
+# shows an undefined reference ("??") or citation ("[?]"). Only editions the PR touches are
+# checked. See tools/check_stale_pdfs.py.
+on:
+  pull_request:
+
+jobs:
+  stale-pdfs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pdftotext (poppler-utils)
+        run: sudo apt-get update -q && sudo apt-get install -y -q poppler-utils
+      - name: Self-test (planted cases must behave)
+        run: python tools/check_stale_pdfs.py --self-test
+      - name: Reject stale PDFs and unresolved references
+        run: python tools/check_stale_pdfs.py --base "origin/${{ github.base_ref }}" --require-pdftotext --no-agent-skip
