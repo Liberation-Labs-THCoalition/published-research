@@ -26,9 +26,15 @@ lines (--mode added). Two legitimate patterns tripped it:
      (one edition's \\date or version line brought into line with the other's), the two editions'
      diffs differ by construction. Net mode flags it; drift mode, the default, passes it, because
      the gap shrinks.
-What drift cannot see: two numbers swapped within one edition (the counts are unchanged), and a
-number added to one edition when the other already carried extra copies of it elsewhere (the gap
-shrinks). --mode net catches both, at the cost of pattern 2.
+What each mode cannot see (each is a self-test case, so a change in behaviour shows):
+  - two numbers swapped within one edition ("0.31 ... 0.47" becoming "0.47 ... 0.31"). Drift and
+    net both miss it: the counts are unchanged and the added tokens net out against the removed
+    ones. Only --mode added flags it, because the swapped line's tokens are added in one edition
+    only; that mode also trips on every rewrap (pattern 1).
+  - a number added to one edition when the other already carried extra copies of it elsewhere.
+    Drift misses it (the gap shrinks); net and added flag it, at the cost of patterns 2 and 1.
+The "where" column names the first added (or removed) line carrying the token whose text the other
+edition does not carry, so a sentence both editions gained is not offered as the cause.
 
 WHAT COUNTS AS A NUMBER. Digits with optional decimal parts (12.3, 0.840, .05, 2026-11-28 gives
 2026, 11 and 28), with a minus sign after a space, "$", "(", "=", "<", ">", "[", "{", ",", ";" or
@@ -41,8 +47,10 @@ content IS counted); TeX dimensions (2mm, 0.8\\linewidth); and http(s) URLs.
 
 ACCEPTED DIFFERENCES live in tools/twin_numbers_allow.txt, one per line:
     <academic edition path> | <token> | <reason>
-The token is tolerated in either direction for that pair only. An entry outlives the PR that
-needed it, so prune it once that PR is merged.
+An entry covers that token for the WHOLE pair, in both directions (added or removed, either
+edition), with no expiry. So an entry for a common token ("2026", "1", "0.5") also hides every
+later one-edition change of that number in that paper. Prefer fixing the editions; prune an entry
+once the PR that needed it is merged.
 
 NOT COVERED: a number changed in a file that has no twin; words changed in one edition (only
 numbers are compared); a pair where one edition is new or deleted on the branch (reported as
@@ -78,6 +86,10 @@ LAYOUT_CMDS = (
     "vspace", "hspace", "vskip", "hskip", "fontsize", "linespread", "cmidrule", "cline", "rule",
     "geometry", "setcitestyle", "captionsetup", "titlespacing", "enlargethispage", "raisebox",
 )
+# How many mandatory {...} arguments a LAYOUT_CMDS command takes, where it is not 1. \vskip and
+# \hskip take a bare dimension (DIMEN below), and \raisebox's last argument is content.
+LAYOUT_ARITY = {"setlength": 2, "addtolength": 2, "setcounter": 2, "addtocounter": 2, "colorlet": 2,
+                "fontsize": 2, "rule": 2, "definecolor": 3, "titlespacing": 4, "vskip": 0, "hskip": 0}
 # Commands whose first N arguments are layout and whose later arguments are content.
 LEAD_ARGS = {"multicolumn": 2, "multirow": 2, "resizebox": 2, "scalebox": 1, "textcolor": 1,
              "colorbox": 1, "href": 1, "makebox": 0, "parbox": 1, "rotatebox": 1, "adjustbox": 1}
@@ -91,18 +103,21 @@ NUM = re.compile(r"(?:(?<=[\s$(=<>\[{,;:])-)?(?:\d+(?:\.\d+)*|(?<![\w.])\.\d+)")
 THOUSANDS = re.compile(r"(\d),(?=\d{3}(?!\d))")
 
 
-def _skip_group(s, i):
-    """Index just past one TeX argument ({...} balanced, [...], (...), or one token) starting at s[i]."""
-    while i < len(s) and s[i] in " \t":
-        i += 1
-    if i >= len(s):
+_CLOSE = {"{": "}", "[": "]", "(": ")"}
+
+
+def _skip_group(s, i, openers="{[", space=True):
+    """Index just past one TeX group ({...} or [...], balanced; (...) only if openers has "(") that
+    starts at s[i], after spaces when space is True. Returns i itself when no such group starts there."""
+    j = i
+    while space and j < len(s) and s[j] in " \t":
+        j += 1
+    if j >= len(s) or s[j] not in openers:
         return i
-    open_, close = {"{": ("{", "}"), "[": ("[", "]"), "(": ("(", ")")}.get(s[i], (None, None))
-    if not open_:
-        return i
-    depth = 0
-    for j in range(i, len(s)):
+    open_, close, depth = s[j], _CLOSE[s[j]], 0
+    while j < len(s):
         if s[j] == "\\":
+            j += 2                               # an escaped character never opens or closes
             continue
         if s[j] == open_:
             depth += 1
@@ -110,7 +125,27 @@ def _skip_group(s, i):
             depth -= 1
             if depth == 0:
                 return j + 1
+        j += 1
     return len(s)
+
+
+def _layout_end(s, j, name):
+    """Index just past a LAYOUT_CMDS command's OWN arguments, which start at s[j]: its mandatory
+    {...} arguments (LAYOUT_ARITY, default 1), each with the [...] options before it (and, for
+    \\cmidrule, its (lr) trim). Nothing after them is taken, so in "\\ref{x} (AUROC 0.84)" and
+    "\\cite{a} [12 runs]" the bracketed text is still counted."""
+    openers = "[(" if name == "cmidrule" else "["
+    for _ in range(LAYOUT_ARITY.get(name, 1)):
+        while True:
+            k = _skip_group(s, j, openers)
+            if k == j:
+                break
+            j = k
+        k = _skip_group(s, j, "{")
+        if k == j:
+            break
+        j = k
+    return j
 
 
 def strip_tex(line):
@@ -136,23 +171,17 @@ def strip_tex(line):
         name = m.group(1)
         j = m.end()
         if name in LAYOUT_CMDS:
-            while True:
-                k = _skip_group(line, j)
-                if k == j:
-                    break
-                j = k
             out.append(" ")
-            i = j
+            i = _layout_end(line, j, name)
             continue
         if name in LEAD_ARGS:
             for _ in range(LEAD_ARGS[name]):
                 while True:                      # optional [..] arguments do not count
-                    k = _skip_group(line, j)
-                    if k != j and line[j:k].lstrip().startswith("["):
-                        j = k
-                        continue
-                    break
-                j = _skip_group(line, j)
+                    k = _skip_group(line, j, "[")
+                    if k == j:
+                        break
+                    j = k
+                j = _skip_group(line, j, "{")
             out.append(" ")
             i = j
             continue
@@ -188,14 +217,16 @@ def diff_sides(diff_text, tex=True, tok=tokens):
         if not in_hunk or raw.startswith("\\"):
             continue
         if raw.startswith("+"):
-            for t in tok(raw[1:], tex):
-                plus[t] += 1
-                where.setdefault(("+", t), new_ln)
+            ts = tok(raw[1:], tex)
+            plus.update(ts)
+            for t in dict.fromkeys(ts):
+                where.setdefault(("+", t), []).append((new_ln, _norm(raw[1:])))
             new_ln += 1
         elif raw.startswith("-"):
-            for t in tok(raw[1:], tex):
-                minus[t] += 1
-                where.setdefault(("-", t), old_ln)
+            ts = tok(raw[1:], tex)
+            minus.update(ts)
+            for t in dict.fromkeys(ts):
+                where.setdefault(("-", t), []).append((old_ln, _norm(raw[1:])))
             old_ln += 1
         else:
             in_hunk = not raw.startswith("diff ")
@@ -211,11 +242,22 @@ def counts(text, tex=True, tok=tokens):
     return c
 
 
-def _at(w, sign, t, path, base_path):
-    ln = w.get((sign, t))
-    if ln is None:
+def _norm(line):
+    return " ".join(line.split())
+
+
+def _lines(text):
+    return {_norm(x) for x in text.splitlines()}
+
+
+def _at(w, sign, t, path, other=frozenset()):
+    """Where token t was added (sign '+') or removed ('-'): the first such line whose text the other
+    edition does not carry (other: its normalised lines on the same side), else the first such line."""
+    hits = w.get((sign, t))
+    if not hits:
         return None
-    return ("%s:%d" % (path, ln)) if sign == "+" else ("%s, base line %d" % (base_path, ln))
+    ln = next((n for n, text in hits if text not in other), hits[0][0])
+    return ("%s:%d" % (path, ln)) if sign == "+" else ("%s, base line %d" % (path, ln))
 
 
 def compare(f_old, f_new, a_old, a_new, tex=True, mode="drift", allowed=(), tok=tokens,
@@ -231,6 +273,7 @@ def compare(f_old, f_new, a_old, a_new, tex=True, mode="drift", allowed=(), tok=
     fp, fm, fw = diff_sides(udiff(f_old, f_new), tex, tok)
     ap_, am, aw = diff_sides(udiff(a_old, a_new), tex, tok)
     rows = []
+    l_fb, l_fh, l_ab, l_ah = (_lines(t) for t in (f_old, f_new, a_old, a_new))
     if mode == "drift":
         fb, fh, ab, ah = (counts(t, tex, tok) for t in (f_old, f_new, a_old, a_new))
         for t in sorted(set(fb) | set(fh) | set(ab) | set(ah)):
@@ -238,9 +281,9 @@ def compare(f_old, f_new, a_old, a_new, tex=True, mode="drift", allowed=(), tok=
             if t in allowed or abs(gh) <= abs(gb):
                 continue
             if gh > gb:   # flight gained on academic: flight added it, or academic removed it
-                where = _at(fw, "+", t, fn, fn) or _at(aw, "-", t, an, an)
+                where = _at(fw, "+", t, fn, l_ah) or _at(aw, "-", t, an, l_fb)
             else:
-                where = _at(aw, "+", t, an, an) or _at(fw, "-", t, fn, fn)
+                where = _at(aw, "+", t, an, l_fh) or _at(fw, "-", t, fn, l_ab)
             more = "flight" if gh > 0 else "academic"
             rows.append((t, "%s now has %d more (gap %+d -> %+d)" % (more, abs(gh), gb, gh), where or "?"))
         return rows
@@ -249,12 +292,13 @@ def compare(f_old, f_new, a_old, a_new, tex=True, mode="drift", allowed=(), tok=
         ap_, am = ap_ - am, am - ap_
     else:
         fm, am = Counter(), Counter()
-    for side, a, b, edition, w, path in (("added", fp, ap_, "flight", fw, fn), ("added", ap_, fp, "academic", aw, an),
-                                         ("removed", fm, am, "flight", fw, fn), ("removed", am, fm, "academic", aw, an)):
+    for side, a, b, edition, w, path, other in (
+            ("added", fp, ap_, "flight", fw, fn, l_ah), ("added", ap_, fp, "academic", aw, an, l_fh),
+            ("removed", fm, am, "flight", fw, fn, l_ab), ("removed", am, fm, "academic", aw, an, l_fb)):
         for t, n in sorted((a - b).items()):
             if t in allowed:
                 continue
-            where = _at(w, "+" if side == "added" else "-", t, path, path) or "?"
+            where = _at(w, "+" if side == "added" else "-", t, path, other) or "?"
             rows.append((t, "%s only in %s x%d" % (side, edition, n), where))
     return rows
 
@@ -316,6 +360,23 @@ def self_test(blind=False):
         ("'3 in 10 runs' is a number, not a length", "a\n", "3 in 10 runs\n", "a\n", "10 runs\n", 1),
         ("flight catches up with academic (a desync closed)", old_v, new_v, new_v, new_v, 0),
         ("one edition gains a number the other already lacked", "x\n", "x 0.5\n", "x\n", "x\n", 1),
+        # The first version swallowed a "(...)" or "[...]" after a layout command's argument.
+        ("number in a parenthesis after \\ref changed in flight only", "see Table~\\ref{tab:x} (AUROC 0.84)\n",
+         "see Table~\\ref{tab:x} (AUROC 0.85)\n", "see Table~\\ref{tab:x} (AUROC 0.84)\n",
+         "see Table~\\ref{tab:x} (AUROC 0.84)\n", 1),
+        ("number in brackets after \\cite changed in academic only", "as in \\cite{a} [12 runs]\n",
+         "as in \\cite{a} [12 runs]\n", "as in \\cite{a} [12 runs]\n", "as in \\cite{a} [14 runs]\n", 1),
+    ]
+    # Layout commands drop their own arguments and nothing after them.
+    tok_cases = [
+        ("see Table~\\ref{tab:x} (AUROC 0.84)", ["0.84"]),
+        ("\\ref{x}(AUROC 0.84)", ["0.84"]),
+        ("as in \\cite{a} [12 runs]", ["12"]),
+        ("\\cite[p.~3]{x} 0.84", ["0.84"]),
+        ("\\cmidrule(lr){2-3} 0.84", ["0.84"]),
+        ("\\setlength{\\tabcolsep}{4pt} 0.84", ["0.84"]),
+        ("\\vspace{2mm}{\\bf 0.84}", ["0.84"]),
+        ("\\label {sec:3} 0.84", ["0.84"]),
     ]
     fails = 0
     for name, fo, fn_, ao, an_, want in cases:
@@ -335,6 +396,29 @@ def self_test(blind=False):
     ok = len(rows) > 0
     fails += not ok
     print("  %s  --mode net flags a closed desync (why drift is the default; %d token(s))" % ("ok  " if ok else "FAIL", len(rows)))
+    for line, want in tok_cases:
+        got = tok(line)
+        ok = got == want
+        fails += not ok
+        print("  %s  tokens(%r) = %r" % ("ok  " if ok else "FAIL", line, got))
+    # Documented limits: these assert what each mode MISSES, so the docstring stays true.
+    swap_o, swap_n = "AUROC 0.31 at L35 and 0.47 at L43\n", "AUROC 0.47 at L35 and 0.31 at L43\n"
+    got = {m: len(compare(swap_o, swap_n, swap_o, swap_o, mode=m, tok=tok)) for m in ("drift", "net", "added")}
+    ok = got["drift"] == 0 and got["net"] == 0 and got["added"] > 0
+    fails += not ok
+    print("  %s  LIMIT: a swap within one edition passes drift and net; only added flags it %r"
+          % ("ok  " if ok else "FAIL", got))
+    mo, mn, ma = "x\n", "x\nand 0.5\n", "0.5 here\n0.5 there\n"
+    got = {m: len(compare(mo, mn, ma, ma, mode=m, tok=tok)) for m in ("drift", "net", "added")}
+    ok = got["drift"] == 0 and got["net"] > 0 and got["added"] > 0
+    fails += not ok
+    print("  %s  LIMIT: one edition adds a number the other has extra copies of: drift passes, net and added flag it %r"
+          % ("ok  " if ok else "FAIL", got))
+    rows = compare("a\n", "a\nsigned on 24 November\nversion history: 24 November\n",
+                   "a\n", "a\nsigned on 24 November\n", tok=tok)
+    ok = len(rows) == 1 and rows[0][2] == "flight:3"
+    fails += not ok
+    print("  %s  'where' skips a line both editions gained %r" % ("ok  " if ok else "FAIL", rows))
     pairs = list(twin_pairs(["p/main.tex", "p/academic/main.tex", "q/main.tex", "q/academic_main.tex", "r/main.tex"]))
     ok = pairs == [("p/main.tex", "p/academic/main.tex"), ("q/main.tex", "q/academic_main.tex")]
     fails += not ok
