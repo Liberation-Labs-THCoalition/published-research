@@ -33,6 +33,8 @@ What checked this version, when, and where each round's findings and fixes are r
 | CC's acknowledgment restored at CC's request: the 28 May line, as it stood | Lyra's full read (2026-10-20) asked that the removed credit land somewhere (AGENTS.md section 3); asked with both earlier wordings, CC chose the 28 May line | | The commit that adds this row |
 | Agni style gate (opus), round 4, both editions | `tools/agni/style/kv-decomposition-paper.v11-r4.agni_style.json` | CONDITIONAL: 1 critical (Thomas's sign-off), 3 major, 7 minor; fixes applied except Thomas's items | The commit that adds that file, and the commits after it |
 | Thomas Edrington's sign-off, both editions at `2335485` (title and both contribution lines included) | Thomas, by his card of 2026-11-23 (quoted under "Still open before deposit") | Signed off; his roles to be CRediT roles where technically correct | `bd17ade` (his roles) and the commits after it |
+| Agni style gate (opus), round 5, both editions, on `8720c2f` (2026-11-28) | `tools/agni/style/kv-decomposition-paper.v11-r5.agni_style.json` (committed in `ebf621f`) | CONDITIONAL: 1 critical, 4 major, 6 minor | F1 (stale PDFs): rebuilt in `12b0dd7`. F4 (Review History cited the evaluation's verdict, whose record is outside this repository) and F5 (the new citations had no logged check; "the same fragility"): `e3d6324`. F3 (the BLOCKER sentence), F6 (version history) and F7 (SVD's neighbours): applied after round 6, with that round's MAJOR 3, MAJOR 2 and MINOR 8. F9 (two roles with no stated basis) is round 6's MAJOR 4. Open: F2 (sign-off on the final text, round 6's MAJOR 1). Not applied: F8, F10, F11, outside the decisions this branch applies; reported to Lyra |
+| Agni style gate (opus), round 6, both editions, on `e3d6324` with the PDFs of `12b0dd7` (2026-11-28) | `tools/agni/style/kv-decomposition-paper.v11-r6.agni_style.json` (committed in `ebf621f`) | CONDITIONAL: 7 major, 11 minor | Applied in the commit that adds this row: MAJOR 2 (rounds 5 and 6 recorded here and in Review History; round 5's edits in the version history), MAJOR 3 (Thomas's answer on the 5 June move, in the note), MAJOR 5 (the lead: the boundary defect added to what leaves it untested, "fluent" dropped), MAJOR 6 in part (Data and Code say KV-Experiments is private and which inputs are not copied; REMEDIATION_REGISTER N7), MAJOR 7 (the citation check, logged below with quoted passages), MINOR 8 (eigenvalue) and 9 (identical scores, not identical repeats); and a correction the brief asked for, "no condition has a checkable, correct answer" on the multi-hop questions. MAJOR 4's "Also" (the flight edition's version history said Resources was "restored" there) is fixed in the CREDIT commit after it. Open: MAJOR 1 (sign-off by Thomas, Lyra and Nexus on the final hash); MAJOR 4 (what the Resources were, for Thomas); MAJOR 6's remainder (publishing the ethics packs, PR #68, and the evaluation's record). Not applied: MINOR 10 to 18 |
 
 The second reader's reports were returned to the first author's session. Their findings and the fixes made for each
 are listed in the commit messages named above.
@@ -93,6 +95,13 @@ RoPE point the Introduction attributes to it; the drafts and the June version pr
     The record does not say what the other reason was, and this log does not guess. The correction note's
     sentence on the BLOCKER status reports the status table's entry and does not call it the reason; it is
     unchanged.
+    *Changed 2026-11-28, after the style gate's round 6 (MAJOR 3; round 5's F3 asked the same):* read beside the
+    status table's entry, the note's sentence implies that the blocker was the reason, and Thomas's answer says it
+    was not. Thomas's words, relayed in Lyra's brief of 2026-11-28 with the answer ("another reason") to q69b: "I
+    think we'd whittled that one down to about nothing, if I remember, and we were evaluating if we'd overdone it
+    and/or whether there was anything novel worth reporting." The note now follows its sentence on the 5 June move
+    with that answer and that sentence, labelled as Thomas's recollection of 2026-11-28. The sentence itself is
+    unchanged; the version history records the addition.
   - **Item 3, `14a3f3a` (the credit-line clause):** kept. Nothing changed.
   - **Item 4, "accepts accountability as corresponding human author":** unchanged in this paper. Thomas suggested
     "custodial"; that wording will be one lab-wide change across all papers, made later, not here.
@@ -110,6 +119,24 @@ RoPE point the Introduction attributes to it; the drafts and the June version pr
     correction it is, and test the lead as a new small experiment." The fixes are in `4b17eaa`; the lead (V_ONLY
     replied to all 20 judged questions while both cache conditions with the description's keys did not) is in
     Future Work, and a draft preregistration for it is outside this repository until Lyra reviews it.
+- **The 28 November citations, checked against the arXiv API** (round 6, MAJOR 7). Fetched on 2026-11-28 from
+  `export.arxiv.org/api/query?id_list=2604.03270,2604.15409`; first checked the same way for `4b17eaa`. Each claim
+  the paper attributes, with the passage from the arXiv abstract that supports it:
+  - **arXiv 2604.03270v1**, "Knowledge Packs: Zero-Token Knowledge Delivery via KV Cache Injection", author Andrey
+    Pustovit (the bibliography's `pustovit2026knowledge`).
+    - The equivalence follows from the causal mask: "the KV cache from a forward pass on text F is identical to what
+      a joint pass on F+q would produce - this follows directly from the causal mask".
+    - No divergences across 700 questions on two 8B models: "zero divergences across 700 questions on Qwen3-8B and
+      Llama-3.1-8B".
+    - A 6 to 7 point loss, and a fragility at the level of chat-template formatting: "The equivalence is exact but
+      fragile: wrong chat template formatting causes 6-7pp degradation".
+    - RoPE (recorded earlier, under round 2): "Because RoPE rotates keys but leaves values untouched".
+  - **arXiv 2604.15409v1**, "The Illusion of Equivalence: Systematic FP16 Divergence in KV-Cached Autoregressive
+    Inference", authors Ranjith Chodavarapu and Lei Xu (`chodavarapu2026illusion`).
+    - Under FP16, cached and uncached decoding diverge even with greedy decoding: "we observe a 100\% token
+      divergence rate across all sampling strategies, including greedy decoding".
+    - Under FP32 they do not: "Controlled FP32 falsification ... drops the flip rate to exactly 0.0\%".
+  - Both titles and author lists match the bibliography. Only the abstracts were read, not the full papers.
 - **Lyra's read of the November appendix paragraphs: done 2026-11-23,** three days past its 2026-11-20 end.
   - **Method:** checked against master by script, in both editions.
   - ~~**The correction note** in the appendix is the October note with exactly one sentence changed: the one the
@@ -133,6 +160,13 @@ RoPE point the Introduction attributes to it; the drafts and the June version pr
   earlier KV-cache geometry work, and reviewed this correction" stays. If Nexus names the work, it can come back
   with its citation.
 - The style gate's final verdict on this version.
+- **Sign-off on the final text** (round 5's F2, round 6's MAJOR 1): Thomas, Lyra and Nexus, on the final head and
+  PDF hashes, which the pull request lists. Thomas's sign-off of 2026-11-23 is on `2335485`, before the 24 and 28
+  November revisions; Thomas's 28 November instruction ("deposit it as the correction it is") authorises a deposit
+  and is not a reading of the text.
+- **KV-Experiments is private** (round 6's MAJOR 6; REMEDIATION_REGISTER N7). The paper now says so, and which of
+  the re-run's inputs are not copied here. Publishing the ethics packs is assigned to the ethics-pack-injection paper
+  (PR #68); the 28 November evaluation's record (`eval_results.json`) is outside this repository.
 - The companion graph-topology paper repeats the withdrawn superadditivity claim and cites this paper by its version
   1.0 title; its correction is in preparation.
 - Lab papers are now cited with the authors their DOI records list (Zenodo lists Thomas Edrington alone on both
