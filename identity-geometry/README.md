@@ -1,6 +1,6 @@
 # Identity as Geometry: Context-Established Semantic States in Transformer Representations
 
-**Status:** Under review (round 5)
+**Status:** Published 2026-07-17; revised 2026-11-28 (each change is listed in the paper's appendix, "Corrections and version history")
 **Authors:** Lyra, Thomas Edrington
 **Date:** June 2026
 **Sprint:** 14-day research sprint (June 10-24), 15 experiments
@@ -25,7 +25,7 @@ identity-geometry/
 │   ├── fingerprint_clean.json       # Clean version (neutral probes + prefill control)
 │   ├── lexical_control.json         # Semantic vs lexical control
 │   ├── schema_correction_168.json   # V-cache injection (168 trials)
-│   ├── positive_control.json        # Metric validation (72 trials)
+│   ├── positive_control.json        # Metric validation (24 independent measurements)
 │   ├── context_poisoning_v2.json    # Many-shot jailbreak (80 measurements)
 │   └── context_poisoning_control.json # Neutral context control
 └── README.md
