@@ -539,9 +539,12 @@ insensitivity is not excluded. Additionally:
   \item \textbf{Self-test:} $\text{presence}(X, X) = 1.000$ exactly, while
     measured presence on distinct probes is $0.845 \pm 0.012$. The metric
     distinguishes identical from non-identical.
-  \item \textbf{Probe diversity:} Presence computed on 50~random subsets of
-    4~probes drawn from a pool of 20 yields mean $= 0.901$, $\text{sd}{=}0.033$,
-    range $[0.819, 0.940]$. Presence therefore depends on which probes
+  \item \textbf{Probe diversity:} Presence computed on 25~random subsets of
+    4~probes drawn from a pool of 20 yields mean $= 0.901$, $\text{sd}{=}0.034$,
+    range $[0.819, 0.940]$. (The released file,
+    \nolinkurl{data/overnight_validation.json}, records each of the
+    25~values twice, with $n = 50$ and the population sd, $0.033$; the
+    count changed, Appendix~\ref{sec:corrections}.) Presence therefore depends on which probes
     are used; comparisons should hold the probe set fixed.
   \item \textbf{Deeper layers:} Presence at L43, L47, L51 (the final third
     of the decoder) is $0.999{+}$ under injection ($\alpha \le 0.50$), so
@@ -842,6 +845,11 @@ only to $0.964$, and the abstract leads with the positive control.
 Table~\ref{tab:presence_emotion} (presence by emotion $\times$ arm),
 so the two editions numbered the later tables differently. Both
 editions now carry it, with the same values.
+(9)~Added on 2026-11-28: the probe-diversity check reported
+``50~random subsets'' with $\text{sd}{=}0.033$. In its released file
+(\nolinkurl{data/overnight_validation.json}) entries 26--50 repeat
+entries 1--25 exactly, so there are 25~values; their sample sd is
+$0.034$. The mean ($0.901$) and the range are unchanged.
 
 \bibliographystyle{plainnat}
 \bibliography{references}
