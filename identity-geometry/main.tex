@@ -220,11 +220,11 @@ no run is recorded as applying the registered analysis in full
 (Pre-Registration Deviations).\corrmark{} The result suggests that narrative-emotional depth drives
 geometric separation more than cognitive-structural complexity.
 
-\textbf{Depth gradient.} In this run, two of three pairs show
-\emph{decreasing} distinguishability from L35 to L47 (presence increases,
-indicating greater overlap): bare-constructed ($0.448 \to 0.520$) and
-persona-constructed ($0.600 \to 0.657$). Bare-persona shows minimal
-change ($0.426 \to 0.436$). That runs opposite to our preregistered H3
+\textbf{Depth gradient.} In this run, presence increases from L35 to L47
+for all three pairs, indicating greater overlap and so decreasing
+distinguishability, clearly for two: bare-constructed ($0.448 \to 0.520$)
+and persona-constructed ($0.600 \to 0.657$). Bare-persona changes little
+($0.426 \to 0.436$).\corrmark{} That runs opposite to our preregistered H3
 (increasing separation with depth) and to the divergence pattern reported
 for persona representations in the final third of decoder
 layers~\citep{cintas2025localizing}. The lexical-control run
@@ -359,11 +359,11 @@ comparison: bare-vs-persona at L47 is $0.436 \pm 0.038$ in the first and
 $0.340 \pm 0.035$ in the second, a gap of roughly $2.5$ pooled SDs. A third
 run (\texttt{fingerprint\_original.json}) gives $0.368$. Absolute presence
 is therefore not stable across runs at this sample size, and values should
-not be compared between the two tables. The \emph{ordering} is stable: the
+not be compared between the two tables. At L47 the ordering is stable: the
 rich persona is further from bare than the constructed identity at L47 in
 all three runs (at L35 the lexical run reverses by $0.002$, well inside the
 reported SDs, and at L43, measured only in the five-condition run, the
-order reverses; see Pre-Registration Deviations). The claims in this paper rest on the ordering, not on the
+order reverses; see Pre-Registration Deviations).\corrmark{} The claims in this paper rest on the ordering, not on the
 absolute values.
 
 \emph{An Experiment~3 in earlier drafts (trained-in vs.\ context-established
@@ -495,8 +495,8 @@ operate through different pathways.\corrmark
 
 \textbf{Single model.} All results are from one 27B hybrid transformer
 (Qwen3.5-27B). The GatedDeltaNet linear-attention layers may contribute
-to the V-cache attenuation; this method cannot observe them (next
-paragraph).\corrmark{} Cross-architecture replication on dense
+to the V-cache attenuation; this method cannot observe them (see
+``The method is blind to three quarters of the stack'').\corrmark{} Cross-architecture replication on dense
 transformers is the largest remaining gap.
 
 \textbf{The method is blind to three quarters of the stack.} V-cache
@@ -528,8 +528,8 @@ conditions (3 identity types) limits permutation power.
 different probe subsets is $0.554$--$0.733$, not $>0.95$. The metric
 measures a genuine signal (within $>$ between for all conditions) but has
 substantial probe-dependent variance. The identity fingerprint is
-directional across conditions (preliminary; see the permutation test
-above) but noisy within conditions.\corrmark
+directional across conditions (preliminary; see ``Permutation test not
+significant'') but noisy within conditions.\corrmark
 
 \textbf{Token-length controlled but not eliminated.} All conditions are
 padded to matched total token count. Padding introduces neutral content
@@ -630,8 +630,8 @@ execution:
     Section~\ref{sec:format} rather than intuitive similarity.
   \item \textbf{H3 undecided.}\corrmark{} The pre-registered hypothesis
     predicted increasing identity separation with depth. In the
-    Experiment~1 run presence increases from L35 to L47 for 2 of 3 pairs
-    (decreasing separation), but the lexical-control run and the
+    Experiment~1 run presence increases from L35 to L47 for all three
+    pairs, for bare-persona by only $0.010$ (decreasing separation), but the lexical-control run and the
     five-condition run show the predicted direction, so the runs disagree
     (Section~\ref{sec:fingerprint}).
   \item \textbf{H4 not met.}\corrmark{} The pre-registered stability criterion was
@@ -644,7 +644,7 @@ execution:
     measured only L35 and L47, so no table reports it. The five-condition
     run with the pre-registered conditions
     (\nolinkurl{data/fingerprint_original.json}) measured L43. The H2 item
-    above reports that run's orderings at L43 but no L43 value; there the
+    reports that run's orderings at L43 but no L43 value; there the
     L43 values are not uniformly intermediate between L35 and L47.\corrmark
   \item \textbf{Condition label E reassigned.} Condition label E was
     reassigned from the pre-registered ``constructed identity'' to
@@ -761,16 +761,16 @@ that the repository is private and its staged-release terms. 2026-07-23
 the paragraph ``Permutation test not significant''. 2026-07-28
 (\texttt{f9288a9}): the abstract gained the permutation-test qualifier, and
 the Pre-Registration Deviations gained the Layer~43 and condition-label~E
-items. 2026-08-22 (\texttt{3ec04d8}): besides the note above, the layer
+items. 2026-08-22 (\texttt{3ec04d8}): besides the 2026-08-22 note, the layer
 map's recovery ``from $0.989$ to $0.997$'' became $0.9905$ at L7 to
 $0.9974$ at L11 at dose $0.50$, and Limitations gained the paragraph on the
 method's blindness to the linear-attention layers. 2026-08-24
 (\texttt{2f30713}): $0.978 \pm 0.002$ was labelled mean $\pm$ SD, with a
 standard error of $0.0002$ that the 2026-09-09 note withdraws. 2026-09-09
-(\texttt{fd2b727}): besides the note above, chance alignment changed from
+(\texttt{fd2b727}): besides the 2026-09-09 note, chance alignment changed from
 $k/d = 8/4096 \approx 0.002$, with $d$ the model dimension, to
 $8/1024 \approx 0.008$, with $d$ the V-projection width, in the Method and
-in the many-shot note quoted above, which then said ``roughly
+in the many-shot note of the first entry, which then said ``roughly
 $5$--$9\times$ chance at ${\approx}0.008$''; L35 and L47 stopped being
 called ``the deepest full-attention layers''; Experiment~2's design, earlier
 ``three control conditions'', became ``three persona control conditions'';
@@ -798,7 +798,7 @@ text said that V-cache injection ``does not reach identity'' or ``does not
 affect identity'' and that V-cache correction ``is safe''. The Conclusion
 also no longer says identity is ``not fixed in the weights'', which rested
 on the withdrawn Experiment~3.
-Findings now lead each section, and the notes above moved here from the
+Findings now lead each section, and the in-place notes moved here from the
 abstract, Sections~\ref{sec:fingerprint}--\ref{sec:vcache} and the
 conclusion.
 Distinguishability between system-prompt identities, stated earlier as
@@ -813,7 +813,7 @@ said ``to all system-prompt identities''; the Introduction, the Attention
 Schema list, Implications and
 Conclusion no longer treat the format signal as a sign of jailbreaks or
 attacks, since the
-benign many-shot arm is as far from bare; the 168-trial run's two
+benign many-shot arm is comparably far from bare; the 168-trial run's two
 prompts are no longer called system prompts; the Pre-Registration section
 no longer says the pre-registration included success or kill criteria,
 which the released document does not state; Limitations no longer calls
@@ -847,7 +847,14 @@ added in revision'', and each of its four rows now carries its own mark.
 The design text of Section~\ref{sec:lexical}, which since 2026-11-16 had
 placed the constructed-identity arm in the table's ``last four rows'',
 one of which is a persona row, now names the three rows that begin
-``Constructed''.
+``Constructed''. After the final style review that day, the
+run-provenance note says the ordering is stable at L47, where it said
+stable without a layer, and its L43 clause carries the mark; the Depth
+gradient paragraph and the H3 item say that presence rises from L35 to
+L47 for all three pairs of Table~\ref{tab:pairwise}, where they said two
+of three; the 2026-11-16 note says the benign many-shot arm is comparably
+far from bare, where it said as far; and cross-references that said
+above or next paragraph name their targets.
 
 \bibliographystyle{plainnat}
 \bibliography{references}
