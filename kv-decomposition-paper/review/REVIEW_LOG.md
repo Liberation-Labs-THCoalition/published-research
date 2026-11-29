@@ -88,6 +88,12 @@ RoPE point the Introduction attributes to it; the drafts and the June version pr
     Supervision (direction); Resources; Project administration. With this, both of his items (sign-off and roles)
     are closed. The paper's Review History no longer says he "decided the same day": it says he signed off on
     2026-11-23 on the draft at `2335485`, and settled his roles on 2026-11-23 and 2026-11-28.
+    *Basis on record (2026-11-28):* Thomas's answer to q69a, "Yes, restore Resources." (2026-11-28), is the basis
+    for Resources. It names no resource; the 2026-11-24 entry above asked for "a line of evidence".
+    **Open, for Thomas (style gate round 6, MAJOR 4):** what the Resources were (for example, the machines the runs
+    used), so that the paper can name them. In the flight edition, which never listed Resources (before
+    2026-11-24 it read "direction and the initial insight"), the version history now says Resources was added
+    there, not restored (round 6, MAJOR 4's "Also").
   - **The 5 June question:** whether the status table's blocker ("No 135M data, acquiescence concern") was the
     reason for the 5 June move (`944f98e`). Thomas answered on 2026-11-28 (relayed in Lyra's list of his answers,
     and in the workflow brief that applied them): "another reason". The brief relays the context with it: the
@@ -167,6 +173,8 @@ RoPE point the Introduction attributes to it; the drafts and the June version pr
 - **KV-Experiments is private** (round 6's MAJOR 6; REMEDIATION_REGISTER N7). The paper now says so, and which of
   the re-run's inputs are not copied here. Publishing the ethics packs is assigned to the ethics-pack-injection paper
   (PR #68); the 28 November evaluation's record (`eval_results.json`) is outside this repository.
+- **Resources: what they were** (round 6's MAJOR 4), for Thomas. The basis on record is Thomas's "Yes, restore
+  Resources." (q69a, 2026-11-28); see Item 2 above.
 - The companion graph-topology paper repeats the withdrawn superadditivity claim and cites this paper by its version
   1.0 title; its correction is in preparation.
 - Lab papers are now cited with the authors their DOI records list (Zenodo lists Thomas Edrington alone on both
