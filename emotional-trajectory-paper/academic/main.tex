@@ -660,7 +660,7 @@ at every layer from L8 to L20 (\texttt{separation.real} in
 \texttt{data/permutation\_results\_v2\_control.json}). It is not where
 the emotion category is most separable: \texttt{separation.real} and
 \texttt{separation.median\_ratio} both peak at L21--L23 (0.89--1.22 and
-$43.7$--$59.4\times$), where the control separates more ($0.6$--$0.9\times$).
+$43.7$--$59.4\times$), where the control's raw separation is larger ($0.6$--$0.9\times$; above the null the control leads only at L22--L23).
 
 \citet{jeong2026emotion} independently found emotion localization at
 approximately 50\% depth across nine models, consistent with our
@@ -671,9 +671,10 @@ non-emotional categorical content at these depths.
 
 For inference-time monitoring of emotional content, this points to
 mid-layers, where the geometric signal is stable and emotion-specific;
-no monitor or intervention has been tested (Limitation~\ref{lim:intervention}). Layer~0 carries no emotional signal, and at
-deep layers the separation spike is partly generic to all categorical
-content (\Cref{sec:control}).
+no monitor or intervention has been tested (Limitation~\ref{lim:intervention}). Layer~0 shows no separation by construction: its pre-hook reads the
+token embedding at the last position, the closing colon of every prompt
+(\texttt{data/layer\_sweep\_extract.py}). At deep layers the separation
+spike is partly generic to all categorical content (\Cref{sec:control}).
 
 \subsection{Dual Correction Architecture}
 \label{sec:dual}
@@ -965,7 +966,7 @@ null it does not at L21); the deep-layer emotional/control ratio is
 $0.6$--$0.9\times$ (the text said ${\sim}0.8\times$); at output depth the
 valence and arousal effect sizes are nearly equal (the Introduction said
 valence slightly dominates); and only layer~0 lacks an emotional signal
-(the Discussion said early layers do).
+(the Discussion said early layers do), which at layer~0 holds by construction.
 \Cref{tab:eccentricity}'s Valence:Arousal column is removed, and with it
 the claim that arousal has the larger L2 norm early (the Introduction,
 its list of contributions and the Conclusion). Earlier versions printed
@@ -989,7 +990,7 @@ preparation, which Test~1 contradicts.
 The vocabulary diagnostic is said to indicate that emotion drives the
 geometry more than lexical content does (Limitation~\ref{lim:vocabulary}), where the text
 said it confirms that emotion, not lexical content, drives it.
-The closing reflection names the model as oracle-tiny, a Qwen2.5
+The closing reflection in the other edition names the model as oracle-tiny, a Qwen2.5
 fine-tune, where it said a Qwen2. \Cref{tab:control}'s mid-layer row now
 runs to L20, the end of the plateau, where it stopped at L15; its median
 ratio over L5--L20 is $3.1\times$. The abstract, the Introduction and
@@ -1007,7 +1008,7 @@ not the optimal one, since no intervention has been tested
 (Limitation~\ref{lim:intervention}), and the Discussion says what the window separates, the
 emotion category of the prompt, where it said emotional state is most
 reliably readable there; it adds that the category is most separable at
-L21--L23, where the control separates more, and not in the window. The Introduction likewise motivates the work
+L21--L23, where the control's raw separation is larger, and not in the window. The Introduction likewise motivates the work
 by where to monitor emotional content, where it said emotional state and
 model affect.
 
