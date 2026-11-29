@@ -223,8 +223,7 @@ see \cref{sec:corrections}.
 $^{\dagger}$Both rows come from one emotion
 experiment~\citep{lyra2026usermodel}. MP features for emotion: its rank
 and entropy features never varied, so it could not test spectral shape;
-the question is open. Valence continuum: its features are not those
-constant ones (they classify the 30 emotions above chance), but its
+the question is open. Valence continuum: its
 regression, grouped by emotion over five folds, gives R$^2$ of $-0.470$
 (Qwen) and $-0.463$ (Mistral), where a constant predictor (the training
 fold's mean valence) gives $-0.495$ in the same folds. R$^2 < 0$ is
@@ -514,8 +513,8 @@ actually read, and each points to the test that would decide it:
   withdrawn at source (\cref{sec:corrections}): its rank and entropy
   features never varied,
   and the re-run leaves the spectral question open, with no signal
-  claimed. The valence regression comes from the same experiment but
-  not the same features, and it is not supported: its R$^2$ ($-0.47$)
+  claimed. The valence regression comes from the same experiment, and
+  it is not supported: its R$^2$ ($-0.47$)
   is no better than a constant predictor's ($-0.49$) in the same folds,
   and its permutation null shuffled trials rather than the
   emotion-to-valence mapping (\cref{sec:corrections}). R$^2 < 0$
@@ -1141,8 +1140,8 @@ truth axis and propaganda detection are not supported. The valence
 continuum moves to Withdrawn, provisionally: its regression comes from
 the same experiment and feature set as the withdrawn MP row, and it
 stays withdrawn until its own trial file is checked (the 2026-11-29
-note below records that check, which found the shared-feature reason
-wrong and moves the row to Not supported). Encoding reads
+note below records that check, which moves the row to Not supported
+on grounds that hold whatever its features were). Encoding reads
 knowledge moves from Confirmed to Suspected: its deconfounded $0.794$
 is below a question-text baseline of $0.963$ in its
 source~\citep{lyra2026decision}, the text-baseline test this table
@@ -1276,10 +1275,8 @@ five are explained by a surface property and three are undecided.
 The valence continuum moves from Withdrawn to Not supported. It was
 withdrawn on 2026-11-16, provisionally, on the reading that its
 regression used the same constant features as MP features for emotion.
-Its own results files~\citep{lyra2026usermodel} show that it did not:
-the same files classify the 30 emotions at 0.094 (Qwen) and 0.084
-(Mistral), against permutation nulls of 0.022. The regression fails for
-a different reason. Grouped by emotion over five folds, its best R$^2$
+Its own results files~\citep{lyra2026usermodel} give a reason that
+holds whatever features it used. Grouped by emotion over five folds, its best R$^2$
 is $-0.470$ (Qwen) and $-0.463$ (Mistral). A constant predictor, the
 training fold's mean valence, gives $-0.495$ in the same folds (our
 recomputation from the source code's emotion table and fold design,
