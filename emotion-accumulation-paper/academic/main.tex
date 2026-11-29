@@ -362,10 +362,10 @@ $+0.55$, $+0.39$, $+0.16$ (garden), $+0.40$, $+0.46$, $+0.29$, $+1.13$
 (cooking) and $+1.57$, $+1.16$, $+0.91$, $+1.06$ (career), so between
 doses 1 and 8 it grows in cooking, shrinks in career and in garden goes from $-0.37$ to $+0.16$, a dose-1 value set by the 53-token cheerful rerun (without it $-0.08$, inside the hostile reruns' SD of $0.22$), so near zero at dose~1; conversation lengths are not matched in every cell (career
 dose~8: cheerful 544--617 tokens against 653; garden dose~1: one cheerful
-rerun 53 tokens against 96--97 in the other five) (\texttt{code/r4\_review\_checks.py}). Leaving out the 17 conversations encoded short (a post-data sensitivity check; see the paragraph on turns the template did not encode), the pooled gap is $0.67$, $0.52$, $0.72$ and $0.39$ at doses 1, 2, 4 and 8 (Table~\ref{tab:dose}, lower rows), still with no monotone trend; career has no cheerful conversation encoded at full length at dose~8 (\texttt{code/r6\_review\_checks.py}). The Cohen's $d$ values ($0.98$--$1.62$) move with the pooled SD as well as with the gap (pooled SD $0.55$, $0.56$, $0.33$ and $0.51$ at doses 1, 2, 4 and 8), so they are not evidence about growth in discriminability:
-\footnote{\label{fn:variance}This compression is not monotonic across all doses: the dose-8
+rerun 53 tokens against 96--97 in the other five) (\texttt{code/r4\_review\_checks.py}). Leaving out the 17 conversations encoded short (a post-data sensitivity check; see the paragraph on turns the template did not encode), the pooled gap is $0.67$, $0.52$, $0.72$ and $0.39$ at doses 1, 2, 4 and 8 (Table~\ref{tab:dose}, lower rows), still with no monotone trend; career has no cheerful conversation encoded at full length at dose~8 (\texttt{code/r6\_review\_checks.py}). The Cohen's $d$ values ($0.98$--$1.62$) move with the pooled SD as well as with the gap (pooled SD $0.55$, $0.56$, $0.33$ and $0.51$ at doses 1, 2, 4 and 8), so they are not evidence about growth in discriminability.%
+\footnote{\label{fn:variance}The pooled SD does not fall monotonically with dose: the dose-8
 row (gap ${\sim}0.78$, $d{=}-1.53$) implies a pooled SD of ${\sim}0.51$,
-i.e.\ variance rises again at the longest sequence, so the $d$-inflation explanation holds only at dose~4 (at dose~2 the pooled SD, $0.56$, is above dose~1's $0.55$). We did not run a stationarity or
+i.e.\ variance rises again at the longest sequence, so a shrinking pooled SD inflates $d$ only at dose~4 (at dose~2 the pooled SD, $0.56$, is above dose~1's $0.55$). We did not run a stationarity or
 unit-root test on the multi-turn series, so the variance trajectory is
 described, not formally characterized.}
 
@@ -531,7 +531,8 @@ context) on a neutral probe question, at a read site that is not
 documented (see below). The shipped control
 file contains 75 records but only \textbf{25 independent measurements}: within
 each condition\,$\times$\,probe cell the three ``reps'' are bit-identical to full
-float precision, so the independent $\mathrm{df}$ is 8 (earlier versions
+float precision, so each arm holds five independent measurements
+($\mathrm{df}$ 8 unpaired, and 4 in the paired analysis below; earlier versions
 counted the repeats; Appendix~\ref{sec:corrections}). The design is
 \emph{paired} --- the same five probe questions appear in both arms and
 \texttt{prompt\_len} is identical per probe across arms ($83, 82, 84, 85, 87$ for garden, cooking, career, fitness and travel),
@@ -952,7 +953,7 @@ This paper was first published in May 2026 as ``Weather, Not Climate:
 Emotional Context Dynamics in Transformer KV-Cache Geometry''. It was
 corrected on 2026-08-31 and 2026-11-01, revised on 2026-11-07, reframed as a methods
 note on 2026-11-08, reorganised on 2026-11-16, corrected again on 2026-11-20 and marked on 2026-11-23. Its
-academic edition was revised on 2026-11-24, and its echo valence sentence on 2026-11-28. Less is established
+academic edition was revised on 2026-11-24, and the echo valence sentence of both editions on 2026-11-28. Less is established
 than the first version said: its two dynamics headlines, a contrast
 overshoot and an uncertainty scar, are withdrawn: they compare different user messages at
 the measured turn (Section~\ref{sec:dynamics}). The body states each
