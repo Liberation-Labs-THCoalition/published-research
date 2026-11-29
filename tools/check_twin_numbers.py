@@ -37,8 +37,13 @@ The "where" column names the first added (or removed) line carrying the token wh
 edition does not carry, so a sentence both editions gained is not offered as the cause.
 
 WHAT COUNTS AS A NUMBER. Digits with optional decimal parts (12.3, 0.840, .05, 2026-11-28 gives
-2026, 11 and 28), with a minus sign after a space, "$", "(", "=", "<", ">", "[", "{", ",", ";" or
-":". 1,459 and 1{,}459 and 1\\,459 are all 1459. Not counted, because the editions lay out the same
+2026, 11 and 28), with a minus or plus sign at the start of the line or after a space, "$", "(",
+"=", "<", ">", "[", "{", ",", ";", ":", "~", "&" or "|". A sign written as $-$, $+$, \\textminus,
+\\text{-}, &minus;, &#8722; or &#x2212; is read as the bare sign first, so $-$0.236, $+$0.236 and
+0.236 are three different tokens. (CC's read of #93, 2026-11-28: 77 lines in 11 files write signed
+effects as $-$0.236, the first version read all three as 0.236, and a sign flip in one edition of
+ethics-pack-injection's own table row passed.) 1,459 and 1{,}459 and 1\\,459 are all 1459. Not
+counted, because the editions lay out the same
 content differently: TeX comments; the arguments of \\label, \\ref and its kin, \\cite and its kin,
 \\url, \\input, \\include, \\includegraphics, \\usepackage, \\documentclass, \\vspace, \\hspace,
 \\setlength and other layout commands (LAYOUT_CMDS below); the leading layout arguments of
@@ -52,14 +57,20 @@ edition), with no expiry. So an entry for a common token ("2026", "1", "0.5") al
 later one-edition change of that number in that paper. Prefer fixing the editions; prune an entry
 once the PR that needed it is merged.
 
+ONE EDITION GONE. When both editions of a pair existed at the merge-base and exactly one is left at
+the tip (deleted or renamed), that is itself a desync (CC, 2026-11-28: renaming one edition while
+changing a number in the other passed): it is reported as EDITION_GONE and fails. If the pair
+really is meant to split, add '<academic path> | EDITION_GONE | <reason>' to the allow file.
+
 NOT COVERED: a number changed in a file that has no twin; words changed in one edition (only
-numbers are compared); a pair where one edition is new or deleted on the branch (reported as
-NOT_COMPARED); and the agent_skip paths of check_retracted_figures.py unless --no-agent-skip (CI).
+numbers are compared); a pair where an edition is new on the branch, or both editions were deleted
+together (reported as NOT_COMPARED, exit 0); and the agent_skip paths of check_retracted_figures.py
+unless --no-agent-skip (CI).
 
 USAGE
     python tools/check_twin_numbers.py --base origin/master [--head REF] [--mode net|added]
     python tools/check_twin_numbers.py --self-test
-Exit 0 = every changed pair agrees, 1 = a pair disagrees, 2 = could not run.
+Exit 0 = every changed pair agrees, 1 = a pair disagrees or lost one edition, 2 = could not run.
 """
 import argparse
 import difflib
@@ -72,7 +83,7 @@ from collections import Counter
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
-from check_retracted_figures import AGENT_SKIP, NO_SKIP_WARNING, TEXT_EXT, twin_pairs  # noqa: E402
+from check_retracted_figures import AGENT_SKIP, TEXT_EXT, twin_pairs, warn_no_skip  # noqa: E402
 
 ALLOW_FILE = os.path.join(HERE, "twin_numbers_allow.txt")
 
@@ -99,8 +110,18 @@ COMMENT = re.compile(r"(?<!\\)%.*$")
 DIMEN = re.compile(r"-?(?:\d+(?:\.\d+)?|\.\d+)(?:pt|mm|cm|in|em|ex|bp|pc|sp|mu)(?![A-Za-z])"
                    r"|-?(?:\d+(?:\.\d+)?|\.\d+)?\s*\\(?:text|line|column|paper)(?:width|height)\b")
 URL = re.compile(r"https?://\S+")
-NUM = re.compile(r"(?:(?<=[\s$(=<>\[{,;:])-)?(?:\d+(?:\.\d+)*|(?<![\w.])\.\d+)")
+NUM = re.compile(r"(?:(?:^|(?<=[\s$(=<>\[{,;:~&|]))[-+])?(?:\d+(?:\.\d+)*|(?<![\w.])\.\d+)")
 THOUSANDS = re.compile(r"(\d),(?=\d{3}(?!\d))")
+# Sign forms rewritten to a bare "-" or "+" before NUM reads a line (with the spaces after them, as
+# TeX drops the space after \textminus): see WHAT COUNTS AS A NUMBER.
+SIGNS = re.compile(r"(?:\$-\$|\$\+\$|\\textminus(?![A-Za-z])(?:\{\})?|\\text\{-\}|&minus;|&#8722;|&#x2212;)[ \t]*",
+                   re.I)
+EDITION_GONE = "EDITION_GONE"
+
+
+def signs(line):
+    """Each sign form in SIGNS as the bare sign: "$-$0.236" -> "-0.236", "$+$0.074" -> "+0.074"."""
+    return SIGNS.sub(lambda m: "+" if "+" in m.group(0) else "-", line)
 
 
 _CLOSE = {"{": "}", "[": "]", "(": ")"}
@@ -194,6 +215,7 @@ def strip_tex(line):
 
 
 def tokens(line, tex=True):
+    line = signs(line)
     if tex:
         line = strip_tex(line)
         line = line.replace("{,}", ",").replace("\\,", "").replace("\\!", "")
@@ -303,6 +325,20 @@ def compare(f_old, f_new, a_old, a_new, tex=True, mode="drift", allowed=(), tok=
     return rows
 
 
+def pair_state(flight, acad, head_set, base_set, allowed=()):
+    """What to do with a changed pair: "compare" (both editions at the merge-base and at the tip);
+    "gone" (both at the merge-base, exactly one left at the tip: a desync, exit 1); "gone-allowed"
+    (the same, with an EDITION_GONE allow-list entry); else "new" (an edition added on this branch,
+    or both deleted together: NOT_COMPARED, exit 0)."""
+    at_base = (flight in base_set) + (acad in base_set)
+    at_head = (flight in head_set) + (acad in head_set)
+    if at_base == 2 and at_head == 2:
+        return "compare"
+    if at_base == 2 and at_head == 1:
+        return "gone-allowed" if EDITION_GONE in allowed else "gone"
+    return "new"
+
+
 def load_allow(path):
     allow = {}
     if not os.path.exists(path):
@@ -335,6 +371,8 @@ def self_test(blind=False):
     wrapped = "We found AUROC 0.84 at layer 35 across 12 runs,\nand the effect held in 9 of 12 seeds.\n"
     p2 = para.replace("0.84", "0.85")
     old_v, new_v = "Version 1.0 (May 2026)\n", "Version 1.1 (November 2026)\n"
+    row = "Aristotelian Virtue Ethics & 0.572 & 0.646 & $+$0.074 & $-$0.236 \\\\\n"
+    row_m2p, row_p2m = row.replace("$-$0.236", "$+$0.236"), row.replace("$+$0.074", "$-$0.074")
     # (name, flight old, flight new, academic old, academic new, want a failure in drift mode)
     cases = [
         ("number changed in flight only", para, p2, para, para, 1),
@@ -366,6 +404,21 @@ def self_test(blind=False):
          "see Table~\\ref{tab:x} (AUROC 0.84)\n", 1),
         ("number in brackets after \\cite changed in academic only", "as in \\cite{a} [12 runs]\n",
          "as in \\cite{a} [12 runs]\n", "as in \\cite{a} [12 runs]\n", "as in \\cite{a} [14 runs]\n", 1),
+        # Signs as the corpus writes them (CC's read of #93). The row is ethics-pack-injection's own,
+        # verbatim: academic/main.tex:108 and main.tex:98 at e0f7eed.
+        ("real row: $-$0.236 -> $+$0.236 in academic only (CC's plant)", row, row, row, row_m2p, 1),
+        ("real row: $+$0.074 -> $-$0.074 in academic only", row, row, row, row_p2m, 1),
+        ("real row: $+$0.074 -> $-$0.074 in flight only", row, row_p2m, row, row, 1),
+        ("real row: $-$0.236 -> $+$0.236 in flight only", row, row_m2p, row, row, 1),
+        ("real row: the same flip in both editions (control)", row, row_p2m, row, row_p2m, 0),
+        ("real row: 0.236 -> 0.263 in academic only (CC's control)", row, row, row,
+         row.replace("0.236", "0.263"), 1),
+        ("~-0.872 in academic only", "rho~0.872 at L43\n", "rho~0.872 at L43\n", "rho~0.872 at L43\n",
+         "rho~-0.872 at L43\n", 1),
+        ("\\textminus in academic only", "rho 0.872 at L43\n", "rho 0.872 at L43\n", "rho 0.872 at L43\n",
+         "rho \\textminus 0.872 at L43\n", 1),
+        ("&minus; in one edition of a Markdown pair", "d = 0.31\n", "d = 0.31\n", "d = 0.31\n",
+         "d = &minus;0.31\n", 1, False),
     ]
     # Layout commands drop their own arguments and nothing after them.
     tok_cases = [
@@ -377,10 +430,20 @@ def self_test(blind=False):
         ("\\setlength{\\tabcolsep}{4pt} 0.84", ["0.84"]),
         ("\\vspace{2mm}{\\bf 0.84}", ["0.84"]),
         ("\\label {sec:3} 0.84", ["0.84"]),
+        # Sign forms: each is read as the bare sign, and + is kept as - is.
+        ("& $+$0.074 & $-$0.236 & 0.236", ["+0.074", "-0.236", "0.236"]),
+        ("$-$ 0.2 and $-$\\,0.3", ["-0.2", "-0.3"]),
+        ("rho~-0.872", ["-0.872"]),
+        ("\\textminus 0.872 and \\textminus{}0.5", ["-0.872", "-0.5"]),
+        ("$\\text{-}0.872$", ["-0.872"]),
+        ("&minus;0.31 &#8722;0.872 &#X2212;0.5", ["-0.31", "-0.872", "-0.5"]),
+        ("&-0.2 & |+3|", ["-0.2", "+3"]),
+        ("2026-11-28, 24--37, 1.2e-05", ["2026", "11", "28", "24", "37", "1.2", "05"]),
     ]
     fails = 0
-    for name, fo, fn_, ao, an_, want in cases:
-        rows = compare(fo, fn_, ao, an_, tok=tok)
+    for case in cases:
+        name, fo, fn_, ao, an_, want = case[:6]
+        rows = compare(fo, fn_, ao, an_, tex=case[6] if len(case) > 6 else True, tok=tok)
         ok = (len(rows) > 0) == bool(want)
         fails += not ok
         print("  %s  %s (%d differing token(s))" % ("ok  " if ok else "FAIL", name, len(rows)))
@@ -423,6 +486,23 @@ def self_test(blind=False):
     ok = pairs == [("p/main.tex", "p/academic/main.tex"), ("q/main.tex", "q/academic_main.tex")]
     fails += not ok
     print("  %s  twin_pairs (imported) %r" % ("ok  " if ok else "FAIL", pairs))
+    # One edition gone (CC's read of #93): fails only when both editions were at the merge-base.
+    f, ac, both = "p/main.tex", "p/academic/main.tex", {"p/main.tex", "p/academic/main.tex"}
+    state_cases = [
+        ("both editions at base and tip", both, both, (), "compare"),
+        ("academic deleted or renamed, flight kept", both, {f}, (), "gone"),
+        ("flight deleted or renamed, academic kept", both, {ac}, (), "gone"),
+        ("academic gone, with an EDITION_GONE entry", both, {f}, {EDITION_GONE}, "gone-allowed"),
+        ("academic gone, with an entry for some other token", both, {f}, {"0.5"}, "gone"),
+        ("a pair new on both sides (kept as NOT_COMPARED)", set(), both, (), "new"),
+        ("an academic edition added beside an old flight", {f}, both, (), "new"),
+        ("both editions deleted together", both, set(), (), "new"),
+    ]
+    for name, base_s, head_s, allowed, want in state_cases:
+        got = "gone" if blind else pair_state(f, ac, head_s, base_s, allowed)
+        ok = got == want
+        fails += not ok
+        print("  %s  pair_state: %s = %s (want %s)" % ("ok  " if ok else "FAIL", name, got, want))
     print("self-test: %s" % ("PASS" if not fails else "FAIL (%d)" % fails))
     return 1 if fails else 0
 
@@ -457,9 +537,8 @@ def main():
     texts = [p for p in head_set | base_set if p.lower().endswith(TEXT_EXT)]
     skips = list(AGENT_SKIP)
     if a.no_agent_skip:
-        msg = NO_SKIP_WARNING.format(n="?")
-        print(msg, file=sys.stderr)
-        print(msg)
+        # What this run may read: the changed text files under the agent_skip paths.
+        warn_no_skip(sum(1 for p in changed if p.lower().endswith(TEXT_EXT) and any(rx.search(p) for rx in skips)))
         skips = []
     allow = load_allow(a.allow)
     if allow is None:
@@ -470,9 +549,18 @@ def main():
             continue
         if any(rx.search(p) for rx in skips for p in (flight, acad)):
             continue
+        state = pair_state(flight, acad, head_set, base_set, allow.get(acad, set()))
         missing = [p for p in (flight, acad) if p not in head_set or p not in base_set]
-        if missing:
-            print("NOT_COMPARED  %s :: %s (new or deleted on this branch: %s)" % (flight, acad, ", ".join(missing)))
+        if state == "gone":
+            bad += 1
+            print("EDITION_GONE  %s :: %s (both existed at the merge-base; deleted or renamed on this branch: %s)"
+                  % (flight, acad, ", ".join(missing)))
+            print("    Delete or rename both editions together, or add '%s | %s | <reason>' to the allow file."
+                  % (acad, EDITION_GONE))
+            continue
+        if state != "compare":
+            why = "one edition gone, allow-listed" if state == "gone-allowed" else "new or deleted on this branch"
+            print("NOT_COMPARED  %s :: %s (%s: %s)" % (flight, acad, why, ", ".join(missing)))
             continue
         checked += 1
         texts4 = []
@@ -494,7 +582,7 @@ def main():
     note = "%d changed twin pair(s) compared, mode %s, %d allow-list entr(ies)" % (
         checked, a.mode, sum(len(v) for v in allow.values()))
     if bad:
-        print("twin-numbers: FAIL (%d pair(s) disagree; %s)" % (bad, note))
+        print("twin-numbers: FAIL (%d pair(s) disagree or lost an edition; %s)" % (bad, note))
         print("Apply the change to both editions, or add '<academic path> | <token> | <reason>' to %s."
               % os.path.relpath(a.allow, ROOT).replace("\\", "/"))
         return 1
