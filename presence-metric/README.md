@@ -38,7 +38,7 @@ presence-metric/
 | Orthogonal control stays > 0.96 | positive_control_72_trials.json | Table 4 |
 | Emotion vectors 22-25% aligned (z=+56) | orthogonality_results.json | Finding 3 |
 | Deep layers L43/47/51 flat at 0.999+ | overnight_validation.json | Section 5.1 |
-| Probe diversity mean 0.901 (sd=0.033) | overnight_validation.json | Section 5.1 |
+| Probe diversity mean 0.901 (sd=0.034, 25 values; the file records each twice and stores n=50, sd=0.033) | overnight_validation.json | Section 5.1 |
 | Spearman dose vs presence: rho=-0.119, p=0.123 (168 trials; the paper prints the 720-trial rho) | schema_correction_168_trials.json | not printed |
 
 ## Notes for Reviewer
