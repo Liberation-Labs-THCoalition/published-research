@@ -169,10 +169,9 @@ def unresolved_in(text, limit=5):
     hits = list(UNRESOLVED.finditer(text))
     ctx = []
     for m in hits[:limit]:
-        s = text.rfind("\n", 0, m.start()) + 1
-        e = text.find("\n", m.end())
-        line = " ".join(text[s:e if e >= 0 else None].split())
-        ctx.append(line[:120])
+        before = " ".join(text[max(0, m.start() - 160):m.start()].split())[-80:]
+        after = " ".join(text[m.end():m.end() + 80].split())[:40]
+        ctx.append(before + " " + m.group(0) + " " + after)
     return len(hits), ctx
 
 

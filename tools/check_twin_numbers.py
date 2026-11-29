@@ -270,7 +270,8 @@ def load_allow(path):
                 continue
             parts = [p.strip() for p in line.split("|")]
             if len(parts) < 3 or not all(parts[:3]):
-                raise SystemExit("twin-numbers: %s:%d: want '<academic path> | <token> | <reason>'" % (path, n))
+                sys.stderr.write("twin-numbers: %s:%d: want '<academic path> | <token> | <reason>'\n" % (path, n))
+                return None
             allow.setdefault(parts[0], set()).add(parts[1])
     return allow
 
@@ -377,6 +378,8 @@ def main():
         print(msg)
         skips = []
     allow = load_allow(a.allow)
+    if allow is None:
+        return 2
     bad = checked = 0
     for flight, acad in twin_pairs(texts):
         if flight not in changed and acad not in changed:
