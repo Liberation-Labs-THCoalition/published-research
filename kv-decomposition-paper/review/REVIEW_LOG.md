@@ -100,7 +100,11 @@ RoPE point the Introduction attributes to it; the drafts and the June version pr
     restore Resources". So the Resources are the machines and compute the runs used. Both editions now give the
     role as "Resources (machines and compute)", in a CREDIT commit, and the version history records it. The answer
     is a tap on the card's wording, not a naming in Thomas's own words, which round 7's MAJOR 5 asks for; that stays
-    open for Thomas. In the flight edition, which never listed Resources (before
+    open for Thomas.
+    *Changed after the style gate's round 8 (MINOR 4), in a CREDIT commit:* the card asked "machines **or**
+    compute", and a yes to it does not establish both, or which runs. Both editions now read "Resources (machines
+    or compute for the runs)", the card's own words, in place of "machines and compute". If Thomas says which, and
+    for which runs, the row can say so. In the flight edition, which never listed Resources (before
     2026-11-24 it read "direction and the initial insight"), the version history now says Resources was added
     there, not restored (round 6, MAJOR 4's "Also").
   - **The 5 June question:** whether the status table's blocker ("No 135M data, acquiescence concern") was the
@@ -189,8 +193,9 @@ RoPE point the Introduction attributes to it; the drafts and the June version pr
 - **KV-Experiments is private** (round 6's MAJOR 6; REMEDIATION_REGISTER N7). The paper now says so, and which of
   the re-run's inputs are not copied here. Publishing the ethics packs is assigned to the ethics-pack-injection paper
   (PR #68); the 28 November evaluation's record (`eval_results.json`) is outside this repository.
-- ~~**Resources: what they were** (round 6's MAJOR 4), for Thomas.~~ **Answered:** the machines and compute the
-  runs used, by Thomas's tap on q69a (2026-11-28), whose question named them; see Item 2 above. Round 7's MAJOR 5
+- ~~**Resources: what they were** (round 6's MAJOR 4), for Thomas.~~ **Answered:** machines or compute for the
+  runs, by Thomas's tap on q69a (2026-11-28), whose question named them; see Item 2 above (since round 8 the
+  paper uses the card's "or"). Round 7's MAJOR 5
   (a naming in Thomas's own words) stays open for Thomas.
 - **Round 6's findings not yet applied** (Review History says they are listed here; round 7's MINOR 10 found no
   list). "Not applied" means outside the decisions the branch's briefs applied; each is open for the person named.
