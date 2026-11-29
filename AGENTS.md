@@ -153,8 +153,15 @@ edition's PDF into the check). Each has a `--self-test`. The same proposal exten
 | gate | refuses | runs in |
 |---|---|---|
 | `tools/check_line_endings.py --base REF` / `--staged` | a CR byte in a text file the change adds or modifies (PDFs and other binary types skipped) | CI `line-endings`, and the pre-commit hook (`--staged`) |
-| `tools/check_stale_pdfs.py --base REF` | an edition whose `.tex`, `\input` files, `.bib` or figures changed after its committed PDF (by commit ancestry); a changed edition PDF whose text shows `??`, `[?]` or `[? ]` | CI `stale-pdfs` |
-| `tools/check_twin_numbers.py --base REF` | a change that widens the count gap of any number between the two editions of a paper; accepted differences go in `tools/twin_numbers_allow.txt` with a reason | CI `twin-numbers` |
+| `tools/check_stale_pdfs.py --base REF` | an edition whose `.tex`, `\input` files, `.bib` or figures changed after its committed PDF (by commit ancestry); a changed edition PDF whose text shows `??`, `[?]` or `[? ]` (its self-test reads the two PDFs in `tools/fixtures/` with the runner's own `pdftotext`) | CI `stale-pdfs` |
+| `tools/check_twin_numbers.py --base REF` | a change that widens the count gap of any number between the two editions of a paper (a sign counts: `$-$0.236`, `$+$0.236` and `0.236` differ), or that leaves a pair with one edition; accepted differences go in `tools/twin_numbers_allow.txt` with a reason | CI `twin-numbers` |
+
+These run in CI on every pull request. Until master requires them, a failing check does not block a merge (repo settings; Thomas's decision).
+
+They also run on every push to master, as do `home-paths` and `retracted-figures`. A push is compared with
+the commit before it (`scripts/ci_base.sh`). A new branch, or a force push whose old tip is gone, is compared
+with `HEAD~1`, so only its last commit is checked, and the log says so. A direct push is checked this way,
+but nothing stops it: alerting on a red master run is Nexus's (MTH side), not part of these workflows.
 
 None of them checks personal emails or addresses, gendered pronouns, or a deleted CRediT row
 (section 3). A plant slipped those past every gate too. They are still checked by reading the diff.
