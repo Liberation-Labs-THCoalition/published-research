@@ -3,12 +3,20 @@ name: line-endings
 # Rejects pull requests that add or modify a text file holding a CR byte (CRLF or a lone CR).
 # Only files the PR changes are read, so nothing already on the base branch can fail it.
 # See tools/check_line_endings.py; the same check runs on --staged in scripts/pre-commit.sh.
+# It also runs on every push to master, against the commit before the push, so a direct push is
+# checked too (scripts/ci_base.sh picks the base). Alerting on a red master run is Nexus's (MTH side); none is built here.
 on:
   pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
 
 jobs:
   line-endings:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
@@ -19,4 +27,10 @@ jobs:
       - name: Self-test (planted cases must behave)
         run: python tools/check_line_endings.py --self-test
       - name: Reject CR bytes in changed text files
-        run: python tools/check_line_endings.py --base "origin/${{ github.base_ref }}" --no-agent-skip
+        env:
+          BASE: ${{ github.base_ref }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          REF=$(sh scripts/ci_base.sh)
+          if [ -z "$REF" ]; then exit 0; fi
+          python tools/check_line_endings.py --base "$REF" --no-agent-skip
