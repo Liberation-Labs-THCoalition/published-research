@@ -79,7 +79,7 @@ Third, the joyful-melancholic direction is far from collinear with
 valence (54--87$^\circ$), approaching the 90$^\circ$ Russell's circumplex
 predicts at some layers.\footnote{All results are from
 a 24-layer, 896-dim pipeline validation model; large-model replication is
-in progress (\Cref{sec:results}, Limitation~1). The control
+in progress (\Cref{sec:results}, Limitation~\ref{lim:pipeline}). The control
 comparison was restated on 2026-10-13, and an earlier submission reported
 12.79$\times$ against a different null (\Cref{sec:corrections}).}
 \end{abstract}
@@ -123,7 +123,7 @@ emotion, not an artifact of categorical processing:
           per-layer comparison at L5--20 (extended from L15 after
           review). A vocabulary diagnostic
           indicates the separation is driven by emotion more than by
-          lexical content (Limitation~3).
+          lexical content (Limitation~\ref{lim:vocabulary}).
     \item \textbf{Output-preparation regime (deep layers 21--23):}
           Cluster separation spikes for all categorical content.
           W\textsubscript{unembed} alignment tests rule out
@@ -152,7 +152,7 @@ approaching the 90$^\circ$ the circumplex predicts at some layers
           (24.4$\times$ above permutation baselines; control
           $6.4\times$, both medians over all 24 layers; ratio of the two medians $3.8\times$), with a vocabulary
           diagnostic indicating that emotion drives the geometry more than
-          lexical content does (Limitation~3).
+          lexical content does (Limitation~\ref{lim:vocabulary}).
     \item The transformer circumplex trends toward Russell's circular
           model at mid-depth: eccentricity is consistently below the
           permutation null (22/23 layers, sign test $p < 0.001$), with
@@ -170,7 +170,7 @@ approaching the 90$^\circ$ the circumplex predicts at some layers
     \item Identification of a mid-layer window (L8--20 in this model)
           where emotion geometry is stable and measurable---the candidate
           zone for inference-time monitoring and correction (no
-          intervention has been tested; Limitation~2).
+          intervention has been tested; Limitation~\ref{lim:intervention}).
 \end{enumerate}
 
 % ===================================================================
@@ -565,7 +565,7 @@ spike is partly generic categorical processing.
 \end{table}
 
 The mid-layer plateau is emotion-specific. A direct diagnostic supports
-this, in part (Limitation~3): calm prompts (nature vocabulary---``quiet, gentle, peaceful'') are
+this, in part (Limitation~\ref{lim:vocabulary}): calm prompts (nature vocabulary---``quiet, gentle, peaceful'') are
 consistently nearer to outdoor prompts (shared vocabulary---``hiking,
 meadow'') in L2 distance (0.28--0.92) than to hostile (0.71--2.65) or
 desperate (0.78--2.81) prompts across all mid-layers. Yet all emotional
@@ -665,7 +665,7 @@ non-emotional categorical content at these depths.
 
 For inference-time monitoring of emotional content, this points to
 mid-layers, where the geometric signal is stable and emotion-specific;
-no monitor or intervention has been tested (Limitation~2). Layer~0 carries no emotional signal, and at
+no monitor or intervention has been tested (Limitation~\ref{lim:intervention}). Layer~0 carries no emotional signal, and at
 deep layers the separation spike is partly generic to all categorical
 content (\Cref{sec:control}).
 
@@ -757,13 +757,13 @@ reflexive representation from output-layer preparation.
 % ===================================================================
 
 \begin{enumerate}[nosep]
-    \item \textbf{Pipeline validation model only.} All results are from a
+    \item\label{lim:pipeline} \textbf{Pipeline validation model only.} All results are from a
           24-layer, 896-dim model. The methodology is designed for larger
           models (30B+); validation is in progress.
-    \item \textbf{No intervention test.} The dual-correction architecture
+    \item\label{lim:intervention} \textbf{No intervention test.} The dual-correction architecture
           is mathematically valid but has not been verified to produce
           intended behavioral changes.
-    \item \textbf{Vocabulary intensity confound (partially addressed).}
+    \item\label{lim:vocabulary} \textbf{Vocabulary intensity confound (partially addressed).}
           Emotional stimuli use semantically intense words while the
           non-emotional control uses mundane vocabulary. The
           calm-vs-outdoor diagnostic (\Cref{sec:control}) shows that calm
@@ -773,10 +773,10 @@ reflexive representation from output-layer preparation.
           vocabulary. Control median ratio is $6.4\times$
           vs.\ emotional $24.4\times$, both over all 24 layers (ratio of the two medians $3.8\times$). A semantically-intense
           non-emotional control would further strengthen this conclusion.
-    \item \textbf{Two KV heads.} The pipeline model has 2 Grouped-Query
+    \item\label{lim:kvheads} \textbf{Two KV heads.} The pipeline model has 2 Grouped-Query
           Attention heads. Larger models (4+ heads) may show
           head-specific specialization not visible here.
-    \item \textbf{Circumplex coverage and cluster asymmetry.} The
+    \item\label{lim:circumplex} \textbf{Circumplex coverage and cluster asymmetry.} The
           200-prompt set covers three of four quadrants (missing
           high-arousal-positive). Hostile and desperate both occupy the
           high-arousal-negative quadrant, creating a 2-close-1-far
@@ -784,7 +784,7 @@ reflexive representation from output-layer preparation.
           separation ratios. The extended 250-prompt set (adding joyful
           and melancholic) would address both coverage and asymmetry but
           was not used for the primary analyses.
-    \item \textbf{Deep-layer interpretation partially resolved.}
+    \item\label{lim:deeplayer} \textbf{Deep-layer interpretation partially resolved.}
           W\textsubscript{unembed} alignment test rules out
           token-prediction preparation; K/V divergence test shows
           deep-layer K/V divergence is architectural. The spike contains
@@ -816,7 +816,7 @@ above permutation baselines; control $6.4\times$, both medians over all 24 layer
 ratio of the two medians $3.8\times$)---making this the candidate zone for inference-time
 monitoring and correction, pending an intervention test. A vocabulary diagnostic (calm-vs-outdoor
 clustering) indicates the mid-layer signal is driven by emotion more
-than by lexical content (Limitation~3).
+than by lexical content (Limitation~\ref{lim:vocabulary}).
 
 At output depth, separation increases for all categorical content.
 W\textsubscript{unembed} alignment tests rule out token-prediction
@@ -981,7 +981,7 @@ near-orthogonal; the range starts $36^\circ$ short of $90^\circ$.
 The Discussion no longer says deep layers are dominated by output
 preparation, which Test~1 contradicts.
 The vocabulary diagnostic is said to indicate that emotion drives the
-geometry more than lexical content does (Limitation~3), where the text
+geometry more than lexical content does (Limitation~\ref{lim:vocabulary}), where the text
 said it confirms that emotion, not lexical content, drives it.
 The closing reflection names the model as oracle-tiny, a Qwen2.5
 fine-tune, where it said a Qwen2. \Cref{tab:control}'s mid-layer row now
@@ -998,7 +998,7 @@ longer retells the reversal, which the closing reflection tells; the
 academic edition carries neither reflection. The mid-layer
 window is now called the candidate zone for monitoring and correction,
 not the optimal one, since no intervention has been tested
-(Limitation~2), and the Discussion says what the window separates, the
+(Limitation~\ref{lim:intervention}), and the Discussion says what the window separates, the
 emotion category of the prompt, where it said emotional state is most
 reliably readable there. The Introduction likewise motivates the work
 by where to monitor emotional content, where it said emotional state and
