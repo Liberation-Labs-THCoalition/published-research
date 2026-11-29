@@ -1,0 +1,22 @@
+name: line-endings
+
+# Rejects pull requests that add or modify a text file holding a CR byte (CRLF or a lone CR).
+# Only files the PR changes are read, so nothing already on the base branch can fail it.
+# See tools/check_line_endings.py; the same check runs on --staged in scripts/pre-commit.sh.
+on:
+  pull_request:
+
+jobs:
+  line-endings:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Self-test (planted cases must behave)
+        run: python tools/check_line_endings.py --self-test
+      - name: Reject CR bytes in changed text files
+        run: python tools/check_line_endings.py --base "origin/${{ github.base_ref }}" --no-agent-skip

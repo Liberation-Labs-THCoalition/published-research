@@ -1,8 +1,10 @@
 #!/bin/sh
-# pre-commit.sh: this repository's local pre-commit hook. It runs two checks on what is staged:
+# pre-commit.sh: this repository's local pre-commit hook. It runs three checks on what is staged:
 #   1. tools/check_home_paths.py --staged: refuses an ADDED personal home-directory path outside
 #      the allow-listed records (see the top of that file, and notes/SCRUB_NOTES.md).
-#   2. scripts/pre-commit-scope-guard.sh: refuses a staged set bigger than you meant.
+#   2. tools/check_line_endings.py --staged: refuses a CR byte in a staged text file (added
+#      2026-11-28, after a verifier's CRLF file passed every gate).
+#   3. scripts/pre-commit-scope-guard.sh: refuses a staged set bigger than you meant.
 #
 # WHY A TRACKED HOOK. Until 2026-11-24 the home-path check reached a commit only through the
 # pre-commit framework (.pre-commit-config.yaml, which needs `pip install pre-commit`) or a snippet
@@ -34,4 +36,5 @@ if [ -z "$PY" ]; then
 fi
 
 "$PY" -I tools/check_home_paths.py --staged || exit $?
+"$PY" -I tools/check_line_endings.py --staged || exit $?
 exec bash scripts/pre-commit-scope-guard.sh
