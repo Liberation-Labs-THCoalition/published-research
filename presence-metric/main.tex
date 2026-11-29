@@ -56,7 +56,7 @@ We report three findings from a 27B hybrid transformer. First,
 \textbf{the metric responds when identity is perturbed}: injecting a
 vector into the identity subspace at the measurement layer (L35) lowers
 presence monotonically from $1.000$ to $0.828$ ($\alpha = 0$ to $2$),
-while a matched orthogonal injection stays at $0.965$ or above. Second,
+while a matched orthogonal injection stays above $0.96$. Second,
 \textbf{input-layer V-cache injection leaves presence unchanged at the
 doses tested}: across 720~preregistered trials (4~injection arms,
 3~doses, 3~emotions, 20~prompts), presence is $0.845 \pm 0.012$ regardless of
@@ -431,11 +431,12 @@ calm & $0.845$ & $0.845$ & $0.845$ & $0.845$ \\
 The total range across all 720~trials is 0.049 ($0.819$--$0.868$).
 There is no statistically or practically significant difference in
 presence across any experimental condition, arm, dose, or emotion.
-This result extends to deeper layers: presence measured at L43, L47,
-and L51 (the final third of the decoder stack) is $0.999{+}$ across
-all tested doses ($\alpha \le 0.50$; \nolinkurl{data/overnight_validation.json}),
-so the flat result is not specific to L35. These are the doses at which
-the L35 positive control itself stays at $0.964$ or above
+A separate, earlier run (2026-06-22; same-probe protocol, baseline
+$1.000$; arm, emotion, prompt and injection layers not recorded;
+\nolinkurl{data/overnight_validation.json}) fell steadily with dose at
+L43, L47 and L51 (the final third of the decoder stack), by at most
+$0.0007$ at $\alpha = 0.50$. It does not test Finding~1's conditions.
+Over the same doses the L35 positive control itself stays above $0.96$
 (Table~\ref{tab:positive_control}).
 
 \textbf{Finding 2: The metric responds to identity-subspace injection
@@ -549,9 +550,10 @@ insensitivity is not excluded. Additionally:
     25~values twice, with $n = 50$ and the population sd, $0.033$; the
     count changed, Appendix~\ref{sec:corrections}.) Presence therefore depends on which probes
     are used; comparisons should hold the probe set fixed.
-  \item \textbf{Deeper layers:} Presence at L43, L47, L51 (the final third
-    of the decoder) is $0.999{+}$ under injection ($\alpha \le 0.50$), so
-    the flat result is not specific to L35.
+  \item \textbf{Deeper layers:} A separate, earlier run (2026-06-22,
+    same-probe protocol, baseline $1.000$) gives presence $0.999{+}$ at L43,
+    L47 and L51 for $\alpha \le 0.50$. It does not test Finding~1's
+    conditions, so whether the flat result is specific to L35 is open.
 \end{enumerate}
 
 \subsection{Statistical Tests}
@@ -605,8 +607,10 @@ register perturbation at L35 (presence drops to $0.828$ at
 $\alpha = 2.00$ under direct identity-subspace injection, below the
 pre-registered $0.90$ threshold).
 Whether the same perturbation, introduced at L3/L7 and processed through
-$\sim$28 intervening layers, would survive to L35 at doses above $0.50$ is
-untested: the 720-trial run stops at $\alpha = 0.50$.
+27 intervening layers from L7 (31 from L3), would survive to L35 at doses
+above $0.50$ is untested on the positive control's scale: the 720-trial run
+stops at $\alpha = 0.50$, and the layer-matched smoke test, which reached
+$\alpha = 2.0$, ran on a $0.107$ baseline (Section~\ref{sec:limitations}).
 
 This is consistent with two non-exclusive explanations: (1)~the
 21~linear-attention layers between injection and measurement do not
@@ -709,7 +713,7 @@ identity-subspace injection.
 Three results establish the contribution. First, the metric responds
 when identity is perturbed: injection into the identity subspace at L35
 produces the clean $1.000 \to 0.828$ dose-response, while an orthogonal
-injection stays at $0.965$ or above. Second, V-cache injection at input
+injection stays above $0.96$. Second, V-cache injection at input
 layers leaves presence unchanged at the doses tested: 720~trials show
 presence at $0.845 \pm 0.012$ regardless of dose ($\alpha \le 0.50$) or
 strategy. At those doses the positive control itself lowers presence
@@ -852,6 +856,13 @@ $0.034$. The mean ($0.901$) and the range are unchanged.
 attenuated between injection and measurement layers''. The body calls
 this one reading, and at $\alpha \le 0.50$ metric insensitivity is not
 excluded; the Introduction now says the same.
+(11)~Finding~1 said the flat result ``extends to deeper layers''
+(first version: ``confirming preservation throughout the model's
+depth''). The L43--L51 values come from a separate, earlier run with a
+same-probe protocol and baseline $1.000$; they are now reported as that
+run, which does not test Finding~1's conditions. ``$0.965$ or above''
+and ``$0.964$ or above'' now read ``above $0.96$'': the stored values
+are $0.96485$ and $0.96363$.
 
 \bibliographystyle{plainnat}
 \bibliography{references}
