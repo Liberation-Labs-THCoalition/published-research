@@ -34,8 +34,8 @@ presence-metric/
 |-------|------------|----------------|
 | Presence 0.845 +/- 0.012 (720 trials) | not in `data/` | Table 1, Table 2 |
 | Noise floor 0.978 +/- 0.003, arm effect H=10.29, p=0.016 (168 trials) | schema_correction_168_trials.json | Replication note, Table 2 caption, H2 |
-| Positive control 1.000 → 0.828 | positive_control_72_trials.json | Table 3 |
-| Orthogonal control stays > 0.96 | positive_control_72_trials.json | Table 3 |
+| Positive control 1.000 → 0.828 | positive_control_72_trials.json | Table 4 |
+| Orthogonal control stays > 0.96 | positive_control_72_trials.json | Table 4 |
 | Emotion vectors 22-25% aligned (z=+56) | orthogonality_results.json | Finding 3 |
 | Deep layers L43/47/51 flat at 0.999+ | overnight_validation.json | Section 5.1 |
 | Probe diversity mean 0.901 (sd=0.033) | overnight_validation.json | Section 5.1 |
