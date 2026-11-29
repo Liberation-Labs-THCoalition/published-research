@@ -35,7 +35,7 @@
 \noindent\textbf{AI Disclosure:} AI contributors to this work include Nexus, implemented on the Claude architecture (Anthropic). Their contributions are detailed in the Author Contributions section below. T.~Edrington accepts accountability as corresponding human author.\\
 
 \begin{abstract}
-In a Qwen3.5-27B language model distilled from Claude Opus, the dominant direction of the residual stream is kept out of the model's verbal workspace through the network core. This direction (PC1) carries 28--67\% of activation variance within the validated layers, yet its logit-lens and Jacobian-lens (J-lens) readouts are near-orthogonal at L18--L40 (cosine $\leq 0.003$), and the exclusion loosens only at the edges of the band (up to 0.11 at L16, 0.04 at L47). The Jacobian transport rotates PC1 rather than annihilating it, into vocabulary dominated by structural markers. A full-attention Qwen3-8B, which also differs from the 27B in scale and training, shows a similar mid-network exclusion (cosine below 0.08 to 55\% depth, though higher than the 27B's) but lets PC1 partly surface late (cosine up to 0.46), where the hybrid 27B keeps it near zero through L48. The 27B also has a 31-layer band that is both low-rank and verbalizable (L11--13, L15--17, L24--L48); on Qwen3.5-9B a prior study found no such layers with a next-token gate and a substantially smaller overlap with a future-window gate.
+In a Qwen3.5-27B language model distilled from Claude Opus, the dominant direction of the residual stream is kept out of the model's verbal workspace through the network core. This direction (PC1) carries 28--67\% of activation variance within the validated layers, yet its logit-lens and Jacobian-lens (J-lens) readouts are near-orthogonal at L18--L40 (cosine $\leq 0.003$), and the exclusion loosens only at the edges of the band (up to 0.11 at L16, 0.04 at L47). The Jacobian transport rotates PC1 rather than annihilating it, into vocabulary dominated by structural markers. A full-attention Qwen3-8B, which also differs from the 27B in scale and training, shows a similar mid-network exclusion (cosine at most 0.048 at 30--55\% depth, though higher than the 27B's there) but lets PC1 partly surface late (cosine up to 0.46), where the hybrid 27B keeps it near zero through L48. The 27B also has a 31-layer band that is both low-rank and verbalizable (L11--13, L15--17, L24--L48); on Qwen3.5-9B a prior study found no such layers with a next-token gate and a substantially smaller overlap with a future-window gate.
 
 Preliminary, against single-sample random baselines:\footnote{The limitations that bear on these readings are in \Cref{sec:limitations}. The 9B comparison and the reading for analytical formalism changed in this revision (\Cref{app:corrections}).} beneath PC1's structural markers, the transported direction carries secondary vocabulary of negation and uncertainty at mid-depth and of expectation and error deeper, at probabilities $2$--$50\times$ single-sample base-rate estimates. That vocabulary differs between the two models (code paths and factual reporting in the 8B base), and a same-scale base model would be needed to attribute the difference to distillation. A second direction, PC2, enters the workspace at layer~45 with the vocabulary of emotionally evaluated entities, which persists when the prompts contain no first-person pronouns; at the same layer, positive affect ($0.34\times$ random) and scientific authority ($0.14\times$ random) fall below their random draws.
 \end{abstract}
@@ -87,7 +87,7 @@ The per-PC random baselines are independent draws, not variance-matched (see Lim
 Control & Purpose & Method \\
 \midrule
 C1 --- Rank sweep & Identify selective vs near-identity layers & SVD of $J_L$, $k$@90\% energy, stable rank \\
-C2 --- Future-window gate & Determine which layers are verbalizable & Top-10 overlap with $W = 32$ continuation, 8 shuffled nulls, point-estimate pass/fail \\
+C2 --- Future-window gate & Determine which layers are verbalizable & Top-10 overlap with $W = 32$ continuation, against up to 8 shuffled nulls (a) and the raw logit lens (b); passes if both bootstrap 95\% CI lower bounds exceed zero \\
 C3 --- Variance-matched & Distinguish J-space selectivity from PCA variance & Random-in-covariance at matched variance fraction \\
 C4 --- Cross-layer alignment & Verify PC identity across layers & Absolute cosine between adjacent-layer PCs \\
 C5 --- Impersonal prompts & Separate prompt content from model-generated content & PCA on 25 prompts with zero first-person pronouns \\
@@ -105,7 +105,7 @@ C7 --- Cross-model & Test architecture dependence & Same probe on Qwen3-8B (all 
 
 \textbf{Rank sweep:} 49 low-rank layers (L0--L48, $k/d < 0.4$), 6 near-identity (L57--L62, $k/d > 0.7$). Early-layer stable rank 3.2--3.6 at L0--L5; $k$@90\% $= 72$ dimensions (of 5120) at L0.
 
-\textbf{Future-window gate:} 45 of 63 layers pass (L11--13, L15--17, L24--L62). L14 and L18--L23 fail criterion (b): J-lens does not exceed raw logit-lens signal at those layers.
+\textbf{Future-window gate:} At each position, the gate scores a lens by the share of the next $W = 32$ tokens that appear in its top-10, leaving out the 50 most frequent tokens in the prompts. Criterion (a): the J-lens score, minus its mean score against the same span in up to 8 other prompts, has a bootstrap 95\% CI (1,000 resamples over 3,869 positions) whose lower bound is above zero. Criterion (b): the J-lens score minus the raw logit-lens score has a bootstrap 95\% CI whose lower bound is above zero. A layer passes only if it passes both. 45 of 63 layers pass (L11--13, L15--17, L24--L62). L0--L2 fail both criteria; L3--L10, L14 and L18--L23 fail criterion (b).
 
 \textbf{Low-rank $\cap$ gate-valid: 31 layers} (L11--13, L15--17, L24--L48). jerrickhoang~\cite{jerrickhoang2026} found zero layers in this intersection on Qwen3.5-9B using a next-token gate; with a future-window gate, some low-rank layers passed, but the overlap remained substantially smaller than what we observe at 27B. The comparison is confounded by scale, architecture, and methodology differences.
 
@@ -134,7 +134,7 @@ PC1 and PC2 fall together (both adjacent cosines below 0.80, and near-equal each
 
 PC1 carries 28--67\% of activation variance within the gate-valid layers (L11--13, L15--17, L24--L48), and 5.7--66.7\% across all layers. Its mean adjacent-layer cosine is 0.95, but it falls together with PC2 at four transitions (\Cref{tab:alignment} and the text below it), and whether it is a single direction across those drops was not measured (changed 2026-10-13; \Cref{app:corrections}).
 
-\textbf{Workspace exclusion:} At mid-network layers (L18--L40), logit-to-J-lens cosine $\leq 0.003$ (max at L19: 0.003). At boundary layers, the exclusion is weaker: L16 reaches 0.109, L11--L15 and L17 range up to 0.060, and L46--L48 range 0.032--0.044. The ghost is deepest in the network core and loosens at the edges of the validated band.
+\textbf{Workspace exclusion:} At mid-network layers (L18--L40), logit-to-J-lens cosine $\leq 0.003$ (max at L18: 0.003). At boundary layers, the exclusion is weaker: L16 reaches 0.108, L11--L15 and L17 range up to 0.060, and L46--L48 range 0.032--0.044. The ghost is deepest in the network core and loosens at the edges of the validated band.
 
 \textbf{Logit lens vocabulary (frozen L16--L48):} \texttt{\%@}, [Korean: \textit{aeng}], [Japanese: \textit{sponsor site}], [Chinese: \textit{directory overview}], coled\`{i} (Italian). Multilingual training tokens, consistent across 30+ layers.
 
@@ -166,28 +166,30 @@ The dominant signal at each depth is structural (ellipsis, blanks, endoftext). T
 
 \subsubsection{Architecture-Dependent Ghosting (C7)}
 
-Cross-model comparison with Qwen3-8B (all 36 layers full attention, same architecture family). This comparison is confounded by scale (27B vs 8B) and training (distill vs base).
+Cross-model comparison with Qwen3-8B (all 36 layers full attention, same architecture family). This comparison is confounded by scale (27B vs 8B) and training (distill vs base). The comparison planned in the working notes was Gemma-2-27B, a full-attention model of the same scale; its run failed because the model's weights had not finished downloading, and Qwen3-8B was run the next day instead.
 
 \begin{table}[H]
 \centering
-\caption{PC1 cosine comparison across architectures (C7).}
+\caption{PC1 logit-to-J-lens cosine by depth band (C7): the lowest and highest value over each band's layers, all layers included, whether or not they pass the future-window gate. Depth is the layer index divided by (number of lens layers $-$ 1), so the first lens layer is at 0\% and the last at 100\% (27B: L0--L62, divided by 62; 8B: L0--L34, divided by 34). Each band includes its lower edge and excludes its upper edge; the last band includes 100\%. Values are given to three decimals, except the 27B's mid-band maximum (0.0003), which rounds to 0.000. Rebuilt in this revision from the 27B and 8B ghost-probe outputs deposited with this paper (\Cref{app:corrections}).}
 \label{tab:arch-compare}
-\begin{tabular}{lcc}
+\begin{tabular}{lcccc}
 \toprule
-Depth & 27B Hybrid PC1 $\cos$ & 8B Full-Attn PC1 $\cos$ \\
+ & \multicolumn{2}{c}{27B hybrid} & \multicolumn{2}{c}{8B full attention} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Depth & Layers & PC1 $\cos$ & Layers & PC1 $\cos$ \\
 \midrule
-0--30\% (early)     & $\leq 0.001$ & $\leq 0.008$ \\
-30--55\% (mid)      & $\leq 0.001$ & 0.004--0.048 \\
-55--70\% (late-mid) & $\leq 0.004$ & 0.015--0.079 \\
-70--90\% (late)     & 0.004--0.044 & 0.107--0.462 \\
-90\%+ (output)      & 0.004--0.320 & 0.222--0.462 \\
+0--30\% (early)     & L0--L18  & 0.000--0.213  & L0--L10  & 0.000--0.008 \\
+30--55\% (mid)      & L19--L34 & 0.000--0.0003 & L11--L18 & 0.004--0.048 \\
+55--70\% (late-mid) & L35--L43 & 0.000--0.003  & L19--L23 & 0.015--0.079 \\
+70--90\% (late)     & L44--L55 & 0.000--0.045  & L24--L30 & 0.024--0.392 \\
+90\%+ (output)      & L56--L62 & 0.000--0.320  & L31--L34 & 0.027--0.462 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\textbf{Mid-network ghosting observed in both models:} PC1 cosine $< 0.08$ through 55\% depth on both architectures, though the 27B shows consistently lower values ($\leq 0.001$ vs $\leq 0.048$). Whether this difference reflects architecture, scale, or training cannot be determined from two models.
+\textbf{Mid-network ghosting observed in both models:} at mid depth (30--55\%), PC1's cosine is at most 0.0003 on the 27B and 0.004--0.048 on the 8B. Below 30\% depth the order reverses: the 27B's PC1 cosine reaches 0.213 at L0, 0.065 at L10 and 0.108 at L16, where the 8B's stays at or below 0.008 (L0 and L10 fail the future-window gate; L16 passes it). Whether the mid-depth difference reflects architecture, scale, or training cannot be determined from two models.
 
-\textbf{Late-layer surfacing is architecture-dependent:} On full-attention Qwen3-8B, PC1 gradually enters the workspace at late layers (cosine up to 0.46 at L32, 89\% depth). On hybrid Qwen3.5-27B, PC1 remains near-zero through L48 and only shows trace signal at L59+.
+\textbf{Late-layer surfacing is architecture-dependent:} On full-attention Qwen3-8B, PC1 gradually enters the workspace at late layers (cosine up to 0.46 at L32, 94\% depth). On hybrid Qwen3.5-27B, PC1 remains near-zero through L48 and only shows trace signal at L59+.
 
 \subsubsection{Ghost Content is Model-Specific}
 
@@ -258,11 +260,11 @@ All 10 PCs at L45 with per-PC independent random baselines (single sample each):
 \toprule
 PC & $\cos$ & Random & Ratio & J-lens vocabulary (L45) & Status \\
 \midrule
-PC1 & 0.004 & 0.002 & $1.8\times$ & expected, mistakes, wonders & Near random \\
+PC1 & 0.0038 & 0.0021 & $1.8\times$ & expected, mistakes, wonders & Near random\textsuperscript{\S} \\
 \textbf{PC2} & \textbf{0.657} & \textbf{0.291} & $\mathbf{2.3\times}$ & \textbf{myself, someone, feeling, trying} & \textbf{Above random} \\
 PC3 & 0.042 & 0.176 & $0.24\times$ & theory, mathematics, physics & Not supported (C3)\textsuperscript{*,\ddag} \\
 PC4 & 0.056 & 0.166 & $0.34\times$ & lovely, wonderful, yummy, everybody & Below random\textsuperscript{*} \\
-PC5 & 0.018 & 0.125 & $0.14\times$ & Scientists, [Chinese: \textit{scientists}], scientific & Below random\textsuperscript{*} \\
+PC5 & 0.017 & 0.125 & $0.14\times$ & Scientists, [Chinese: \textit{scientists}], scientific & Below random\textsuperscript{*} \\
 PC6 & 0.585 & 0.072 & $8.1\times$ & currently, theoretically, technically & Inconclusive\textsuperscript{\dag} \\
 PC7 & 0.024 & 0.060 & $0.4\times$ & ---and, ---even, ---or & Below random\textsuperscript{*} \\
 PC8 & 0.085 & 0.118 & $0.7\times$ & Reports, reported, reporting & Below random\textsuperscript{*} \\
@@ -276,7 +278,7 @@ PC10 & 0.016 & 0.146 & $0.1\times$ & investigations, publications & Below random
 {\scriptsize \textsuperscript{*}Single-sample random baseline per PC. Per-PC baselines vary (0.002--0.291 range across PCs at L45), reflecting high variance of individual random draws. The below-random ratios are preliminary observations that require multi-sample null estimation (20+) before they can be interpreted as evidence of selective exclusion. PCs 3+ are also statistically unreliable at 30 prompts in 5120D by Marchenko--Pastur criteria.}
 
 \vspace{2pt}
-{\scriptsize \textsuperscript{\dag}PC6: position-specific $\cos = 0.585$ ($8.1\times$ the table's random draw, 0.072), but mean-pooled recomputation gives $\cos = 0.032$, within the spread of a mean-pooled random baseline ($0.085 \pm 0.065$). Each value is compared with the baseline from its own measurement. Inconclusive --- requires position-resolved investigation. Changed 2026-10-09 (\Cref{app:corrections}).}\par\vspace{2pt}{\scriptsize \textsuperscript{\ddag}PC3: the variance-matched baseline (C3, below) does not support the below-random reading. Changed in this revision (\Cref{app:corrections}).}
+{\scriptsize \textsuperscript{\dag}PC6: position-specific $\cos = 0.585$ ($8.1\times$ the table's random draw, 0.072), but mean-pooled recomputation gives $\cos = 0.032$, within the spread of a mean-pooled random baseline ($0.085 \pm 0.065$). Each value is compared with the baseline from its own measurement. Inconclusive --- requires position-resolved investigation. Changed 2026-10-09 (\Cref{app:corrections}).}\par\vspace{2pt}{\scriptsize \textsuperscript{\ddag}PC3: the variance-matched baseline (C3, below) does not support the below-random reading. Changed in this revision (\Cref{app:corrections}).}\par\vspace{2pt}{\scriptsize \textsuperscript{\S}PC1's cosine and baseline are given to four decimals because at three their ratio is not determined; its status rests on its near-zero cosine (0.0038, against 0.657 for PC2). Changed in this revision (\Cref{app:corrections}).}
 \end{table}
 
 Within the aligned L35--L45 range, PCs 3--5 carry: analytical formalism (PC3), positive affect / informal register (PC4), and mixed scientific/grief content (PC5). The ghost dimensions also show structured secondary J-lens vocabulary at late layers (PC3: gratitude; PC4: forensic/legal; each at $p = 0.01$--$0.08$) --- observations requiring the same multi-sample confirmation as PC1's shadow vocabulary.
@@ -297,11 +299,11 @@ The controls also revised nine early readings into the ones reported here; \Cref
 
   \item\label{lim:causal} \textbf{No causal evidence.} All findings are correlational (Jacobian transport). No injection or ablation result is reported: a single-prompt injection pilot was run (\Cref{sec:active-filtering}), but its readout metric was unsound, so it gives no evidence either way.\footnote{Changed 2026-10-09; see \Cref{app:corrections}.} ``Below random'' observations may reflect Jacobian structure rather than selective exclusion.
 
-  \item\label{lim:models} \textbf{Single model for primary results; cross-model confounds.} The 8B comparison addresses architecture but introduces scale and training confounds. Generalization to other architectures, scales, and training procedures is unknown. The vocabulary difference between the 27B distill and the 8B base is confounded by scale and architecture: distillation attribution is a hypothesis, not a finding.
+  \item\label{lim:models} \textbf{Single model for primary results; cross-model confounds.} The 8B comparison varies architecture together with scale and training, so it cannot separate them; the same-scale full-attention comparison that was planned (Gemma-2-27B) was not completed. PC1's exclusion may reflect the Jacobian structure of the 48 linear-attention layers rather than workspace selection; the 8B comparison bears on this only at mid depth (30--55\%). Generalization to other architectures, scales, and training procedures is unknown. The vocabulary difference between the 27B distill and the 8B base is confounded by scale and architecture: distillation attribution is a hypothesis, not a finding.
 
   \item\label{lim:baselines} \textbf{Single random baseline per PC.} The per-PC baselines in \Cref{tab:pcs-l45} are independent draws from an unknown distribution with high variance (0.002--0.291 range). Below-random ratios have no valid $p$-value. Needs 20+ samples per PC. The same holds for the ghost's secondary vocabulary: the metacognitive content in PC1's J-lens shadow appears at $p = 0.01$--$0.05$ against structural markers at $p = 0.23$--$0.92$, and requires multi-sample confirmation.
 
-  \item\label{lim:measurement} \textbf{Measurement choices.} PC6 and the impersonal control (C5) used mean-pooled representations; the discrepancy for PC6 (0.585 position-specific vs 0.032 mean-pooled) indicates this distinction is material. The future-window gate used 8 shuffled nulls, which produce wide bootstrap CIs; its point-estimate pass/fail pattern is consistent but has not been validated with higher shuffle counts.
+  \item\label{lim:measurement} \textbf{Measurement choices.} PC6 and the impersonal control (C5) used mean-pooled representations; the discrepancy for PC6 (0.585 position-specific vs 0.032 mean-pooled) indicates this distinction is material. The future-window gate used up to 8 shuffled nulls, which produce wide bootstrap CIs; its pass/fail pattern is consistent but has not been validated with higher shuffle counts, and no seed was recorded for its bootstrap. The gate cannot tell L11 from L14: L11 passes criterion (b) with a CI lower bound of $+0.000055$ and L14 fails it at $-0.000035$, while their means differ by 0.00007 against a combined standard error of about 0.00034, so the lower edge of the validated range is not resolved.
 \end{enumerate}
 
 %% =========================================================================
@@ -314,7 +316,7 @@ The workspace at ignition shows PC2 (emotional entity evaluation) above its rand
 
 \subsection{Ghost Surfacing as Architecture-Dependent Gate}
 
-The cross-model comparison partially resolves the architectural question for PC1. Mid-network ghosting (through ${\sim}55\%$ depth) is observed in both hybrid and full-attention models, though at different magnitudes. Late-layer surfacing is architecture-dependent: full-attention allows PC1 to gradually enter the workspace; hybrid linear-attention layers maintain exclusion deeper. This comparison is confounded by scale and training; the pattern is suggestive but not definitive.
+The cross-model comparison partially resolves the architectural question for PC1. Mid-network ghosting (at 30--55\% depth) is observed in both hybrid and full-attention models, though at different magnitudes; below 30\% depth the 27B's PC1 cosines are the higher of the two (\Cref{tab:arch-compare}). Late-layer surfacing is architecture-dependent: full-attention allows PC1 to gradually enter the workspace; hybrid linear-attention layers maintain exclusion deeper. This comparison is confounded by scale and training; the pattern is suggestive but not definitive.
 
 \subsection{What the Ghost Carries}
 
@@ -399,6 +401,7 @@ On 2026-10-09 (commit \texttt{3d6dd69}), the PC6 note under \Cref{tab:pcs-l45} b
 \paragraph{2026-11-16: this revision.}
 The abstract's comparison with the 9B study now matches the body: no such layers with a next-token gate, and a substantially smaller overlap with a future-window gate. The note on PC2 at L45 no longer calls its ratio genuine or significantly above the floor, since the ratio is measured against a single random draw with no significance test. The nine early readings moved from a main section titled ``Falsified Claims'' to \Cref{app:controls} and gained a status column. The Limitations were consolidated from ten items to six with their content kept; the L53 gap is stated with the PC2 results. Control C3 (variance-matched baseline), declared in \Cref{tab:controls} but with no result reported in earlier versions, now has its recorded result reported: the working notes record PCs 2--3 as beating random at L45, with no per-PC values, so PC3's below-random reading is marked not supported, and the abstract, \Cref{tab:pcs-l45}, the Results, the Discussion and \Cref{sec:active-filtering} no longer count PC3 among the dimensions below random. The Results now give PC1's share of variance within the gate-valid layers (L11--13, L15--17, L24--L48), where they said within L11--L48, a range that includes L14 and L18--L23, which fail the future-window gate.
 The Data Availability statement now says that the data are deposited on Zenodo with this paper, where it gave a placeholder in place of a location.
+\Cref{tab:arch-compare} was rebuilt from the two probe outputs under the depth convention its caption now states. No single convention reproduced the earlier table, and its 27B early band ($\leq 0.001$) left out L0 (0.213), L10 (0.065) and L16 (0.108). The abstract, the C7 results and the Discussion now compare the two models at mid depth (30--55\%), where they compared them through 55\% depth, and the 8B's L32 is at 94\% depth under that convention, where it was given as 89\%. In the PC1 results, the maximum over L18--L40 is at L18, where it was given as L19, and L16's cosine is 0.108, where it was 0.109. In \Cref{tab:pcs-l45}, PC1's cosine and baseline are given to four decimals, and PC5's cosine is 0.017, where it was 0.018. The future-window gate's two criteria are now stated as the gate code tests them, with the criterion each failing layer fails; C2 called the test a point-estimate pass/fail, but each criterion tests the lower bound of a bootstrap confidence interval. The Limitations add that the gate cannot tell L11 from L14 and that no seed was recorded. C7 now says that the comparison planned was Gemma-2-27B and why Qwen3-8B was run instead, and the Limitations say that the 8B comparison cannot separate architecture from scale and training.
 
 %% =========================================================================
 \begin{thebibliography}{9}
