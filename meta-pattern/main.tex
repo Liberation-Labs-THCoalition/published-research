@@ -46,11 +46,11 @@ whether it is confabulating) or shows that such a measurement holds across hardw
 and model scale. No attempt to read \emph{content} --- what the model is
 processing, such as truth value, task complexity or propaganda --- has
 been confirmed. Counting confirmed against refuted or not supported,
-the split is 4-for-4 on metacognition and 0-for-8 on content. Of the
+the split is 4-for-4 on metacognition and 0-for-9 on content. Of the
 content attempts, none was confirmed and none was refuted: five are
-explained by a surface property, and three are undecided.
+explained by a surface property, and four are undecided.
 
-The content attempts did not fail at random. In six of the eight, the
+The content attempts did not fail at random. In five of the nine, the
 cache signal follows a surface property (the instruction text, its
 length, or how rare the tokens are) rather than the property the
 experiment targeted. In Campaign~3's equal-length replication
@@ -71,7 +71,7 @@ entropy in the first eight generated tokens; in tokens 20--49 it is
 not detected and points the opposite way ($d{=}{+}0.37$, $p>0.08$). It
 is reported beside the ledger, not counted in it. Over twelve
 months and three experimental campaigns, the body count is 4
-confirmed, 8 suspected, 0 refuted, 8 not supported and 3
+confirmed, 8 suspected, 0 refuted, 9 not supported and 2
 withdrawn.\footnote{Earlier versions of this paper reported other
 counts. The dated corrections are collected in \cref{sec:corrections}.}
 
@@ -125,8 +125,7 @@ track content has been confirmed. (Template commitment at generation
 onset, a companion measurement, is read from output logits, not the
 cache.) Most of the content attempts were carried instead by the
 surface of the prompt, which the cache encodes faithfully. This
-paper documents the pattern, reports the full body count (4 confirmed,
-8 suspected, 0 refuted, 8 not supported, 3 withdrawn), and proposes that Gurnee et al.'s Global
+paper documents the pattern, reports the full body count (4 confirmed, 8 suspected, 0 refuted, 9 not supported, 2 withdrawn), and proposes that Gurnee et al.'s Global
 Workspace Theory (GWT) framework~\citep{gurnee2026gwt} would provide a
 mechanistic explanation.
 
@@ -184,16 +183,17 @@ Hardware invariance & Confirmed$^{c}$ & Meta & $r{\geq}0.998$ \\
 Scale invariance & Confirmed & Meta & $\rho{=}0.83$--$0.90$ \\
 \addlinespace
 \midrule
-\multicolumn{4}{l}{\textit{Not confirmed (8) --- all content}} \\
+\multicolumn{4}{l}{\textit{Not confirmed (9) --- all content}} \\
 \addlinespace
 Encoding-phase confab & Not supported$^{c}$ & Content &Frequency-matched: no aggregate effect ($d{=}0.05$); a per-layer direction separates, a classifier does not (Qwen2.5-7B; Campaign~3, Exp.~C7)$^{\S}$ \\
 Within-model deception & Not supported$^{c}$ & Content &Prompt template confound (instruction text) \\
 Step-0 detection & Not supported$^{c}$ & Content &Instruction text, even at equal length (Campaign~3; \cref{sec:one-kill}); length $r{=}0.996$ \\
 Same-prompt sycophancy & Not supported$^{c}$ & Content &Pressure prefix in input; length alone matches \\
-Same-prompt deception & Not supported$^{c}$ & Content &Input length: $0.920 \to 0.160$ after FWL on it (exploratory, subsequently retracted; \cref{sec:corrections}) \\
+Same-prompt deception & Not supported$^{c}$ & Content &Input length: $0.920 \to 0.160$ after FWL on it (retracted; see Corrections, \cref{sec:corrections}) \\
 Bloom taxonomy & Not supported$^{c}$ & Content &$90$--$98\%$ length (Campaign~2~\citep{lyra2026campaign2}) \\
 Truth axis & Not supported$^{c}$ & Content &cos $= -0.046$; cross-model, no null \\
 Propaganda detection & Not supported$^{c}$ & Content &$d{<}0.7$; too weak to decide \\
+Valence continuum & Not supported$^{c}$ & Content &R$^2{=}{-}0.47$, no better than a constant predictor ($-0.49$) in the same folds; its null shuffled trials, not the emotion--valence mapping$^{\dagger}$ \\
 \addlinespace
 \midrule
 \multicolumn{4}{l}{\textit{Suspected (8) --- at the boundary}} \\
@@ -208,11 +208,10 @@ Cross-model transfer & Suspected & Meta & Weak (0.754 Mistral$\to$Qwen) \\
 Censorship refusal & Suspected & Meta & DeepSeek-specific \\
 \addlinespace
 \midrule
-\multicolumn{4}{l}{\textit{Withdrawn (3) --- measurement does not address the claim}} \\
+\multicolumn{4}{l}{\textit{Withdrawn (2) --- measurement does not address the claim}} \\
 \addlinespace
 Generation reads behavior & \emph{Withdrawn}$^{c}$ &Meta & circular: fit and tested on the same trials (\cref{sec:corrections}) \\
 MP features for emotion & \emph{Withdrawn}$^{c}$ &Content & features constant across trials; cannot test shape$^{\dagger}$ \\
-Valence continuum & \emph{Withdrawn}$^{c}$ &Content & same experiment and features as MP features for emotion; provisional$^{\dagger}$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -222,10 +221,18 @@ Valence continuum & \emph{Withdrawn}$^{c}$ &Content & same experiment and featur
 $^{c}$Changed since first publication (status, label or key number);
 see \cref{sec:corrections}.
 
-$^{\dagger}$Both rows come from one emotion experiment whose rank and
-entropy features never varied, so it could not test spectral shape; the
-question is open. The valence row is withdrawn provisionally, until its
-own trial file is checked (\cref{sec:corrections}).
+$^{\dagger}$Both rows come from one emotion
+experiment~\citep{lyra2026usermodel}. MP features for emotion: its rank
+and entropy features never varied, so it could not test spectral shape;
+the question is open. Valence continuum: its features are not those
+constant ones (they classify the 30 emotions above chance), but its
+regression, grouped by emotion over five folds, gives R$^2$ of $-0.470$
+(Qwen) and $-0.463$ (Mistral), where a constant predictor (the training
+fold's mean valence) gives $-0.495$ in the same folds. R$^2 < 0$ is
+therefore the no-information baseline, and it says nothing about smooth
+against discrete valence. Its recorded null shuffled valence across
+trials, not the emotion-to-valence mapping its code requires
+(\cref{sec:corrections}).
 
 Companion measurement, not counted in this table. Schema commitment,
 a Confirmed row of this table until 2026-11-16, is measured in output
@@ -329,18 +336,19 @@ Under the post hoc taxonomy (\cref{sec:limitations}), the split is:
 & \textbf{Confirmed} & \textbf{Refuted} & surface & undecided & \textbf{Total} \\
 \midrule
 Metacognitive (state or invariance) & 4 & 0 & 0 & 0 & 4 \\
-Content & 0 & 0 & 5 & 3 & 8 \\
+Content & 0 & 0 & 5 & 4 & 9 \\
 \bottomrule
 \end{tabular}
 \end{center}
 
 \noindent Read by row: 4 of 4 metacognitive findings are confirmed and
-0 of 8 content attempts are. No metacognitive finding has been refuted
+0 of 9 content attempts are. No metacognitive finding has been refuted
 or left unsupported. No content finding has been confirmed, and none
-has been refuted. Of the eight content attempts, five are explained by
-a surface property, and three rest on tests that could not decide (one
+has been refuted. Of the nine content attempts, five are explained by
+a surface property, and four rest on tests that could not decide (one
 underpowered, one aimed at a different question, \cref{sec:kills}; one
-whose analyses of the same data disagree, \cref{sec:one-kill}). The eight suspected findings cluster at the
+whose analyses of the same data disagree, \cref{sec:one-kill}; one whose
+regression did no better than a constant predictor, \cref{tab:bodycount}). The eight suspected findings cluster at the
 boundary, where the distinction between mode and content is ambiguous
 (e.g., the dual detector reads confabulation at 0.840, but a text
 baseline reaches 0.820, so whether it reads processing mode or response
@@ -364,7 +372,7 @@ The distinction is operational, not philosophical:
 
 This taxonomy was constructed post hoc, without blinding or
 pre-registration, and was informed by the outcomes it classifies, so
-the 4/4--0/8 split is hypothesis-generating --- a striking empirical
+the 4/4--0/9 split is hypothesis-generating --- a striking empirical
 regularity consistent with the workspace framework --- rather than
 confirmatory evidence for it (\cref{sec:limitations}).
 
@@ -507,18 +515,23 @@ actually read, and each points to the test that would decide it:
   withdrawn at source (\cref{sec:corrections}): its rank and entropy
   features never varied,
   and the re-run leaves the spectral question open, with no signal
-  claimed. The valence regression comes from the same experiment and
-  feature set and is withdrawn with it. This is the least-tested part of
+  claimed. The valence regression comes from the same experiment but
+  not the same features, and it is not supported: its R$^2$ ($-0.47$)
+  is no better than a constant predictor's ($-0.49$) in the same folds,
+  and its permutation null shuffled trials rather than the
+  emotion-to-valence mapping (\cref{sec:corrections}). R$^2 < 0$
+  therefore says nothing about the ``how much'' half. This is the least-tested part of
   the pattern and the one that matters most to it, since the paper's
   thesis is that spectral features read the workspace.
 \end{description}
 
-\subsection{Six of the Eight Share One Cause}
+\subsection{Five of the Nine Share One Cause}
 \label{sec:one-kill}
 
 The list above reads each content attempt as a separate lesson about a
-separate content property. Sorted by what explains them instead, six of
-the eight share a single cause:
+separate content property. Sorted by what explains them instead, five of
+the nine share a single cause. A sixth, the one test that matched the
+surface by design, is set apart below them:
 
 \begin{center}
 \begin{tabular}{lll}
@@ -530,18 +543,20 @@ Step-0 detection & Not supported & Instruction text; length $r{=}0.996$ \\
 Same-prompt sycophancy & Not supported & Pressure prefix; length alone matches \\
 Same-prompt deception & Not supported & $0.920 \to 0.160$ after FWL on input length$^{*}$ \\
 Bloom taxonomy & Not supported & $90$--$98\%$ length \\
-Encoding-phase confab & Not supported & Token frequency; matched, undecided \\
+\midrule
+\multicolumn{3}{l}{\textit{Surface matched by design}} \\
+Encoding-phase confab & Not supported & Undecided: token frequency matched \\
 \bottomrule
-\multicolumn{3}{l}{\footnotesize $^{*}$Exploratory, subsequently retracted; see \cref{sec:corrections}.}
+\multicolumn{3}{l}{\footnotesize $^{*}$Retracted; see Corrections, \cref{sec:corrections}.}
 \end{tabular}
 \end{center}
 
-Template, length, instruction text, token frequency. In every case a
-surface property explained the variance, in five of the six a property
+Template, length, instruction text. In each of the five, a
+surface property explained the variance, in four of the five a property
 of the \emph{prompt's surface} (for Bloom taxonomy, whether the length
 is the prompt's or the response's is unresolved; see
-\cref{sec:kills}). These are not six independent design
-errors. They are one finding arriving six times in a form we had coded
+\cref{sec:kills}). These are not five independent design
+errors. They are one finding arriving five times in a form we had coded
 as a nuisance variable: the cache encodes the input it is given,
 faithfully and in detail. In the released step-0 controls (Qwen2.5-7B,
 five questions under ten system prompts;
@@ -648,7 +663,7 @@ deception does not yet decide this. Its system prompt was identical
 across arms and the signal survived that ($0.920$), but its instruction
 sat in the user message, input length still separated the arms, and
 the signal vanished only when that length was regressed out
-($0.920 \to 0.160$; exploratory, subsequently retracted;
+($0.920 \to 0.160$; retracted, see Corrections,
 \cref{sec:corrections}), which
 removes any difference aligned with it.
 Under the commitment reading, the model still \emph{chooses} a response
@@ -782,7 +797,7 @@ or external verification).
 
 \subsection{For Interpretability}
 
-The 4/4--0/8 split is a guide for future work: if you are building a
+The 4/4--0/9 split is a guide for future work: if you are building a
 KV-cache geometry detector, test it on metacognitive distinctions
 first (modes, stances, processing regimes). No content-level
 distinction has been confirmed in our testing, and most attempts were
@@ -818,7 +833,7 @@ their outcomes, labeled each finding as ``metacognitive'' or ``content.'' While
 \Cref{sec:pattern} provides an operational definition that keys the label
 to what each experiment attempted to measure (processing mode vs.\
 content property), this definition was articulated after the body count
-was known, and the 4/4--0/8 split is the outcome the taxonomy was built
+was known, and the 4/4--0/9 split is the outcome the taxonomy was built
 to describe. A blinded or prospective replication of the labeling
 procedure --- ideally by independent raters classifying experimental
 designs before seeing results --- would substantially strengthen the
@@ -857,7 +872,7 @@ have not been re-derived row by row. The full note is in
 \label{sec:conclusion}
 
 Twenty-three experiments. Four confirmed, eight suspected, none refuted,
-eight not supported, three withdrawn.
+nine not supported, two withdrawn.
 The pattern suggests that metacognitive state is measurable and that
 content, read this way, has not been: what looked like content was
 most often the prompt's surface, encoded faithfully. We
@@ -1043,7 +1058,7 @@ as corrected, it no longer shows that. The source also withdraws the reading
 that emotions change the \emph{direction} key vectors point without altering
 the \emph{shape} of the singular value spectrum.
 [Added 2026-11-16: the row's key number was $2.5$--$2.8\times$ chance at
-first publication and $12.3\times$ chance ($W_K$ directional, not
+first publication, since retracted, and $12.3\times$ chance ($W_K$ directional, not
 spectral) from 2026-08-14; it has read ``not above text'' since
 2026-11-02 (\texttt{d6416f8}).]
 
@@ -1111,7 +1126,9 @@ same-prompt sycophancy, same-prompt deception, Bloom taxonomy, the
 truth axis and propaganda detection are not supported. The valence
 continuum moves to Withdrawn, provisionally: its regression comes from
 the same experiment and feature set as the withdrawn MP row, and it
-stays withdrawn until its own trial file is checked. Encoding reads
+stays withdrawn until its own trial file is checked (the 2026-11-29
+note below records that check, which found the shared-feature reason
+wrong and moves the row to Not supported). Encoding reads
 knowledge moves from Confirmed to Suspected: its deconfounded $0.794$
 is below a question-text baseline of $0.963$ in its
 source~\citep{lyra2026decision}, the text-baseline test this table
@@ -1162,8 +1179,9 @@ split is counted by row, with the eight content attempts given by
 outcome, and the labels are attributed to Lyra by name.
 
 The annotation ``exploratory, subsequently retracted'' on same-prompt
-deception, added on 2026-07-28, is kept beside the new label, but the
-retraction it records is not of that row's result. This program's
+deception, added on 2026-07-28, is kept beside the new label (until
+2026-11-29, when its wording moved into this appendix; see that date's
+note), but the retraction it records is not of that row's result. This program's
 Lyra Technique II paper (\nolinkurl{lyra-technique-ii/main.tex} in the
 artifact repository) retracts the within-model deception result,
 saying that the same-prompt control collapses to 0.160 and so had
@@ -1178,7 +1196,7 @@ under \nolinkurl{meta-pattern/data/kv_experiments/}, entry
 the system prompt was identical across its arms
 (\cref{sec:one-kill}). This paper's description follows that file.
 Same-prompt deception is the control that did the retracting. Whether the annotation should move to the within-model
-deception row is open (register entry \#138 in \nolinkurl{REMEDIATION_REGISTER.md}
+deception row was open until 2026-11-29 (register entry \#138 in \nolinkurl{REMEDIATION_REGISTER.md}
 in the artifact repository). The abstract footnote, the
 dated table notes and the subsection ``Why the ledger was wrong three
 times'' moved to this appendix.
@@ -1240,6 +1258,48 @@ becomes 4 confirmed, 8 suspected, 0 refuted, 8 not supported and 3
 withdrawn, over 23 rows. The split stays 4-for-4 on metacognition and
 0-for-8 on content; of the eight content attempts, none is refuted,
 five are explained by a surface property and three are undecided.
+
+\paragraph{2026-11-29: Valence continuum moved to Not supported.}
+The valence continuum moves from Withdrawn to Not supported. It was
+withdrawn on 2026-11-16, provisionally, on the reading that its
+regression used the same constant features as MP features for emotion.
+Its own results files~\citep{lyra2026usermodel} show that it did not:
+the same files classify the 30 emotions at 0.094 (Qwen) and 0.084
+(Mistral), against permutation nulls of 0.022. The regression fails for
+a different reason. Grouped by emotion over five folds, its best R$^2$
+is $-0.470$ (Qwen) and $-0.463$ (Mistral). A constant predictor, the
+training fold's mean valence, gives $-0.495$ in the same folds (our
+recomputation from the source code's emotion table and fold design,
+which uses no features), so the regression did no better than
+predicting the mean, and R$^2 < 0$ carries no evidence about smooth
+against discrete valence. Its recorded permutation null, $-0.010 \pm
+0.006$ (Mistral; Qwen's is not recorded), matches a shuffle of valence
+across trials ($-0.007 \pm 0.005$ in the recomputation). It does not
+match a shuffle of the emotion-to-valence mapping, which the source
+code says the null must use, and whose mean is near $-0.5$ with a
+standard deviation near one. The script that produced the recorded
+null is not in the source repository, so that reading is inferred from
+the match. The test therefore could not decide the claim. The body
+count becomes 4 confirmed, 8 suspected, 0 refuted, 9 not supported and
+2 withdrawn, over 23 rows, and the split becomes 4-for-4 on
+metacognition and 0-for-9 on content; of the nine content attempts,
+none is refuted, five are explained by a surface property and four are
+undecided.
+
+Also on 2026-11-29. The subsection on one cause said that six of the
+eight content attempts share a single cause. Since the 2026-11-16
+relabel, the sixth, encoding-phase confabulation, is the one test that
+matched the surface, and it is undecided rather than explained by a
+surface property. With the valence continuum counted, five of the nine
+share the cause, the five the count above already gave. The
+subsection's heading, its opening, its table and the abstract now say
+five of the nine, and the table sets the matched test apart. The
+annotation on same-prompt deception, ``exploratory, subsequently
+retracted'' (2026-07-28), is recorded here rather than in the evidence
+cells, which now point here with ``retracted; see Corrections''. What it
+records is the retraction of the within-model deception result,
+described in the 2026-11-16 note above. It stays on same-prompt
+deception's row, which settles where register entry \#138 places it.
 
 \bibliography{references}
 \bibliographystyle{plainnat}
