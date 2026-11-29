@@ -35,13 +35,17 @@ WHAT IT DOES NOT CHECK.
   - "??" in a PDF nobody changed on this branch: whole-tree checks belong to build_and_verify.sh.
   - Undefined references rendered some other way (a bold "?" alone, "(?)").
   - The agent_skip paths of tools/check_retracted_figures.py, unless --no-agent-skip (CI).
+  - tools/fixtures/, which holds the self-test's two PDFs (one prints "??" on purpose).
 
 USAGE
     python tools/check_stale_pdfs.py --base origin/master [--head REF] [--require-pdftotext]
-    python tools/check_stale_pdfs.py --self-test
+    python tools/check_stale_pdfs.py --self-test [--require-pdftotext]
 
 Without pdftotext on PATH the UNRESOLVED check is reported as NOT RUN; --require-pdftotext (CI)
-makes that exit 2. Exit 0 = clean, 1 = stale or unresolved, 2 = could not run.
+makes that exit 2. The self-test also runs this machine's pdftotext on the two fixture PDFs and
+requires an undefined \\ref ("??") AND an undefined \\citep ("[? ]") in tools/fixtures/unresolved.pdf
+and neither in tools/fixtures/clean.pdf; without pdftotext that part is skipped, or fails under
+--require-pdftotext (CI). Exit 0 = clean, 1 = stale or unresolved, 2 = could not run.
 """
 import argparse
 import os
@@ -55,7 +59,14 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
-from check_retracted_figures import AGENT_SKIP, NO_SKIP_WARNING  # noqa: E402
+from check_retracted_figures import AGENT_SKIP, warn_no_skip  # noqa: E402
+
+# Two real PDFs the self-test reads with this machine's pdftotext (Nexus's read of #93: in CI the
+# detector had only ever seen fixed strings, so a poppler that renders natbib's "[? ]" some other way
+# would have passed quietly). Built with pdflatex from the .tex beside each. Their folder is never an
+# edition: unresolved.pdf prints "??" on purpose.
+FIXTURES = os.path.join(HERE, "fixtures")
+FIXTURE_DIR = "tools/fixtures/"
 
 COMMENT = re.compile(r"(?<!\\)%.*$", re.M)
 DOCCLASS = re.compile(r"\\documentclass\b")
@@ -98,7 +109,8 @@ def find_editions(tracked, skips, read):
     """(path, text) for each tracked .tex outside the skip list with an uncommented \\documentclass.
     read(paths) returns their texts. The agent_skip paths are dropped BEFORE anything is read, so no
     blob under them is opened (the first version read every .tex and filtered afterwards)."""
-    names = sorted(p for p in tracked if p.lower().endswith(".tex") and not any(rx.search(p) for rx in skips))
+    names = sorted(p for p in tracked if p.lower().endswith(".tex") and not p.startswith(FIXTURE_DIR)
+                   and not any(rx.search(p) for rx in skips))
     for p, text in zip(names, read(names)):
         if text and DOCCLASS.search(COMMENT.sub("", text)):
             yield p, text
@@ -241,7 +253,7 @@ class FakeRepo:
         return self.order.index(a) <= self.order.index(b)
 
 
-def self_test(force_blind=False):
+def self_test(force_blind=False, require_pdftotext=False):
     doc = "\\documentclass{article}\n\\begin{document}\nx\n\\end{document}\n"
     acad = "\\documentclass{article}\n\\begin{document}\n\\input{sec/intro}\n\\bibliography{../references}\n\\end{document}\n"
     order = ["c0", "c1", "c2", "c3", "c4"]
@@ -317,8 +329,49 @@ def self_test(force_blind=False):
         ok = (n == want) != force_blind
         fails += not ok
         print("  %s  %s (found %d, want %d)" % ("ok  " if ok else "FAIL", name, n, want))
+    fx_tex, fx_pdf = FIXTURE_DIR + "unresolved.tex", FIXTURE_DIR + "unresolved.pdf"
+    repo = FakeRepo({fx_tex: doc, fx_pdf: ""}, {fx_tex: "c2", fx_pdf: "c0"}, order, [fx_tex, fx_pdf])
+    st, checked, _, eps = stale_check(repo, "c0", "c4", [])
+    ok = (not st and not checked and not eps and fx_tex not in repo.read) != force_blind
+    fails += not ok
+    print("  %s  tools/fixtures/ is never an edition (stale=%d, editions=%d)" % ("ok  " if ok else "FAIL", len(st), len(eps)))
+    fails += fixture_test(force_blind, require_pdftotext)
     print("self-test: %s" % ("PASS" if not fails else "FAIL (%d)" % fails))
     return 1 if fails else 0
+
+
+def fixture_test(force_blind=False, require_pdftotext=False):
+    """Run this machine's pdftotext on the two fixture PDFs: unresolved.pdf must show an undefined \\ref
+    ("??") AND an undefined \\citep (a bracket of question marks), clean.pdf neither, while its resolved
+    "Section 1" and "[1]" and its prose "?" come through. Returns the number of failures."""
+    if not shutil.which("pdftotext"):
+        ok = not require_pdftotext
+        print("  %s  fixture PDFs NOT READ: pdftotext not found%s"
+              % ("ok  " if ok else "FAIL", " (--require-pdftotext)" if require_pdftotext else "; CI requires it"))
+        return int(not ok)
+    fails = 0
+    for name, want_hits, must_show in (("unresolved.pdf", True, ()), ("clean.pdf", False, ("Section 1", "[1]", "real?"))):
+        path = os.path.join(FIXTURES, name)
+        text = None
+        if os.path.exists(path):
+            with open(path, "rb") as fh:
+                text = pdf_text(fh.read())
+        text = text or ""
+        for k, v in LIGATURES.items():
+            text = text.replace(k, v)
+        found = [m.group(0) for m in UNRESOLVED.finditer(text)]
+        refs = found.count("??")
+        cites = len(found) - refs
+        if want_hits:
+            good = refs > 0 and cites > 0
+        else:
+            good = bool(text.strip()) and refs == 0 and cites == 0 and all(s in text for s in must_show)
+        ok = good != force_blind
+        fails += not ok
+        print("  %s  pdftotext on tools/fixtures/%s: %d \"??\", %d citation bracket(s) %r (want %s)"
+              % ("ok  " if ok else "FAIL", name, refs, cites, sorted(set(found)),
+                 ">0 of each" if want_hits else "0 and 0, with %s shown" % ", ".join(must_show)))
+    return fails
 
 
 def main():
@@ -332,7 +385,7 @@ def main():
     ap.add_argument("--no-agent-skip", action="store_true", help="CI only: also check the agent_skip paths")
     a = ap.parse_args()
     if a.self_test:
-        return self_test(force_blind=a.self_test_blind)
+        return self_test(force_blind=a.self_test_blind, require_pdftotext=a.require_pdftotext)
     repo = Git()
     mb = repo.merge_base(a.base, a.head)
     if not mb:
@@ -340,9 +393,10 @@ def main():
         return 2
     skips = list(AGENT_SKIP)
     if a.no_agent_skip:
-        msg = NO_SKIP_WARNING.format(n="?")
-        print(msg, file=sys.stderr)
-        print(msg)
+        # What this run may read: every tracked .tex under the agent_skip paths (find_editions reads
+        # each to look for \documentclass), and then their PDFs if changed.
+        warn_no_skip(sum(1 for p in repo.tracked(a.head)
+                         if p.lower().endswith(".tex") and any(rx.search(p) for rx in skips)))
         skips = []
     stale, checked, notes, edition_pdfs = stale_check(repo, mb, a.head, skips)
     bad = len(stale)
