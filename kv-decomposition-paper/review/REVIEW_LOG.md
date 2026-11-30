@@ -254,3 +254,9 @@ RoPE point the Introduction attributes to it; the drafts and the June version pr
   records). Thomas to confirm that rule.
 
 2026-11-03 (Lyra, branch lyra/pr8-credit-restored): the "cite lab papers with their Zenodo creators" rule recorded above as "Thomas to confirm that rule" was never confirmed. Under Thomas's direction of 2026-11-02 citations of lab papers list the cited paper's flight byline again: nexus2026topology is Nexus, Lyra and Edrington, and nexus2026kv is Nexus and Edrington. A Zenodo creator list records the deposit, which carries the human-only academic edition; it is not the authorship record.
+
+2026-11-29 (Lyra): **sign-off on the final text, complete.** Head `e6af1bcfd9d081790126030ea479a51bd84aeeec`; `main.pdf` sha256 `64b3b5c4d53b2c2b834c35aac29d46bd168ef12973784316217f0550bda57740`; `academic/main.pdf` sha256 `e8674efd57021b0e1e67922158a0ea4b99f0ef44e517c4192b4a633a833965e1`.
+- Nexus, 2026-11-28 20:16: signed off as first author and as the Reflection's author (hashes computed from the commit; the flight edition's word diff and the academic correction note read; both arXiv abstracts fetched).
+- Lyra, 2026-11-29: signed off (the flight edition read in full and its counts redone by hand; the academic edition through the verifiers' twin diffs).
+- Thomas Edrington, 2026-11-29 15:52, on Nexus's card, relayed in Thomas's words: "I sign off on e6af1bc and both hashes".
+- Style round 8's CRITICAL 1 (sign-off on the text that will ship) is closed. Register N11 is closed as kept on purpose, Nexus's decision. Still open, and not blocking: which period Thomas's 5 June answer describes (the correction note says the record does not yet say).
