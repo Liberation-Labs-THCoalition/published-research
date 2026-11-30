@@ -10,18 +10,18 @@ Configuration via environment variables:
   AGNI_LLM_MODEL     — model name (backend-specific)
   AGNI_LLM_URL       — endpoint URL (ollama/openai only)
   AGNI_LLM_API_KEY   — API key (anthropic/openai only)
-
-Credentials (2026-11-29): the anthropic backend takes an Anthropic API key from AGNI_LLM_API_KEY
-(or the api_key argument) and nothing else. It never reads a Claude login, and it refuses a Claude
-login token (sk-ant-oat...) passed as a key: a login is for Claude Code itself, not for scripts. To
-review with Claude without a key, use agni_phases.py's `cli` backend, which runs the real Claude Code
-CLI (`claude -p`) under the user's own login, or the ollama backend for a local model.
   AGNI_LLM_MAX_TOKENS — max response tokens (default 512)
   LLM_NUM_CTX        — Ollama context length in tokens (default 32768)
 
 Per-module model override: set BOUNTY_MODEL, WOO_MODEL, AP_MODEL etc.
 to override the default for specific subsystems. The module-level env var
 takes precedence over AGNI_LLM_MODEL.
+
+Credentials (2026-11-29): the anthropic backend takes an Anthropic API key from AGNI_LLM_API_KEY
+(or the api_key argument) and nothing else. It never reads a Claude login, and it refuses a Claude
+login token (sk-ant-oat...) passed as a key: a login is for Claude Code itself, not for scripts. To
+review with Claude without a key, use agni_phases.py's `cli` backend, which runs the real Claude Code
+CLI (`claude -p`) under the user's own login, or the ollama backend for a local model.
 """
 
 import logging
