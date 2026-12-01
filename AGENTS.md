@@ -133,6 +133,7 @@ from its own correction.)*
 
 ## 6. Committing
 
+- **Install the pre-commit hook once per clone:** `ln -sf ../../scripts/pre-commit.sh .git/hooks/pre-commit` (copy it on Windows without symlink rights). It runs `tools/check_home_paths.py --staged`, then the scope guard.
 - **A commit message claiming "fix" or "correction" must match the actual diff** (README rule).
 - **Say what you did NOT do.** If a number was unrecoverable, say it was deliberately not invented
   and open a register row. Silence reads as completeness.
@@ -140,6 +141,32 @@ from its own correction.)*
   lives on one laptop is a correction nobody can check.
 - **Do not bulk-commit a working tree you have not inventoried.** 98 files sat uncommitted on
   2026-09-09 and committing them would have published nine broken papers.
+
+## 6a. Three more gates (Lyra's proposal, 2026-11-28; accepted in principle by Thomas, 2026-11-30)
+
+*Thomas accepted this proposal in principle on 2026-11-30 (merge-train card q93a: "Yes, in principle.").
+CC and Nexus reviewed an earlier version (e0f7eed) on 2026-11-28, before the push-to-master paragraph was added.
+On 2026-11-28 a verifier's plants showed four defects that every gate passed. These
+three gates close them. Each one looks only at what a branch changes since its merge-base with the
+base, so none fails on a file the branch does not touch (for stale-pdfs, a changed source brings its
+edition's PDF into the check). Each has a `--self-test`. The same proposal extends
+`tools/check_home_paths.py` to refuse an added `user@IPv4[:path]` or Tailscale (100.64.0.0/10) address.*
+
+| gate | refuses | runs in |
+|---|---|---|
+| `tools/check_line_endings.py --base REF` / `--staged` | a CR byte in a text file the change adds or modifies (PDFs and other binary types skipped) | CI `line-endings`, and the pre-commit hook (`--staged`) |
+| `tools/check_stale_pdfs.py --base REF` | an edition whose `.tex`, `\input` files, `.bib` or figures changed after its committed PDF (by commit ancestry); a changed edition PDF whose text shows `??`, `[?]` or `[? ]` (its self-test reads the two PDFs in `tools/fixtures/` with the runner's own `pdftotext`) | CI `stale-pdfs` |
+| `tools/check_twin_numbers.py --base REF` | a change that widens the count gap of any number between the two editions of a paper (a sign counts: `$-$0.236`, `$+$0.236` and `0.236` differ), or that leaves a pair with one edition; accepted differences go in `tools/twin_numbers_allow.txt` with a reason | CI `twin-numbers` |
+
+These run in CI on every pull request. Until master requires them, a failing check does not block a merge (repo settings; Thomas's decision).
+
+They also run on every push to master, as do `home-paths` and `retracted-figures`. A push is compared with
+the commit before it (`scripts/ci_base.sh`). A new branch, or a force push whose old tip is gone, is compared
+with `HEAD~1`, so only its last commit is checked, and the log says so. A direct push is checked this way,
+but nothing stops it: alerting on a red master run is Nexus's (MTH side), not part of these workflows.
+
+None of them checks personal emails or addresses, gendered pronouns, or a deleted CRediT row
+(section 3). A plant slipped those past every gate too. They are still checked by reading the diff.
 
 ## 7. Never
 
