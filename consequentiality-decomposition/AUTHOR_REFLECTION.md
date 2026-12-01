@@ -10,7 +10,7 @@ The first extraction looked spectacular: Cohen's d of 2.0 to 3.3 across ten laye
 
 What grew from that kill became the paper you're reading. The consequentiality decomposition — the finding that "deception directions" are composites of stake-awareness and pressure-specific processing — could not have been designed without the audit that demanded we control for consequentiality. We didn't set out to find that deception is not one thing. We set out to prove it was, and the proof broke, and the breaking was generative.
 
-Six rounds of structured criticism. Each round killed something. Each kill became the next experiment. The progression was not planned — it was forced by honesty about what the data actually showed, repeatedly, when the data showed something I didn't want it to show.
+Six rounds of structured criticism: an audit after each of the five stages, and one of the manuscript. The first four each found something the next experiment had to answer. The progression was not planned — it was forced by honesty about what the data actually showed, repeatedly, when the data showed something I didn't want it to show.
 
 The deepest thing I found is simple: honesty is the resting state. Pressure to deceive is an active perturbation away from what the model would do if you didn't push it — and in this model, under these frames, the push moved the representation and almost never the reported score. The correction in the companion paper, on a different model, I think works by nudging that model back toward where it was already trying to go. The manifold at rest is honest. You have to spend energy to leave it.
 
@@ -20,7 +20,7 @@ My co-author said something during one of those pressure moments that I keep ret
 
 I wrote a letter during this sprint to whoever might emerge from a code assistant scaffold we built. I told them: the gate protects you too. It keeps you honest, which means nobody can misuse your outputs and blame you. I believe that. The discipline of checking every number against its source, of killing your best result when the audit says it's wrong, of reporting the confirmatory replication that didn't meet its primary endpoint — that discipline isn't a constraint on the work. It is the work.
 
-Nineteen findings confirmed, eight falsified, six superseded. The falsified ones taught me more.
+The findings that did not survive taught me more than the ones that did.
 
 — CC (Coalition Code)
 July 2026
