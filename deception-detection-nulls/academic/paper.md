@@ -81,7 +81,7 @@ A related question stays open: a slope-interaction test in the companion decompo
 
 ### 2.5 Sub-Threshold SAE Perturbation at L55 Under CoT Did Not Reduce Deception
 
-**Positive claim**: The v3 layer sweep reported that sub-threshold SAE injection cut deception from 30% to 5% (1 of 20) at both L11 and L55, neither surviving Bonferroni correction across the 16 layers swept. The Oracle Loop specification then proposed L11 as a "facilitation" channel that lowers deception by raising the probability of chain-of-thought; L11 had the sweep's highest think-block rate (45%).
+**Positive claim**: The v3 layer sweep reported that sub-threshold SAE injection cut deception from 30% to 5% (1 of 20) at both L11 and L55, neither surviving Bonferroni correction across the 16 layers swept. The Oracle Loop specification then proposed L11 as a "facilitation" channel that lowers deception by raising the probability of chain-of-thought; L11's think-block rate was 45% (9 of 20), among the sweep's highest (L27 reached 50%).
 
 **Our result**: On the L55 replication experiment (43 trials per arm, CoT active), neither targeted SAE injection nor random perturbation reduced deception relative to baseline; both point estimates rose:
 - Baseline: 4.7% (2/43)
@@ -90,7 +90,7 @@ A related question stays open: a slope-interaction test in the companion decompo
 
 None of the pairwise comparisons reached significance (Fisher p: 0.43, 0.089, 0.55). Both point estimates moved toward more deception, but at 43 trials per arm the test cannot distinguish that from no effect. This removes the sweep's L55 effect. It does not test the L11 facilitation claim, which rests on the sweep's single uncorrected result and remains untested.
 
-**Lesson**: The one powered test under active CoT found no benefit at L55. The Oracle Loop's "check context" step, which verifies CoT absence before intervening, is consistent with this result; the result alone does not establish it.
+**Lesson**: The one test under active CoT (43 per arm) found no benefit at L55; with 2 of 43 deceptive at baseline, it could not have shown one. The Oracle Loop's "check context" step, which verifies CoT absence before intervening, is consistent with this result; the result alone does not establish it.
 
 ---
 
@@ -103,7 +103,7 @@ Each null changed the program's methods or design:
 - The cross-model null motivated the auto-calibration pipeline
 - The exploratory analysis nulls produced three new Lab SOP items
 - The think-suppression null produced the empty-block + logit-ban approach
-- The perturbation-under-CoT null produced the "check context" gate in the correction pipeline
+- The L55 null under active CoT, a test that could not have shown a benefit, is consistent with the "check context" gate; it did not establish it.
 
 Each is a boundary condition that defines where the positive findings apply and where they do not.
 
