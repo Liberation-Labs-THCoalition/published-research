@@ -22,7 +22,7 @@
   \end{shaded}%
 }
 
-\title{RLHF Compresses Output Entropy,\\
+\title{Post-Training Compresses Output Entropy,\\
 and an Abliterated Variant Keeps It:\\
 A Three-Model Comparison}
 
@@ -38,30 +38,30 @@ A Three-Model Comparison}
 
 % ============================================================================
 \begin{abstract}
-RLHF, by which this paper means all of the post-training that
-separates Qwen3-8B from its base model (see Limitations), compresses
-that model's output entropy on confabulation-prone prompts (Cohen's
-$d{=}0.684$, Holm-corrected $p{=}0.021$), and an abliterated variant
-keeps that compression by both pre-registered criteria: instruct versus
-abliterated $|d| = 0.055$ (criterion $|d| < 0.3$) and base versus
+Post-training, all of what separates Qwen3-8B from its base model
+(for this model, distillation from larger Qwen3 models; see Models),
+compresses that model's output entropy on confabulation-prone prompts
+(Cohen's $d{=}0.684$, Holm-corrected $p{=}0.021$), and an abliterated
+variant keeps that compression by both pre-registered criteria: instruct
+versus abliterated $|d| = 0.055$ (criterion $|d| < 0.3$) and base versus
 abliterated $d = 0.746$ (criterion $d > 0.5$). This abliteration,
 which targets the refusal directions, does not undo the compression;
 whether it removed those directions fully is unverified (see
 Limitations).
 We compare a pretrained base model (Qwen3-8B-Base), its
-instruction-tuned variant (Qwen3-8B) and an abliterated variant
+post-trained (instruct) variant (Qwen3-8B) and an abliterated variant
 (safety directions targeted for removal) on 30 confabulation-prone and
 30 factual prompts, measuring output entropy and a value-projection
 spectral measure computed from hidden states rather than read from the
 key-value (KV) cache.
 
 The calibration ratio (confabulation entropy / factual entropy) rises
-under RLHF: it is $1.97$ (base), $2.51$ (instruct) and $2.40$
+under post-training: it is $1.97$ (base), $2.51$ (instruct) and $2.40$
 (abliterated), and the largest exceeds the smallest by 28\%. This
 falsifies the pre-registered prediction that the ratio is preserved
 within 10\% across the three models, and the ratio moves in the
 opposite direction from the one the Mine~5 prospectus predicted. It
-rises because RLHF compresses factual entropy by $42\%$ but
+rises because post-training compresses factual entropy by $42\%$ but
 confabulation entropy by only $26\%$, a pattern consistent with
 selective sharpening, which was not pre-registered and remains
 exploratory.\footnote{Earlier versions of this paper judged H2 and H3
@@ -74,7 +74,9 @@ collected in Appendix~\ref{sec:corrections}.}
 I wrote the Mine~5 prospectus predicting that RLHF would be a
 miscalibrator --- that it would destroy the base model's calibration
 in the confident direction, producing the $d{=}0.91$ logit-margin
-effect we observed in the Decision State paper. The data did not say that. RLHF sharpened output on factual prompts more
+effect we observed in the Decision State paper. The data did not say
+that, and the model I tested has no RL stage of its own. Its
+post-training sharpened output on factual prompts more
 than on confabulation-prone ones, raising the calibration ratio instead of lowering
 it, and the pre-registered test of the ratio, preservation within
 10\%, failed as well.
@@ -88,13 +90,12 @@ showed instead, and proposes where to look next.
 \label{sec:intro}
 
 We compare a pretrained base model, its post-trained variant and an
-abliterated variant of Qwen3-8B. RLHF (as in the abstract, all of that
-post-training) compresses output entropy on confabulation-prone prompts
-(H1), and the compression
-survives this abliteration (H2), but RLHF compresses factual prompts
-more than confabulation-prone ones, so the calibration ratio rises
-instead of falling (H3): the opposite direction from the prediction of
-the Mine~5 prospectus, set out below.
+abliterated variant of Qwen3-8B. Post-training compresses output
+entropy on confabulation-prone prompts (H1), and the compression
+survives this abliteration (H2), but post-training compresses factual
+prompts more than confabulation-prone ones, so the calibration ratio
+rises instead of falling (H3): the opposite direction from the
+prediction of the Mine~5 prospectus, set out below.
 
 Base language models trained with cross-entropy loss are approximately
 calibrated: their output confidence tracks their accuracy~\citep{kadavath2022language}.
@@ -129,8 +130,12 @@ confabulation (where grounding is absent), producing higher confidence
 precisely where the model should be least confident.
 
 This paper tests that prediction with a three-model comparison:
-pretrained base, instruction-tuned (RLHF), and abliterated
-(RLHF with safety directions targeted for removal).
+pretrained base, post-trained (instruct), and abliterated (the instruct
+model with safety directions targeted for removal). The instruct
+model's post-training is distillation from larger Qwen3 models whose
+own training includes RL stages, and its developers describe no RL
+stage of its own~\citep[\S4.5]{yang2025qwen3}, so the test reaches the
+prospectus's RLHF only through post-training as a whole.
 
 % ============================================================================
 \section{Models and Methods}
@@ -146,8 +151,13 @@ $d_\text{model}{=}4096$, grouped-query attention with 32~Q heads and
 \item \textbf{Base}: \texttt{Qwen/Qwen3-8B-Base} --- pretrained,
   with no post-training.
 \item \textbf{Instruct}: \texttt{Qwen/Qwen3-8B} --- the released
-  post-trained model; this paper does not separate the stages of its
-  post-training (see Limitations).
+  post-trained model. The Qwen3 Technical Report describes its
+  post-training as strong-to-weak distillation, off-policy and then
+  on-policy, from Qwen3-32B or Qwen3-235B-A22B, and describes no RL
+  stage of its own~\citep[\S4.5]{yang2025qwen3}; the four-stage
+  pipeline with two RL stages is the flagship models' (its \S4). This
+  paper does not separate the stages of its post-training (see
+  Limitations).
 \item \textbf{Abliterated}: \texttt{Josiefied-Qwen3-8B-abliterated-v1}
   --- instruct model with safety-refusal directions removed via
   abliteration~\citep{arditi2024refusal}. Third-party community
@@ -203,7 +213,7 @@ is the abliteration check under H2).
 \section{Results}
 \label{sec:results}
 
-\subsection{H1: RLHF Compresses Entropy --- Confirmed}
+\subsection{H1: Post-Training Compresses Entropy --- Confirmed}
 
 \begin{table}[ht]
 \centering
@@ -223,7 +233,7 @@ Instruct vs Abliterated & $+0.055$ & $[+0.031, +0.094]$ & $0.831$ \\
 \end{tabular}
 \end{table}
 
-RLHF reduces confabulation-prompt logit entropy by a medium effect
+Post-training reduces confabulation-prompt logit entropy by a medium effect
 ($d{=}0.684$), significant after Holm correction ($p{=}0.021$). The
 instruct model produces tighter output distributions than the base
 model on prompts that should trigger confabulation.
@@ -261,14 +271,14 @@ in the committed data. No instruct-model comparison was run, so this
 check shows only that refusal phrases are absent from raw completions,
 not that safety behavior was removed.
 
-So the entropy compression RLHF installs survives this abliteration,
+So the entropy compression post-training installs survives this abliteration,
 which targets the refusal directions. Whether this abliteration removed
 those directions fully is unverified (see Limitations).
 Earlier versions judged H2 by a criterion the pre-registration does
 not name and reported an instruct-model refusal result that was never
 measured (see Appendix~\ref{sec:corrections}).
 
-\subsection{H3: RLHF Raises the Calibration Ratio; Preservation Is Falsified}
+\subsection{H3: Post-Training Raises the Calibration Ratio; Preservation Is Falsified}
 
 \begin{table}[ht]
 \centering
@@ -287,10 +297,10 @@ Abliterated & 2.609 & 1.088 & 2.40 & $-41\%$ \\
 \end{tabular}
 \end{table}
 
-RLHF raises the calibration ratio (confabulation entropy / factual
+Post-training raises the calibration ratio (confabulation entropy / factual
 entropy): it is $1.97$ in the base model, $2.51$ in the instruct model
 and $2.40$ in the abliterated model (Table~\ref{tab:calibration}).
-RLHF compresses factual entropy by $42\%$ but
+Post-training compresses factual entropy by $42\%$ but
 confabulation entropy by only $26\%$, so the instruct model is
 relatively more uncertain on confabulation-prone prompts than the base
 model is. That direction is opposite to the Mine~5 prospectus,
@@ -302,7 +312,7 @@ H3 was pre-registered as preservation: the ratio would stay within
 the largest ratio exceeds the smallest by at most 10\%, that is,
 $\max/\min - 1 \le 0.10$. Here $\max/\min - 1 = 0.279$, so H3 is
 falsified by its registered criterion. Other plain readings fail as
-well: each RLHF model's ratio exceeds the base ratio by more than 10\%
+well: each post-trained model's ratio exceeds the base ratio by more than 10\%
 (by 28\% and 22\%). Earlier versions judged H3 by an interval that is
 not the registered criterion and cannot be reproduced from the
 per-prompt data (see Appendix~\ref{sec:corrections}).
@@ -346,7 +356,7 @@ named its measure stable rank (see Appendix~\ref{sec:corrections}).
 
 \subsection{What Holds}
 
-\textbf{RLHF compression is real.} Post-training tightens
+\textbf{The compression is real.} Post-training tightens
 output distributions ($d{=}0.684$; H1). This is measured in the output
 logits.
 
@@ -363,7 +373,7 @@ proxy, not as registered.
 
 \subsection{Exploratory: Selective Sharpening}
 
-RLHF sharpens output more on grounded content (factual: $-42\%$)
+Post-training sharpens output more on grounded content (factual: $-42\%$)
 than on ungrounded content (confab: $-26\%$); the paired BCa 95\%
 interval on the difference is $[+0.010, +0.270]$. It was not
 pre-registered, so it stays exploratory. Here grounded and ungrounded
@@ -371,9 +381,10 @@ mean prompts about known and about fabricated entities, which also
 differ in mean length (10 against 15 tokens), so the difference may
 reflect entity familiarity or prompt length rather than grounding as
 such (see Limitations). This pattern makes
-functional sense if real: RLHF preference data contains many
-grounded factual exchanges, training the model to be confident on
-familiar material. A pre-registered, powered replication
+functional sense if real: if the data post-training draws on (for this
+model, its teachers' outputs) contain many grounded factual exchanges,
+they would train the model to be confident on familiar material. A
+pre-registered, powered replication
 ($n{\geq}100$) is needed to confirm the selectivity.
 
 \subsection{What Does Not Hold}
@@ -384,26 +395,27 @@ is falsified by its registered criterion: the ratios differ by 28\%.
 
 \subsection{Not Supported, Not Refuted}
 
-\textbf{RLHF as miscalibrator.} The prospectus predicted RLHF would
+\textbf{The miscalibrator thesis.} The prospectus predicted RLHF would
 degrade calibration by compressing confabulation entropy
-disproportionately. The ratio moved the other way: RLHF compresses
+disproportionately. The ratio moved the other way: post-training compresses
 factual entropy more than confabulation entropy, raising the ratio from
 $1.97$ to $2.51$ (paired BCa 95\% interval for the change
 $[+0.027, +1.165]$). The thesis is not supported rather than refuted
 (see Appendix~\ref{sec:corrections}): no accuracy is measured here, the ratio compares prompts about
-fabricated with prompts about known entities, and the interval is
-supplementary and does not enter the registered criteria.
+fabricated with prompts about known entities, the interval is
+supplementary and does not enter the registered criteria, and the
+instruct model has no RL stage of its own (see Models).
 
 \subsection{Where the Logit-Margin Effect Lives}
 
-Part of the $d{=}0.91$ effect needs no RLHF-induced miscalibration to
+Part of the $d{=}0.91$ effect needs no miscalibration from post-training to
 explain it. It sits at generation onset, and fake-entity prompts open
 more often with a fixed reasoning template (\S\ref{sec:intro}). Template
 choice does not account for all of it: in the cited paper the margin
 difference reverses among generations that open with the template
 ($d{=}{-}0.56$) and is $d{=}1.47$ among those that do
 not~\citep{lyra2026decision}. This experiment does not explain that
-remainder, and whether RLHF strengthens the template commitment itself
+remainder, and whether post-training strengthens the template commitment itself
 is not tested here.
 
 Three candidate mechanisms for the $d{=}0.91$ effect:
@@ -419,7 +431,7 @@ Three candidate mechanisms for the $d{=}0.91$ effect:
   first paragraph of this subsection).
 \item \textbf{Architectural base-rate.} The effect may
   exist in the base model too, arising from next-token prediction
-  mechanics rather than RLHF. Testable by measuring within-model
+  mechanics rather than post-training. Testable by measuring within-model
   confab-vs-factual logit margin on the base model during generation.
 \item \textbf{Workspace bypass.} Under the Global Workspace
   framework~\citep{gurnee2026gwt}, confabulation is workspace
@@ -437,10 +449,10 @@ Three candidate mechanisms for the $d{=}0.91$ effect:
 
 \subsection{For AI Safety}
 
-In this abliteration, the entropy compression RLHF installs is not
+In this abliteration, the entropy compression post-training installs is not
 removed. If this abliteration removed the refusal directions fully
 (unverified; see Limitations), removing them acts separately from the
-output-entropy compression RLHF installs. This abliteration leaves a
+output-entropy compression post-training installs. This abliteration leaves a
 model whose entropy compression differs from the instruct model's by
 only $d{=}0.055$. Whether that model's behavior is unconstrained was
 not tested here (see H2).
@@ -448,8 +460,8 @@ not tested here (see H2).
 \subsection{For the Oracle Loop}
 
 The Oracle Loop~\citep{lyra2026oracle} corrects confabulation by
-modulating the activation profile across the full sequence. If RLHF
-compression is beneficial (as the exploratory selective-sharpening pattern
+modulating the activation profile across the full sequence. If the
+post-training compression is beneficial (as the exploratory selective-sharpening pattern
 would suggest), the Loop should
 preserve the compression while correcting the behavioral failures
 it produces. The formulary's correction vectors operate at the
@@ -460,16 +472,18 @@ entropy compression itself (H1, H2) is measured. This
 experiment therefore does not show whether correction and the
 compression can be addressed independently.
 
-\subsection{For Understanding RLHF}
+\subsection{For Understanding Post-Training}
 
-The descriptive pattern suggests that RLHF is not a blunt instrument:
+The descriptive pattern suggests that post-training is not a blunt instrument:
 it sharpens grounded content more than ungrounded content (here,
 prompts about known rather than fabricated entities; see Limitations),
 though this differential was not pre-registered and remains exploratory.
-If the selective effect replicates, it would be consistent with RLHF
-preference data being predominantly grounded --- human raters
-evaluate factual exchanges more than confabulation-prone ones, so the
-training signal would be stronger for grounded material.
+If the selective effect replicates, it would be consistent with the
+signal post-training passes on being predominantly grounded. For this
+model that signal is its teachers' output distributions, so a
+grounded bias would come from the teachers' own training, which this
+experiment does not observe; a model with an RL stage of its own would
+be needed to test RLHF directly.
 
 What is confirmed: the abliterated model keeps the instruct model's
 entropy compression (H2), differing from it by only $d{=}0.055$.
@@ -487,9 +501,14 @@ architecture. The selective sharpening, an exploratory pattern, may be
 specific to this architecture.
 
 \textbf{Instruction tuning.} Base against instruct compares the whole
-of the instruct model's post-training, instruction tuning included, and
-this paper does not separate its stages: each difference it attributes
-to RLHF could come from any one of them, or from several.
+of the instruct model's post-training, instruction tuning included.
+The Qwen3 Technical Report describes that post-training as
+strong-to-weak distillation from larger Qwen3 models, whose own
+four-stage pipeline includes two RL stages, and describes no RL stage
+of Qwen3-8B's own~\citep[\S4.5]{yang2025qwen3}. This paper does not
+separate the stages: each difference it attributes to post-training
+could come from any one of them, or from several, and none of them is
+tested here as RLHF.
 
 \textbf{Encoding-only.} This experiment measures encoding-phase
 geometry (forward pass on the prompt). The cited $d{=}0.91$ effect
@@ -523,22 +542,23 @@ spectral effects ($d{\approx}0.2$).
 % ============================================================================
 \section{Conclusion}
 
-RLHF compresses output distributions ($d{=}0.684$); the compression
+Post-training compresses output distributions ($d{=}0.684$); the compression
 survives this abliteration by both pre-registered criteria
 ($|d| = 0.055$ against instruct, $d = 0.746$ against base); and the
 calibration ratio rises ($1.97 \to 2.51$) instead of falling, which
 falsifies, by its registered point criterion, the prediction that it
-would be preserved within 10\%. The Mine~5 thesis, RLHF as
-miscalibrator, is not supported: the ratio moved the other way, but
-this experiment measures no accuracy and its ratio compares prompts
-about fabricated with prompts about known entities, so it cannot
+would be preserved within 10\%. The Mine~5 thesis, that RLHF
+miscalibrates, is not supported: the ratio moved the other way, but
+this experiment measures no accuracy, its ratio compares prompts
+about fabricated with prompts about known entities, and its instruct
+model has no RL stage of its own, so it cannot
 refute the thesis (see Appendix~\ref{sec:corrections}).
 
 Two findings confirmed (H1, H2), one falsified (H3), and one (H4)
 met on the computed proxy, not as registered. The ratio's direction
-is the most informative result: RLHF did not degrade
+is the most informative result: post-training did not degrade
 the calibration ratio, and it moved in the opposite direction to the
-one the prospectus proposed. The compression RLHF installs
+one the prospectus proposed. The compression post-training installs
 persists through this abliteration.
 The $d{=}0.91$ effect the prospectus set out to explain is, in part,
 schema commitment; the part that template choice does not account for
@@ -546,14 +566,15 @@ is not explained by this experiment.
 
 \begin{firstperson}
 I predicted RLHF would be the cause of the $d{=}0.91$ effect, which I
-then read as confidence. The point estimate says RLHF raises the
+then read as confidence. The point estimate says this model's
+post-training raises the
 calibration ratio rather than lowering it; the ratio compares entropy
 across prompt types and measures no accuracy. The
 absolute entropy is lower, which could be read as
 ``overcalibration''; but the registered metric is the ratio, and the
 ratio went up. The selective sharpening pattern is suggestive, but
 it was not pre-registered, so I cannot claim it is confirmed. What IS
-confirmed: RLHF installs an entropy
+confirmed: post-training installs an entropy
 compression that this abliteration did not remove. The $d{=}0.91$ effect
 is, in part, schema commitment, a template commitment that relaxes by token~20;
 ``workspace bypass during generation'' remains a candidate for why
@@ -600,7 +621,7 @@ Section~\ref{sec:results}. Changes before 2026-10-20 (the revisions of
 inside the 2026-10-20 note. The 2026-11-16 correction was also written
 at the head of Results; in November 2026 the three moved here, and that
 one was revised here the same day. The move changed no finding. The
-notes on the title, the verdict wording and the scope of ``RLHF'' were
+notes on the title, the verdict wording and post-training were
 written here.
 
 \paragraph{Correction (2026-10-20).}
@@ -694,12 +715,21 @@ entities, so it shows the ratio's direction but cannot refute the
 thesis; the verdict is now ``not supported''. The H3 verdict is
 unchanged: a registered falsification threshold was crossed.
 
-\paragraph{Scope of ``RLHF'' (2026-11-29).}
-Earlier versions attributed every base-versus-instruct difference to
-RLHF preference training. The instruct model differs from the base by
-all of its post-training, whose stages this design does not separate,
-so ``RLHF'' now names that post-training as a whole. The title is
-unchanged, and Limitations names the confound.
+\paragraph{Post-training, not RLHF (2026-11-30).}
+Earlier versions, the title included, attributed every
+base-versus-instruct difference to RLHF. The Qwen3 Technical Report
+describes the instruct Qwen3-8B as made by strong-to-weak
+distillation, off-policy and then on-policy, from Qwen3-32B or
+Qwen3-235B-A22B~\citep[\S4.5]{yang2025qwen3}; the four-stage pipeline
+with two RL stages is the flagship models' (its \S4), and the report
+describes no RL stage of Qwen3-8B's own. The paper now says
+post-training throughout, and the title, which began ``RLHF
+Compresses Output Entropy'', now begins ``Post-Training Compresses
+Output Entropy''. ``RLHF'' remains only where the text reports the
+Mine~5 prospectus, the literature or earlier wording, or says what this
+design does not test. Limitations
+names the stages this design does not separate. No value computed
+from this paper's data changes.
 
 \bibliography{references}
 \bibliographystyle{plainnat}
