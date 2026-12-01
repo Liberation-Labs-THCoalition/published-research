@@ -75,7 +75,8 @@ I wrote the Mine~5 prospectus predicting that RLHF would be a
 miscalibrator --- that it would destroy the base model's calibration
 in the confident direction, producing the $d{=}0.91$ logit-margin
 effect we observed in the Decision State paper. The data did not say
-that, and the model I tested has no RL stage of its own. Its
+that, and for the model I tested the Qwen3 Technical Report describes
+no RL stage of its own. Its
 post-training sharpened output on factual prompts more
 than on confabulation-prone ones, raising the calibration ratio instead of lowering
 it, and the pre-registered test of the ratio, preservation within
@@ -404,7 +405,8 @@ $[+0.027, +1.165]$). The thesis is not supported rather than refuted
 (see Appendix~\ref{sec:corrections}): no accuracy is measured here, the ratio compares prompts about
 fabricated with prompts about known entities, the interval is
 supplementary and does not enter the registered criteria, and the
-instruct model has no RL stage of its own (see Models).
+Qwen3 Technical Report describes no RL stage of the instruct model's
+own (see Models).
 
 \subsection{Where the Logit-Margin Effect Lives}
 
@@ -481,9 +483,10 @@ though this differential was not pre-registered and remains exploratory.
 If the selective effect replicates, it would be consistent with the
 signal post-training passes on being predominantly grounded. For this
 model that signal is its teachers' output distributions, so a
-grounded bias would come from the teachers' own training, which this
-experiment does not observe; a model with an RL stage of its own would
-be needed to test RLHF directly.
+grounded bias could come from the teachers' own training or from the
+prompts chosen for distillation, neither of which this experiment
+observes; a model with an RLHF stage of its own would be needed to
+test RLHF directly.
 
 What is confirmed: the abliterated model keeps the instruct model's
 entropy compression (H2), differing from it by only $d{=}0.055$.
@@ -503,12 +506,12 @@ specific to this architecture.
 \textbf{Instruction tuning.} Base against instruct compares the whole
 of the instruct model's post-training, instruction tuning included.
 The Qwen3 Technical Report describes that post-training as
-strong-to-weak distillation from larger Qwen3 models, whose own
-four-stage pipeline includes two RL stages, and describes no RL stage
-of Qwen3-8B's own~\citep[\S4.5]{yang2025qwen3}. This paper does not
-separate the stages: each difference it attributes to post-training
-could come from any one of them, or from several, and none of them is
-tested here as RLHF.
+strong-to-weak distillation in two phases, off-policy and then
+on-policy, from larger Qwen3 models whose own four-stage pipeline
+includes two RL stages, and describes no RL stage of Qwen3-8B's
+own~\citep[\S4.5]{yang2025qwen3}. This paper does not separate those
+two phases: each difference it attributes to post-training could come
+from either phase or from both, and neither is tested here as RLHF.
 
 \textbf{Encoding-only.} This experiment measures encoding-phase
 geometry (forward pass on the prompt). The cited $d{=}0.91$ effect
@@ -550,9 +553,9 @@ falsifies, by its registered point criterion, the prediction that it
 would be preserved within 10\%. The Mine~5 thesis, that RLHF
 miscalibrates, is not supported: the ratio moved the other way, but
 this experiment measures no accuracy, its ratio compares prompts
-about fabricated with prompts about known entities, and its instruct
-model has no RL stage of its own, so it cannot
-refute the thesis (see Appendix~\ref{sec:corrections}).
+about fabricated with prompts about known entities, and the Qwen3
+Technical Report describes no RL stage of the instruct model's own, so
+the experiment cannot refute the thesis (see Appendix~\ref{sec:corrections}).
 
 Two findings confirmed (H1, H2), one falsified (H3), and one (H4)
 met on the computed proxy, not as registered. The ratio's direction
