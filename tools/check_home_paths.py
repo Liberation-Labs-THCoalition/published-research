@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
-"""check_home_paths.py: refuse ADDED lines that carry a personal home-directory path.
+"""check_home_paths.py: refuse ADDED lines that carry a personal home-directory path or a private host address.
 
 WHY THIS EXISTS. On 2026-11-03 the corpus held 93 files with a home path in them: the lab
 machine's macOS home, Thomas's Windows home, and a runner account's home. Authored docs and
 unregistered scripts were scrubbed forward (see notes/SCRUB_NOTES.md). History was not
 rewritten, by Thomas's choice. This check stops new ones from arriving.
+
+PRIVATE HOST ADDRESSES (added 2026-11-28). A verifier planted "admin@<a Tailscale IP>:~/backup/..."
+and every gate passed. The check now also refuses an added user@IPv4[:path] (the ssh, scp and rsync
+form) and any address in 100.64.0.0/10 (Tailscale's range). See HOME_PATTERNS for what passes.
 
 It looks only at lines a change ADDS, so the records that still hold home paths (run logs,
 result JSON, review records, preregs, hash-pinned files) do not trip it, and editing an
@@ -25,13 +29,15 @@ says so.
 USAGE
     python tools/check_home_paths.py --staged            # pre-commit: the staged diff
     python tools/check_home_paths.py --base origin/master  # CI: everything this branch adds
+    python tools/check_home_paths.py --base origin/master --head origin/some-branch  # another tip
     python tools/check_home_paths.py --diff some.patch     # a saved unified diff ('-' = stdin)
     python tools/check_home_paths.py --self-test           # planted cases; must print PASS
 
 Exit 0 = clean, 1 = home path added outside the allow-list, 2 = could not get a diff.
 
 In prose write "<home>" or "<lab machine>"; in a script read an environment variable with a
-default such as os.path.expanduser("~"), or build the path relative to the repo.
+default such as os.path.expanduser("~"), or build the path relative to the repo. For a host, write
+"<user>@<lab machine>:<path>" or read the address from an environment variable.
 """
 import argparse
 import fnmatch
@@ -51,6 +57,8 @@ import zlib
 # home in containers), and placeholders such as /home/<user>, /Users/<user> and <home>.
 _PRE = r"(?<![A-Za-z0-9_.\-])"   # not inside a URL or a longer word
 _NAME = r"[A-Za-z0-9_][A-Za-z0-9_.\-]*"
+_OCTET = r"(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])"
+_IPV4 = _OCTET + r"(?:\." + _OCTET + r"){3}"
 HOME_PATTERNS = [
     ("macOS home", re.compile(_PRE + r"/Users/(?!Shared\b)" + _NAME)),
     ("Windows home", re.compile(r"(?i)(?<![A-Za-z])[A-Z]:[\\/]+Users[\\/]+" + _NAME)),
@@ -72,6 +80,20 @@ HOME_PATTERNS = [
         # drive letters stays linear (a checker timed 1.65 s on 20,000 characters without this).
         r"(?i)(?<![A-Za-z])[A-Z]:[\\/]+(?:[^\\/:\r\n]+[\\/]+){0,6}?[^\\/:\r\n]*Git[\\/]+(?:home|Users)[\\/]+"
         r"(?!(?:Shared|linuxbrew)\b)" + _NAME)),
+    # PRIVATE HOST ADDRESSES (added 2026-11-28: a verifier planted an ssh-style "user@<Tailscale
+    # IP>:~/backup/..." line and every gate passed). Two forms, both diff-scoped like the rest:
+    #   user@IPv4[:path], the ssh/scp/rsync form, for any IPv4 address;
+    #   a bare address in 100.64.0.0/10 (Tailscale and other carrier-grade NAT), which names a
+    #   machine on a private network whoever reads it.
+    # A dotted version string ("1.2.3.4") has no "user@" and is not in 100.64/10, so it passes;
+    # so does an email address with a domain (personal emails are not covered here), and a range
+    # written in CIDR form shorter than /32, which names no single machine (this file's own
+    # description of the range tripped the first version of the pattern).
+    ("user@IP host", re.compile(r"(?<![A-Za-z0-9_.\-])[A-Za-z_][A-Za-z0-9_.\-]*@" + _IPV4 + r"(?![0-9])(?!\.[0-9])"
+                                r"(?::[^\s'\"`)\]]*)?")),
+    ("Tailscale address", re.compile(r"(?<![0-9.])100\.(?:6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\." + _OCTET
+                                     + r"\." + _OCTET + r"(?![0-9])(?!\.[0-9])"
+                                     r"(?!/(?:[0-9]|[12][0-9]|3[01])(?![0-9]))")),
 ]
 
 # RECORDS: committed exactly as produced, so a home path in them is evidence, not a leak.
@@ -244,6 +266,9 @@ def self_test():
     gitweb = ["https://wiki.example.org/git" + "/" + "home/start",
               "https://gitea.example.org/git" + "/" + "users/alice"]
     gitroot_bs = chr(92).join(["C:", "Program Files", "Git", ""])
+    ts_ip = ".".join(["100", "101", "5", "7"])         # in 100.64.0.0/10, not a real host
+    ts_ip2 = ".".join(["100", "64", "0", "1"])
+    lan_ip = ".".join(["192", "168", "1", "20"])
 
     def diff(path, *added, removed=()):
         body = "".join("-%s\n" % r for r in removed) + "".join("+%s\n" % a for a in added)
@@ -273,6 +298,16 @@ def self_test():
         ("web URL with a /git/home/ or /git/users/ segment", diff("notes/r.md", " and ".join(gitweb)), False),
         ("Git Bash-rewritten home, backslash form", diff("notes/r.md", "at " + gitroot_bs + "home" + chr(92) + "kavi" + chr(92) + "x"), True),
         ("root's home (no person's name)", diff("Dockerfile", "ENV HF_HOME=/" + "root/.cache/hf"), False),
+        # Private host addresses (added 2026-11-28, after a planted user@<Tailscale IP>:~ line passed).
+        ("user@Tailscale-IP:~ path (the verifier's plant)",
+         diff("notes/r.md", "rsync -a admin@" + ts_ip + ":~/backup/runs ./"), True),
+        ("user@private IPv4", diff("RUNBOOK.md", "ssh lab@" + lan_ip), True),
+        ("bare Tailscale address", diff("notes/r.md", "the server at " + ts_ip2 + " port 4222"), True),
+        ("version string 1.2.3.4 in prose", diff("notes/r.md", "built with tool version 1.2.3.4 on CPU"), False),
+        ("address outside 100.64/10, version-like", diff("notes/r.md", "release 100.12.0.1 and 100.200.3.4"), False),
+        ("email address with a domain", diff("notes/r.md", "write to someone@example.org"), False),
+        ("the range in CIDR form", diff("notes/r.md", "anything in " + ts_ip2[:-1] + "0/10 is Tailscale"), False),
+        ("one host in CIDR form (/32)", diff("notes/r.md", "allow " + ts_ip + "/32 only"), True),
     ]
     ok = True
     for name, d, should_fail in cases:
@@ -329,6 +364,7 @@ def main():
     g.add_argument("--base", metavar="REF", help="check BASE...HEAD (CI)")
     g.add_argument("--diff", metavar="FILE", help="check a saved unified diff ('-' for stdin)")
     g.add_argument("--self-test", action="store_true", help="run the planted cases")
+    ap.add_argument("--head", metavar="REF", default="HEAD", help="with --base: the tip to check (default HEAD)")
     a = ap.parse_args()
     if a.self_test:
         return self_test()
@@ -338,12 +374,12 @@ def main():
         rc, _, _ = git_bytes(["rev-parse", "--verify", "-q", "HEAD"])
         binaries = git_binaries(["--cached"], "", "HEAD" if rc == 0 else None)
     elif a.base:
-        text = git_diff([a.base + "...HEAD"])
-        rc, mb, err = git_bytes(["merge-base", a.base, "HEAD"])
+        text = git_diff([a.base + "..." + a.head])
+        rc, mb, err = git_bytes(["merge-base", a.base, a.head])
         if rc != 0:
             sys.stderr.write(err)
             return 2
-        binaries = git_binaries([a.base + "...HEAD"], "HEAD", mb.decode().strip())
+        binaries = git_binaries([a.base + "..." + a.head], a.head, mb.decode().strip())
     else:
         fh = sys.stdin if a.diff == "-" else open(a.diff, encoding="utf-8", errors="replace")
         text = fh.read()
@@ -359,10 +395,10 @@ def main():
     else:
         bin_note = "%d binary file(s) scanned whole, %d allow-listed" % (nbin, nbin_rec)
     if bad:
-        print("home-path check: %d home directory path(s) added:" % len(bad))
+        print("home-path check: %d home directory path(s) or private host address(es) added:" % len(bad))
         for path, lineno, kind, hit, line in bad:
             print("  %s%s: %s %r\n      %s" % (path, ":%d" % lineno if lineno else "", kind, hit, line))
-        print('Use "<home>" or "<lab machine>" in prose; an env var with a default, or a repo-relative')
+        print('Use "<home>", "<lab machine>" or "<user>@<lab machine>" in prose; an env var with a default, or a repo-relative')
         print("path, in scripts. Records are allow-listed in RECORD_PATTERNS at the top of this file.")
         return 1
     print("home-path check: ok (%d added lines checked, %d in allow-listed records skipped; %s)"

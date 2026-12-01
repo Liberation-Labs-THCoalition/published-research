@@ -288,16 +288,20 @@ NO_SKIP_WARNING = (
     "!!! Only CI passes this flag. An agent must never pass it: those files are not to be opened.   !!!")
 
 
+def warn_no_skip(n):
+    """Print NO_SKIP_WARNING once, on stderr, with n (how many text files the run lets through). Shared by
+    the gates that take --no-agent-skip. It went to stdout too until 2026-11-28, so a CI log, which shows
+    both streams, carried it twice (Nexus's read of #93)."""
+    print(NO_SKIP_WARNING.format(n=n), file=sys.stderr)
+
+
 def agent_skips(registry_skips, disabled, paths=()):
     """The skip list for this run: the code's AGENT_SKIP plus the registry's additions. disabled (--no-agent-skip)
-    returns [] and prints NO_SKIP_WARNING to stdout and stderr, with how many of paths it lets through."""
+    returns [] and prints NO_SKIP_WARNING on stderr (warn_no_skip), with how many of paths it lets through."""
     rx = list(AGENT_SKIP) + [r for r in registry_skips if r.pattern not in {a.pattern for a in AGENT_SKIP}]
     if not disabled:
         return rx
-    n = sum(1 for p in paths if p.lower().endswith(TEXT_EXT) and any(r.search(p) for r in rx))
-    msg = NO_SKIP_WARNING.format(n=n)
-    print(msg, file=sys.stderr)
-    print(msg)
+    warn_no_skip(sum(1 for p in paths if p.lower().endswith(TEXT_EXT) and any(r.search(p) for r in rx)))
     return []
 
 
@@ -1587,10 +1591,10 @@ def self_test(force=None):
     err, sout = io.StringIO(), io.StringIO()
     with contextlib.redirect_stderr(err), contextlib.redirect_stdout(sout):
         off = agent_skips([], True, fake)     # the helper alone; no scan runs with the skip off
-    good = off == [] and all("WARNING: --no-agent-skip" in s.getvalue() and "(2 text file(s))" in s.getvalue()
-                             for s in (err, sout))
-    print(("  ok    " if good else "  WRONG ") + "--no-agent-skip empties the skip list only with a loud warning on "
-          "stderr and stdout")
+    good = (off == [] and err.getvalue().count("WARNING: --no-agent-skip") == 1
+            and "(2 text file(s))" in err.getvalue() and "WARNING" not in sout.getvalue())
+    print(("  ok    " if good else "  WRONG ") + "--no-agent-skip empties the skip list only with a loud warning, "
+          "printed once, on stderr")
     ok &= good
     extra = agent_skips([re.compile("extra-dir")], False)
     good = len(extra) == len(AGENT_SKIP) + 1 and all(any(r.pattern == a.pattern for r in extra) for a in AGENT_SKIP)
