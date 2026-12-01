@@ -1,0 +1,21 @@
+% Fixture for tools/check_stale_pdfs.py --self-test. NOT A PAPER.
+% (Nexus's read of PR #93, 2026-11-28: the UNRESOLVED detector had never read a real PDF in CI.)
+%
+% \ref{sec:missing} has no \label, so the PDF prints "??"; \citep{nobody2020} has no bibliography
+% entry, so natbib prints a bold "?" in brackets, which pdftotext gives as "[? ]". The self-test runs
+% the runner's own pdftotext on unresolved.pdf and requires both. check_stale_pdfs.py never treats
+% tools/fixtures/ as an edition, so this file's "??" cannot fail a pull request.
+%
+% Rebuild (from this folder; two runs, as for a paper; the \pdf... lines keep the build free of
+% dates, file names and a random ID, so a rebuild changes no bytes but the producer string):
+%     pdflatex -interaction=nonstopmode unresolved.tex && pdflatex -interaction=nonstopmode unresolved.tex
+\documentclass{article}
+\usepackage[numbers]{natbib}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=-1
+\begin{document}
+\section{Planted}
+As shown in Section~\ref{sec:missing}, the result held.
+Planted citation one \citep{nobody2020} here.
+\end{document}

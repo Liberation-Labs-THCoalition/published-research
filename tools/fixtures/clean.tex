@@ -1,0 +1,22 @@
+% Fixture for tools/check_stale_pdfs.py --self-test. NOT A PAPER.
+% (Nexus's read of PR #93, 2026-11-28: the UNRESOLVED detector had never read a real PDF in CI.)
+%
+% The control for unresolved.tex: the same shape with every \ref and \citep resolved, plus prose
+% question marks. The self-test requires no "??" and no bracket of question marks in clean.pdf, and
+% requires "Section 1", "[1]" and "real?" to come through, so a blank or unreadable PDF cannot pass.
+%
+% Rebuild (from this folder; two runs, so the \ref and \citep resolve):
+%     pdflatex -interaction=nonstopmode clean.tex && pdflatex -interaction=nonstopmode clean.tex
+\documentclass{article}
+\usepackage[numbers]{natbib}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=-1
+\begin{document}
+\section{Resolved}\label{sec:resolved}
+As shown in Section~\ref{sec:resolved}, the result held. Is it real? It held in 3 of 3 seeds.
+A resolved citation \citep{known2020} here.
+\begin{thebibliography}{1}
+\bibitem[Known(2020)]{known2020} A.~Known. A fixture entry. 2020.
+\end{thebibliography}
+\end{document}
