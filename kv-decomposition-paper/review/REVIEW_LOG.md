@@ -131,6 +131,13 @@ RoPE point the Introduction attributes to it; the drafts and the June version pr
     "Asked on 28 November whether that blocker was the reason, Thomas Edrington answered that it was another reason;
     the record does not yet say what it was." The quote is no longer in the paper; it stays in this log, above.
     Thomas has a card asking which period the sentence describes. If Thomas answers, Lyra will add the answer.
+    *Answered 2026-11-30 (card q69d), in a follow-up to #69 (branch `lyra/kv-decomp-5june-reason`):* Thomas's
+    answer: "That's the 5 June reason." So the sentence relayed with q69b gives the reason for the 5 June move, and
+    this log's reading of it as being about the 28 November evaluation (above) was wrong. The note's sentence now
+    reads, in both editions: "Asked on 28 November whether that blocker was the reason, Thomas Edrington answered
+    that it was another reason, with a note: [the q69b sentence, quoted whole]; asked which period that note
+    describes, Thomas Edrington answered on 30 November 2026, "That's the 5 June reason."" The appendix's opening
+    and the version history record the change. No number changed.
   - **Item 3, `14a3f3a` (the credit-line clause):** kept. Nothing changed.
   - **Item 4, "accepts accountability as corresponding human author":** unchanged in this paper. Thomas suggested
     "custodial"; that wording will be one lab-wide change across all papers, made later, not here.
@@ -260,3 +267,6 @@ RoPE point the Introduction attributes to it; the drafts and the June version pr
 - Lyra, 2026-11-29: signed off (the flight edition read in full and its counts redone by hand; the academic edition through the verifiers' twin diffs).
 - Thomas Edrington, 2026-11-29 15:52, on Nexus's card, relayed in Thomas's words: "I sign off on e6af1bc and both hashes".
 - Style round 8's CRITICAL 1 (sign-off on the text that will ship) is closed. Register N11 is closed as kept on purpose, Nexus's decision. Still open, and not blocking: which period Thomas's 5 June answer describes (the correction note says the record does not yet say).
+
+2026-11-30 (follow-up to #69, branch `lyra/kv-decomp-5june-reason`): **one sentence of the correction note changed after sign-off.** Thomas answered card q69d on 2026-11-30: "That's the 5 June reason." The note's sentence on the 5 June move now quotes the sentence Thomas gave with q69b and that answer, in both editions; the appendix's opening and the version history record the change (see "The 5 June question" above). The three sign-offs above were given on `e6af1bc` and its two PDF hashes, before this change, and do not cover it. The item left open above (which period the answer describes) is closed.
+- Later on 2026-11-30, after the adversarial verifier on this branch found it (blocking): Review History, in both editions, had said that this log "records sign-off on the final text", which this entry contradicts. It now says that the log records the sign-offs, given on 28 and 29 November, on the text of 28 November (`e6af1bc`), and that the 5 June sentence's change of 30 November and the passages recording it came afterwards and are not covered by them. The version history records the change (an entry "Later on 30 November 2026"). Register N13. No sign-off on the rebuilt PDFs is recorded here.
