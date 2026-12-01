@@ -1,0 +1,40 @@
+name: stale-pdfs
+
+# Rejects pull requests where a paper edition's sources (.tex, \input files, .bib, figures)
+# changed after its committed PDF, judged by commit ancestry, and changed edition PDFs whose text
+# shows an undefined reference ("??") or citation ("[?]", or "[? ]" as natbib renders it). Only editions the PR touches are
+# checked. See tools/check_stale_pdfs.py. The self-test also runs this runner's pdftotext on the two
+# fixture PDFs in tools/fixtures/, so a poppler that renders "[? ]" differently fails here first.
+# It also runs on every push to master, against the commit before the push, so a direct push is
+# checked too (scripts/ci_base.sh picks the base). Alerting on a red master run is Nexus's (MTH side); none is built here.
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  stale-pdfs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pdftotext (poppler-utils)
+        run: sudo apt-get update -q && sudo apt-get install -y -q poppler-utils
+      - name: Self-test (planted cases and the fixture PDFs must behave)
+        run: python tools/check_stale_pdfs.py --self-test --require-pdftotext
+      - name: Reject stale PDFs and unresolved references
+        env:
+          BASE: ${{ github.base_ref }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          REF=$(sh scripts/ci_base.sh)
+          if [ -z "$REF" ]; then exit 0; fi
+          python tools/check_stale_pdfs.py --base "$REF" --require-pdftotext --no-agent-skip
