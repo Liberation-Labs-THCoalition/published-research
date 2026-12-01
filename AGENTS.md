@@ -142,9 +142,12 @@ from its own correction.)*
 - **Do not bulk-commit a working tree you have not inventoried.** 98 files sat uncommitted on
   2026-09-09 and committing them would have published nine broken papers.
 
-## 6a. PROPOSED: three more gates (Lyra's proposal, 2026-11-28; for Thomas, CC and Nexus to accept)
+## 6a. Three more gates (Lyra's proposal, 2026-11-28; accepted in principle by Thomas, 2026-11-30)
 
-*Not yet agreed. On 2026-11-28 a verifier's plants showed four defects that every gate passed. These
+*Thomas accepted this proposal in principle on 2026-11-30 (merge-train card q93a: "Yes, in principle.").
+CC and Nexus reviewed it on PR #93 on 2026-11-28; the PR's description records their acceptance, with
+the line Nexus added under the table.
+On 2026-11-28 a verifier's plants showed four defects that every gate passed. These
 three gates close them. Each one looks only at what a branch changes since its merge-base with the
 base, so none fails on a file the branch does not touch (for stale-pdfs, a changed source brings its
 edition's PDF into the check). Each has a `--self-test`. The same proposal extends
