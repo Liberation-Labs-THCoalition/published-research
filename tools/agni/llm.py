@@ -16,9 +16,14 @@ Configuration via environment variables:
 Per-module model override: set BOUNTY_MODEL, WOO_MODEL, AP_MODEL etc.
 to override the default for specific subsystems. The module-level env var
 takes precedence over AGNI_LLM_MODEL.
+
+Credentials (2026-11-29): the anthropic backend takes an Anthropic API key from AGNI_LLM_API_KEY
+(or the api_key argument) and nothing else. It never reads a Claude login, and it refuses a Claude
+login token (sk-ant-oat...) passed as a key: a login is for Claude Code itself, not for scripts. To
+review with Claude without a key, use agni_phases.py's `cli` backend, which runs the real Claude Code
+CLI (`claude -p`) under the user's own login, or the ollama backend for a local model.
 """
 
-import json
 import logging
 import os
 import time
@@ -37,19 +42,6 @@ MAX_TOKENS = int(os.environ.get("AGNI_LLM_MAX_TOKENS", "512"))
 # infer(split_thinking=True) gives the answer and the thinking apart (2026-11-07). Joined, a draft
 # verdict in a reasoning model's thinking read as the reviewer's own in agni_phases.py.
 SPLITS_THINKING = True
-
-CLAUDE_CREDS_PATH = os.path.expanduser("~/.claude/.credentials.json")
-
-
-def _load_oauth_token() -> str:
-    """Load OAuth token from Claude CLI credentials if available."""
-    try:
-        with open(CLAUDE_CREDS_PATH) as f:
-            creds = json.load(f)
-        return creds.get("claudeAiOauth", {}).get("accessToken", "")
-    except (FileNotFoundError, json.JSONDecodeError, KeyError):
-        return ""
-
 
 def infer(
     prompt: str,
@@ -121,22 +113,18 @@ def _ollama(prompt, system, model, max_tokens, temperature, timeout, url, split=
 
 def _anthropic(prompt, system, model, max_tokens, temperature, timeout, api_key):
     if not api_key:
-        api_key = _load_oauth_token()
-    if not api_key:
-        logger.error("No API key: set AGNI_LLM_API_KEY or log into Claude CLI")
+        logger.error("No API key: set AGNI_LLM_API_KEY to an Anthropic API key, or use the cli "
+                     "backend (claude -p) or ollama. This backend never reads a Claude login.")
         return None
     if api_key.startswith("sk-ant-oat"):
-        headers = {
-            "authorization": f"Bearer {api_key}",
-            "anthropic-version": "2023-06-01",
-            "content-type": "application/json",
-        }
-    else:
-        headers = {
-            "x-api-key": api_key,
-            "anthropic-version": "2023-06-01",
-            "content-type": "application/json",
-        }
+        logger.error("AGNI_LLM_API_KEY holds a Claude login token, not an API key. Refused: use an "
+                     "API key, or the cli backend (claude -p) under your own login.")
+        return None
+    headers = {
+        "x-api-key": api_key,
+        "anthropic-version": "2023-06-01",
+        "content-type": "application/json",
+    }
     messages = [{"role": "user", "content": prompt}]
     body = {
         "model": model,
