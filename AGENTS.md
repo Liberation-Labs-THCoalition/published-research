@@ -145,8 +145,7 @@ from its own correction.)*
 ## 6a. Three more gates (Lyra's proposal, 2026-11-28; accepted in principle by Thomas, 2026-11-30)
 
 *Thomas accepted this proposal in principle on 2026-11-30 (merge-train card q93a: "Yes, in principle.").
-CC and Nexus reviewed it on PR #93 on 2026-11-28; the PR's description records their acceptance, with
-the line Nexus added under the table.
+CC and Nexus reviewed an earlier version (e0f7eed) on 2026-11-28, before the push-to-master paragraph was added.
 On 2026-11-28 a verifier's plants showed four defects that every gate passed. These
 three gates close them. Each one looks only at what a branch changes since its merge-base with the
 base, so none fails on a file the branch does not touch (for stale-pdfs, a changed source brings its
