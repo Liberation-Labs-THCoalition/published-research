@@ -361,6 +361,7 @@ window is $0.5 \leq \alpha \leq 1.0$, with a steep cliff above and
 residual imprecision below.
 
 \subsection{Semantic Negative Control}
+\label{sec:negative-control}
 
 To rule out the alternative hypothesis that any directional perturbation
 corrects confabulation (invalidating the pharmacological framing), we
@@ -433,6 +434,14 @@ might behave differently. The result is consistent with calibration
 being entangled with generation quality in this model, but it does not
 establish it. Earlier versions drew a stronger conclusion from this run
 (Appendix~\ref{sec:corrections}).
+
+We do not rerun the abliteration at further strengths. A failure at any
+strength could not be told apart from generic cache disruption without a
+matched-norm random-direction control at the same strength; the semantic
+negative control (\S\ref{sec:negative-control}, on the base model) shows
+that matched-norm perturbation alone causes substantial adverse events.
+Such a run would be a new controlled experiment, not a correction, and
+the conclusion it would test is already withdrawn as not supported.
 
 % ===================================================================
 \section{Discussion}
@@ -674,7 +683,12 @@ generation capability rather than a separable safety layer. That
 conclusion is not supported: the run was stopped after a single
 strength ($-0.5$), and one strength cannot decide whether a weaker
 strength, another extraction of the direction or different layers would
-remove calibration without the loss of coherence. The abstract and the
+remove calibration without the loss of coherence; nor could that loss be
+told apart from generic cache disruption without a matched-norm
+random-direction control, since matched-norm perturbation alone causes
+substantial adverse events in the semantic negative control
+(\S\ref{sec:negative-control}, on the base model; see the Epistemic
+Abliteration subsection). The abstract and the
 Epistemic Abliteration subsection now state the result at the strength
 tested. The change follows the dual-use review of the released data
 (\texttt{DUAL\_USE\_REVIEW.md}, 2026-10-12).
