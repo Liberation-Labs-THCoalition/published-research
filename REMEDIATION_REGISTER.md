@@ -1182,7 +1182,7 @@ Sources: `tools/agni/style/emotional-trajectory-paper.v2-r2.agni_style.json` (v2
 
 ## Added 2026-11-30: Thomas's answers to the PR #78 decision cards (q78c, q78d, q78e)
 
-Thomas answered the three cards on 2026-11-30; the text follows his answers as worded. Applied in both editions of `emotional-trajectory-paper`, with a dated note in the Corrections appendix that keeps the old wording. **No number in either edition changed.** Rows N7, N8 and N12 above keep their original text; their status is updated here.
+Thomas answered the three cards on 2026-11-30; the text follows Thomas's answers as worded. Applied in both editions of `emotional-trajectory-paper`, with a dated note in the Corrections appendix that keeps the old wording. **No number in either edition changed.** Rows N7, N8 and N12 above keep their original text; their status is updated here.
 
 | # | Paper | Defect | Status |
 |---|---|---|---|
