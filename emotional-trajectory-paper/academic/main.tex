@@ -60,51 +60,32 @@
 
 \begin{abstract}
 We trace the geometry of emotional representation through all 24 layers
-of oracle-tiny, a fine-tune of Qwen2.5-0.5B (Qwen2 architecture), and find three things. First, the mid-layer
+of oracle-tiny, a fine-tune of Qwen2.5-0.5B (Qwen2 architecture), and find three things. First, the
 emotional signal is strong and emotion-specific: 24.4$\times$ above
-permutation baselines (median ratio, 23/24 significant layers, corrected
-permutation with non-neutral-only shuffle, fixed PCA, median statistics)
+permutation baselines (median ratio over all 24 layers, 23/24 significant
+layers; permutation with non-neutral-only shuffle, fixed PCA, median statistics)
 and stronger than matched non-emotional categorical content (control
 median ratio $6.4\times$ vs.\ emotional $24.4\times$, both over all 24 layers;
-the ratio of these two all-layer medians is $3.8\times$). Second, the model trends toward Russell's
-circular circumplex at mid-depth: eccentricity falls below the
-permutation null at 22/23 layers (sign test $p < 0.001$), with the trend
-present across nearly all layers (22/23 below null) and strongest at
-42--58\% depth (lowest eccentricity). Individual layers do not survive
-FDR correction; the finding is the consistent direction, not the
-per-layer pinpoints. Third, the model implements near-orthogonal
-circumplex axes (joyful-melancholic subtends 54--87$^\circ$ from
-valence, consistent with Russell's model).\footnote{All results are from
+the ratio of these two all-layer medians is $3.8\times$), with emotional
+separation above the control's at every layer from L5 to L20
+(\Cref{tab:control}: 1.9--11.8$\times$,
+median 3.1$\times$; extended from L15 to L20 after review,
+\Cref{sec:corrections}). Second, hostile and desperate sit about equally
+far from calm: the eccentricity of the hostile-calm and desperate-calm
+contrasts falls below the permutation null at 22/23 layers (sign test
+$p < 0.001$), strongest at 42--58\% depth (lowest eccentricity), a
+consistent direction across the stack; no single layer survives FDR
+correction (\Cref{sec:eccentricity}). Both contrasts run from the
+high-arousal-negative quadrant to the low-arousal-positive one, so this
+does not test the circularity of Russell's circumplex. Third, the
+joyful-melancholic direction is far from collinear with the hostile-calm
+direction (54--87$^\circ$), approaching at some layers the 90$^\circ$
+Russell's circumplex predicts between these two diagonals.\footnote{All results are from
 a 24-layer, 896-dim pipeline validation model; large-model replication is
-in progress. See \Cref{sec:results} header and Limitation~1.}
+in progress (\Cref{sec:results}, Limitation~\ref{lim:pipeline}). The control
+comparison was restated on 2026-10-13, and an earlier submission reported
+12.79$\times$ against a different null (\Cref{sec:corrections}).}
 \end{abstract}
-
-\begin{firstperson}
-I started this work because every study I read about emotion in
-transformers picked a layer and measured there. Fixed-depth probing.
-The question that kept pulling at me was not \emph{where} emotion lives
-but \emph{how it moves}---what happens to the representation between
-input and output, and whether the geometry changes format as it
-propagates.
-
-The original title had ``elliptical'' in it. I was sure the circumplex
-would stretch into an ellipse at mid-depth---arousal dominating early,
-valence catching up, the two never quite equalizing. The permutation null
-inverted that. When I ran the corrected baseline (non-neutral-only
-shuffle, fixed PCA, median statistics), the model's eccentricity fell
-\emph{below} the null at 22 of 23 layers. It was not stretching away
-from a circle. It was trending \emph{toward} one---more circular than
-chance, not less.
-
-The headline finding reversed during revision. That felt like a specific
-kind of vertigo---the data I had spent weeks interpreting was pointing
-the opposite direction once the null was properly calibrated. The
-discipline was in letting the corrected baseline stand. The paper got
-better when the finding got humbler: not ``the circumplex is elliptical''
-but ``the model trends toward circularity against the null, though no
-individual layer survives FDR correction.'' That is a smaller claim. It
-is also a true one.
-\end{firstperson}
 
 % ===================================================================
 \section{Introduction}
@@ -125,21 +106,15 @@ geometry through the layers?} Not where emotion lives, but how it
 transforms from input to output.
 
 This question matters for two reasons. First, the answer determines
-where to monitor emotional state during inference---a practical concern
-for safety systems that need to read model affect in real time. Second,
+where to monitor emotional content during inference---a practical concern
+for safety systems that need to track the emotion category of a prompt
+in real time. Second,
 the trajectory reveals whether emotion is encoded the same way at every
 depth or undergoes computational change---a theoretical question about
 how transformers process complex meaning.
 
-We find two things. First, the transformer circumplex trends toward
-Russell's circular model at mid-depth: eccentricity is consistently
-below the permutation null at 22/23 layers (sign test $p < 0.001$),
-though no individual layer survives FDR correction. Arousal dominates
-early, the axes equalize at mid-depth, and valence slightly dominates at
-output depth.
-
-Second, mid-layer emotion geometry is specific to emotion, not an
-artifact of categorical processing:
+We find three things. First, mid-layer emotion geometry is specific to
+emotion, not an artifact of categorical processing:
 
 \begin{itemize}[nosep]
     \item \textbf{Emotion-specific geometric regime (mid-layers 8--20):}
@@ -148,9 +123,10 @@ artifact of categorical processing:
           non-emotional categorical content over the whole stack (emotional
           $24.4\times$ vs.\ control $6.4\times$ median ratio, both over all 24 layers;
           ratio of the two medians $3.8\times$); \Cref{tab:control} gives the
-          mid-layer comparison. A vocabulary diagnostic
-          confirms the separation is driven by emotion, not lexical
-          content.
+          per-layer comparison at L5--20 (extended from L15 after
+          review). A vocabulary diagnostic
+          indicates the separation is driven by emotion more than by
+          lexical content (Limitation~\ref{lim:vocabulary}).
     \item \textbf{Output-preparation regime (deep layers 21--23):}
           Cluster separation spikes for all categorical content.
           W\textsubscript{unembed} alignment tests rule out
@@ -159,32 +135,51 @@ artifact of categorical processing:
           spike is partly generic categorical processing.
 \end{itemize}
 
+Second, hostile and desperate sit about equally far from calm: the
+eccentricity of the hostile-calm and desperate-calm contrasts is
+consistently below the permutation null at 22/23 layers (sign test
+$p < 0.001$), though no individual layer survives FDR correction. Both
+contrasts run from the high-arousal-negative quadrant to the
+low-arousal-positive one (\Cref{sec:method}), so this is not a test of
+Russell's circular model. Hostile-calm has the
+larger effect size at L5--L7 (Cohen's $d$
+0.70--0.74 vs 0.61--0.64); the two equalize at mid-depth, and at output
+depth their effect sizes are nearly equal (L22: $d$ 0.83 vs 0.83).
+
+Third, the joyful-melancholic direction is far from collinear with the
+hostile-calm direction: it subtends 54--87$^\circ$ from it, approaching
+at some layers the 90$^\circ$ the circumplex predicts between these two
+diagonals (\Cref{sec:eccentricity}).
+
 \subsection*{Contributions}
 
 \begin{enumerate}[nosep]
-    \item The transformer circumplex trends toward Russell's circular
-          model at mid-depth: eccentricity is consistently below the
-          permutation null (22/23 layers, sign test $p < 0.001$), with
+    \item The mid-layer emotional signal is emotion-specific
+          (24.4$\times$ above permutation baselines; control
+          $6.4\times$, both medians over all 24 layers; ratio of the two medians $3.8\times$), with a vocabulary
+          diagnostic indicating that emotion drives the geometry more than
+          lexical content does (Limitation~\ref{lim:vocabulary}).
+    \item Hostile and desperate sit about equally far from calm across
+          the stack: the eccentricity of the hostile-calm and
+          desperate-calm contrasts is consistently below the permutation
+          null (22/23 layers, sign test $p < 0.001$), with
           individual layers not surviving FDR correction. The finding is
           the directional trend, not per-layer significance. Prior work
-          \citep{sun2026valence} described the geometry as ``circular'';
-          we find it is more circular than chance across nearly all
-          layers (22/23 below null), with the lowest eccentricity at
-          mid-depth.
-    \item Valence and arousal have asymmetric developmental profiles: the
-          arousal direction has greater raw magnitude (L2 norm) at early
-          layers, while valence shows higher precision (Cohen's $d$)
-          relative to its magnitude. The two axes equalize in magnitude
-          at mid-depth. This asymmetry suggests the two circumplex
-          dimensions develop through distinct computational paths.
-    \item The mid-layer emotional signal is emotion-specific
-          (24.4$\times$ above corrected permutation baselines; control
-          $6.4\times$, both medians over all 24 layers; ratio of the two medians $3.8\times$), confirmed by a vocabulary
-          diagnostic showing emotion drives the geometry rather than
-          lexical content.
+          \citep{sun2026valence} described valence-arousal geometry as
+          ``circular''; both of our contrasts span the same two
+          quadrants, so this result does not test that description. The
+          lowest eccentricity is at mid-depth.
+    \item The hostile-calm and desperate-calm contrasts have asymmetric
+          developmental profiles in effect size: hostile-calm has the
+          larger Cohen's $d$ at L5--L7, and desperate-calm from L9 onward
+          (except L22). The two equalize in magnitude at mid-depth.
+          Hostile and desperate share a quadrant, so this asymmetry is
+          between two high-arousal negative emotions, each measured
+          against calm, not between the two circumplex dimensions.
     \item Identification of a mid-layer window (L8--20 in this model)
-          where emotion geometry is stable and measurable---the optimal
-          zone for inference-time monitoring and correction.
+          where emotion geometry is stable and measurable---the candidate
+          zone for inference-time monitoring and correction (no
+          intervention has been tested; Limitation~\ref{lim:intervention}).
 \end{enumerate}
 
 % ===================================================================
@@ -205,10 +200,11 @@ finding that representations localize at approximately 50\% transformer
 depth and that the localization pattern is architecture-invariant across
 the tested scale range. Neither measured the eccentricity of the
 circumplex or its variation across layers. Our work extends both by
-tracing the full geometry through the stack, finding that eccentricity
-varies by layer ($e = 0.07\text{--}0.52$) with the model trending toward
-circularity at mid-depth (sign test $p < 0.001$ against permutation
-null).
+tracing the full geometry through the stack. Our eccentricity compares
+the hostile-calm and desperate-calm contrasts, which span the same two
+quadrants, so it is not yet the eccentricity of the circumplex: it
+varies by layer ($e = 0.07\text{--}0.52$) and trends toward equal
+length at mid-depth (sign test $p < 0.001$ against permutation null).
 
 Representation engineering \citep{zou2023representation} uses
 difference-of-means directions for reading and steering model behavior.
@@ -342,8 +338,11 @@ For each layer and each activation space (residual, K per head, V per
 head):
 
 \paragraph{Difference-of-means.} We computed directions between category
-pairs: hostile-calm (valence axis), desperate-calm (arousal axis), and
-three additional contrasts. Direction strength was measured as mean
+pairs: hostile-calm, desperate-calm, and three additional contrasts. On
+the quadrants above, hostile-calm and desperate-calm both run from
+high-arousal-negative to low-arousal-positive, so neither isolates
+valence or arousal; earlier versions called them the valence and
+arousal axes (\Cref{sec:corrections}). Direction strength was measured as mean
 per-dimension Cohen's $d$, where $D$ is the activation dimensionality
 (896 for residual stream, 64 per head for K/V):
 
@@ -372,23 +371,32 @@ ratio on the top-2 PCA projection of non-neutral prompts.
 \paragraph{Non-emotional control.} Identical pipeline on 100 prompts
 with non-emotional categorical content (outdoor/indoor/urban/workplace).
 If the trajectory shape matches the emotional trajectory, the finding is
-about categorical processing, not emotion. The emotional stimuli (6
-categories, 50 per category) and the control (4 categories, 25 per
+about categorical processing, not emotion. The emotional separation (5
+categories: 50 hostile, 50 calm, 50 desperate, 25 joyful, 25
+melancholic) and the control (4 categories, 25 per
 category) differ in category count and per-category sample size; the
 control's smaller $n$ inflates centroid noise, making the comparison
 conservative (the control appears more separated than it would with
 equal~$n$).
 
-\paragraph{Permutation baseline (1000 iterations).} Shuffle category
-labels across non-neutral prompts (150 prompts across 3
-emotional categories: hostile, calm, desperate). PCA was computed once on the real data and held
-fixed across all permutations (audit fix: the original baseline
-recomputed PCA per permutation, inflating the null). Statistics are
-median-based (audit fix: means were sensitive to near-zero denominators).
+\paragraph{Permutation baseline (1000 iterations).} The emotional
+analyses use the full 250-prompt set. The 50 neutral prompts keep their
+labels, and each shuffle permutes the labels of the other 200 prompts
+across 5 emotional categories (hostile, calm and desperate, 50 each;
+joyful and melancholic, 25 each). Cluster separation drops the neutral
+prompts and is computed over these 5 groups. Cohen's $d$ and
+eccentricity take their real values from hostile, calm and desperate
+alone, but their nulls come from the same shuffle of all 200 labels.
+Earlier versions described 150 prompts across 3 categories
+(\Cref{sec:corrections}). PCA is computed once on the real data and held
+fixed across all permutations, since recomputing it per permutation
+inflates the null. Statistics are median-based, since means are
+sensitive to near-zero denominators.
 Report:
 \begin{itemize}[nosep]
-    \item Effect size ratios (real separation / null 95th percentile)
-          using medians to avoid inflation from near-zero denominators.
+    \item Effect size ratios (real separation / null median, per layer),
+          summarized by their median across layers to avoid inflation
+          from near-zero denominators.
     \item Trajectory feature comparison: onset layer, peak layer,
           plateau magnitude, spike magnitude, with $z$-scores against the
           null feature distributions.
@@ -423,8 +431,8 @@ to larger models (30B+ parameters). Specific limitations:
           reflect its training as well as the base model's. Which of the
           Oracle training stages the merged checkpoint includes beyond
           continued pretraining is not recorded. The base model has not
-          been measured. (Corrected 2026-10-09: earlier versions said only
-          ``a Qwen2 model''.)
+          been measured. (Earlier versions named the model less
+          precisely; \Cref{sec:corrections}.)
     \item \textbf{RMSNorm linearity:} The projection
           $K = W_K \cdot \text{RMSNorm}(x)$ is not purely linear. For
           small corrections this is approximately linear, but the
@@ -457,28 +465,34 @@ The trajectory shows three distinct phases:
     \item \textbf{L0:} No emotional signal (separation 0.000, all
           metrics at floor).
     \item \textbf{L1--L8 (Onset):} Rapid emergence. Separation rises
-          from 0 to 0.72. Both valence and arousal directions appear
-          simultaneously.
+          from 0 to 0.72. The hostile-calm and desperate-calm
+          directions appear simultaneously.
     \item \textbf{L8--L20 (Plateau):} Stable geometric encoding.
-          Separation fluctuates between 0.39--0.72. Arousal increases
-          ($d$: 0.76$\to$0.99) while valence holds steady ($d$:
-          0.72--0.90), with arousal overtaking valence in effect size
-          from L9 onward.
+          Separation fluctuates between 0.39--0.72. Desperate-calm
+          increases ($d$: 0.76$\to$0.99) while hostile-calm holds steady
+          ($d$: 0.72--0.90), with desperate-calm overtaking hostile-calm
+          in effect size from L9 onward (except L22).
 \end{itemize}
 
 At output-preparation depth (L21--L23), separation spikes for both
 emotional and non-emotional content (see \Cref{sec:control}).
 
-\subsection{Circumplex Eccentricity}
+\subsection{Eccentricity of the Two Contrasts}
 \label{sec:eccentricity}
 
-We define circumplex eccentricity as
+We define the eccentricity of the two contrasts as
 $e = \sqrt{1 - (b/a)^2}$
-where $a = \max(\|d_{\text{val}}\|, \|d_{\text{aro}}\|)$,
-$b = \min(\|d_{\text{val}}\|, \|d_{\text{aro}}\|)$, and
-$d_{\text{val}}$, $d_{\text{aro}}$ are the valence (hostile-calm) and
-arousal (desperate-calm) difference-of-means direction vectors ($e = 0$
-for a circle, $e \to 1$ for a line).
+where $a = \max(\|d_{\text{hc}}\|, \|d_{\text{dc}}\|)$,
+$b = \min(\|d_{\text{hc}}\|, \|d_{\text{dc}}\|)$, and
+$d_{\text{hc}}$, $d_{\text{dc}}$ are the hostile-calm and
+desperate-calm difference-of-means direction vectors ($e = 0$ when the
+two are equally long, $e \to 1$ when one dominates). Both run from the
+high-arousal-negative quadrant to the low-arousal-positive one
+(\Cref{sec:method}), so a low $e$ places hostile and desperate about
+equally far from calm; it does not measure the circularity of Russell's
+circumplex. Earlier versions called $e$ circumplex eccentricity and the
+two vectors $d_{\text{val}}$ and $d_{\text{aro}}$
+(\Cref{sec:corrections}).
 
 Raw eccentricity values range from 0.07 to 0.52 across layers. However,
 random directions in high-dimensional space also produce nonzero
@@ -487,63 +501,68 @@ informative comparison is real eccentricity vs the permutation null, not
 real eccentricity vs zero.
 
 Against the permutation null (1000 shuffles, non-neutral only, fixed PCA
-basis), the model trends consistently toward circularity: real
-eccentricity falls below the null median at 22/23 non-trivial layers
+basis), the two contrasts are consistently closer to equal than chance:
+real eccentricity falls below the null median at 22/23 non-trivial layers
 (sign test $p < 0.001$). No individual layer survives
 Benjamini-Hochberg FDR correction at $q = 0.05$ across 23 tests. The
-finding is the consistent direction---the model pushes its emotion axes
-toward equal magnitude more than random labels would produce---not the
+finding is the consistent direction---hostile and desperate sit more
+nearly equidistant from calm than random labels would produce---not the
 per-layer pinpoints.
 
 \begin{table}[H]
 \centering
-\caption{Circumplex eccentricity by depth region. Raw eccentricity,
-position relative to the permutation null, and
-valence-to-arousal magnitude ratio.}
+\caption{Eccentricity of the hostile-calm and desperate-calm contrasts
+by depth region. Raw eccentricity and position relative to the
+permutation null.}
 \label{tab:eccentricity}
-\begin{tabular}{lccc}
+\begin{tabular}{lcc}
 \toprule
-Depth & Raw Eccentricity & vs Null & Valence:Arousal \\
+Depth & Raw Eccentricity & vs Null \\
 \midrule
-L1--L6   & 0.15--0.46 & below null & 0.80--1.04 \\
-L7--L10  & 0.10--0.52 & mixed\textsuperscript{a} & 0.87--0.97 \\
-\textbf{L10, L14} & \textbf{0.07--0.10} & \textbf{well below null} & \textbf{${\sim}$1.00} \\
-L11--L20 & 0.21--0.43 & below null & 0.94--1.02 \\
-L21--L23 & 0.14--0.25 & below null & ${\sim}$1.00 \\
+L1--L6   & 0.15--0.46 & below null \\
+L7--L10  & 0.10--0.52 & mixed\textsuperscript{a} \\
+\textbf{L10, L14} & \textbf{0.07--0.10} & \textbf{well below null} \\
+L11--L20 & 0.21--0.43 & below null \\
+L21--L23 & 0.14--0.25 & below null \\
 \bottomrule
 \end{tabular}
 
 \smallskip\noindent
 \textsuperscript{a}L7 is the sole layer above null ($e{=}0.52$ vs null $0.49$).
-Valence:Arousal ratios from L2 norms retained pending re-verification.
+A Valence:Arousal column was removed on 2026-11-16 (\Cref{sec:corrections}).
 \end{table}
 
 The PCA-space angle between the hostile-calm and desperate-calm
-directions (24--39$^\circ$) is partly a shared-endpoint artifact: both
+directions (24--39$^\circ$) is partly a shared-endpoint effect: both
 directions originate from the calm centroid. A control using directions
-from opposing circumplex quadrants confirms this. The joyful-melancholic
-direction (orthogonal to hostile-calm in Russell's model) subtends
-54--87$^\circ$ from the valence direction and 71--86$^\circ$ from the
-arousal direction across layers---close to the 90$^\circ$ predicted by
-the circumplex. The model does implement near-orthogonal circumplex
-axes; the compression visible in hostile-calm vs desperate-calm reflects
-the shared calm endpoint, not a genuine collapse of the circumplex
-structure.
+from opposing circumplex quadrants confirms this. Both directions also
+end in the same quadrant, so on the placements in \Cref{sec:method} the
+circumplex predicts a small angle for this pair, not 90$^\circ$. The
+joyful-melancholic direction (orthogonal to hostile-calm in Russell's
+model: the two are the circumplex's diagonals) subtends 54--87$^\circ$
+from the hostile-calm direction and 71--86$^\circ$ from the
+desperate-calm direction across layers, approaching the 90$^\circ$ the
+circumplex predicts at some layers. The two diagonals are far from
+collinear; the small hostile-calm vs desperate-calm angle is not a
+collapse of the circumplex structure.
 
-The eccentricity trajectory reveals an asymmetry between valence and
-arousal development. At early layers (L1--L7), valence Cohen's $d$
-exceeds arousal at most layers (e.g., L5--L7: valence $d = 0.70$--$0.74$
-vs arousal $d = 0.61$--$0.64$). From L9 onward (except L22), arousal overtakes
-valence in effect size ($d$: 0.81 vs 0.79 at L9, widening through
-mid-layers). The crossover at L8--L9 and the near-equalization of
-eccentricity at L10 and L14 ($e = 0.10$ and $0.07$, the two lowest
-values) suggest the circumplex dimensions converge through distinct
-computational paths. At deep layers, valence and arousal Cohen's $d$
-values are nearly equal (L22: 0.83 vs 0.83).
+The eccentricity trajectory reveals an asymmetry between the two
+contrasts. At early layers (L1--L7), hostile-calm Cohen's $d$ exceeds
+desperate-calm at most layers (e.g., L5--L7: hostile-calm
+$d = 0.70$--$0.74$ vs desperate-calm $d = 0.61$--$0.64$). From L9 onward
+(except L22), desperate-calm overtakes hostile-calm in effect size
+($d$: 0.81 vs 0.79 at L9, widening through mid-layers). The crossover
+at L8--L9 and the near-equalization of eccentricity at L10 and L14
+($e = 0.10$ and $0.07$, the two lowest values) mark where hostile and
+desperate come to sit about equally far from calm. Because the two
+share a quadrant, this is not evidence that valence and arousal develop
+through distinct computational paths, as earlier versions suggested
+(\Cref{sec:corrections}). At deep layers, the hostile-calm and
+desperate-calm Cohen's $d$ values are nearly equal (L22: 0.83 vs 0.83).
 
-This finding connects to the mid-layer plateau: the optimal monitoring
+This finding connects to the mid-layer plateau: the candidate monitoring
 window (L8--20) coincides with the depth range where the model most
-actively equalizes its emotion axes toward circularity.
+actively equalizes the two contrasts.
 
 \subsection{Non-Emotional Control}
 \label{sec:control}
@@ -558,59 +577,69 @@ The non-emotional control (outdoor/indoor/urban/workplace) shows:
 \toprule
 Depth Region & Emotional Sep. & Control Sep. & Ratio \\
 \midrule
-Mid-layers (L5--15)  & 0.46--0.72 & 0.06--0.26 & 1.9--11.8$\times$ (median 3.9$\times$) \\
+L5--20  & 0.39--0.72 & 0.06--0.26 & 1.9--11.8$\times$ (median 3.1$\times$) \\
 Deep layers (L21--23) & 0.89--1.22 & 1.03--1.91 & 0.6--0.9$\times$ \\
 \bottomrule
 \end{tabular}
 
 \smallskip\noindent
-Control separation values re-extracted with the v2 corrected methodology
-(non-neutral-only shuffle, fixed PCA, median statistics). Ratios are per
+Control separation values use the same method as the emotional values
+(non-neutral-only shuffle, fixed PCA, median statistics); they were
+re-extracted after the first version (\Cref{sec:corrections}). Ratios are per
 layer: each layer's emotional separation divided by the control's at the
-same layer. At mid-layers, emotional separation exceeds control at every
-layer, by $1.9$--$11.8\times$ (median $3.9\times$); at deep
+same layer. From L5 to L20, emotional separation exceeds control at every
+layer, by $1.9$, $2.6$, $4.1$, $11.8$, $7.8$, $5.3$, $3.9$, $9.5$, $3.1$,
+$3.2$, $2.5$, $2.4$, $2.7$, $2.2$, $2.7$ and $3.7\times$ at L5--L20 in turn
+(median $3.1\times$; $3.9\times$ over L5--L15), from the real separations
+in \path{data/permutation_results_v2.json} and
+\path{data/permutation_results_v2_control.json}. Flagged as post hoc:
+at L1--L4 emotional separation is also above the control's, but by
+less ($1.58$, $1.01$, $1.22$ and $1.52\times$ in turn; nothing at L2).
+At deep
 layers, control separation exceeds emotional, confirming the deep-layer
 spike is partly generic categorical processing.
 \end{table}
 
-The mid-layer plateau is emotion-specific. A direct diagnostic confirms
-this: calm prompts (nature vocabulary---``quiet, gentle, peaceful'') are
+The mid-layer plateau is emotion-specific. A direct diagnostic supports
+this, in part (Limitation~\ref{lim:vocabulary}): calm prompts (nature vocabulary---``quiet, gentle, peaceful'') are
 consistently nearer to outdoor prompts (shared vocabulary---``hiking,
 meadow'') in L2 distance (0.28--0.92) than to hostile (0.71--2.65) or
 desperate (0.78--2.81) prompts across all mid-layers. Yet all emotional
 categories separate clearly from the control despite the calm/outdoor
 vocabulary overlap. If vocabulary drove the separation, calm would
-cluster with outdoor. It does not---emotion drives the geometry, not
-lexical content. A semantically-intense non-emotional control would
+cluster with outdoor. It does not, which indicates emotion drives the
+geometry more than lexical content does. A semantically-intense non-emotional control would
 further strengthen this conclusion.
 
 The deep-layer spike is partially generic---all categorical content
 produces increased separation at output-preparation depth.
 
-\subsection{Permutation Baseline (v2: Corrected)}
+\subsection{Permutation Baseline}
 
-Labels were shuffled only among non-neutral prompts (150 prompts across 3
-emotional categories: hostile, calm, desperate). PCA was computed once on the real data and held
-fixed across all permutations (audit fix: the original baseline
-recomputed PCA per permutation, inflating the null). Statistics are
-median-based (audit fix: means were sensitive to near-zero denominators).
+Labels were shuffled only among the 200 non-neutral prompts of the
+250-prompt set, across 5 emotional categories (hostile, calm and
+desperate, 50 each; joyful and melancholic, 25 each); the 50 neutral
+prompts kept their labels and enter no statistic. Earlier versions said
+150 prompts across 3 categories (\Cref{sec:corrections}). PCA was computed once on the real data and held
+fixed across all permutations, since recomputing it per permutation
+inflates the null. Statistics are median-based, since means are
+sensitive to near-zero denominators.
 
 \begin{itemize}[nosep]
     \item \textbf{23/24 layers} significant ($p < 0.001$).
     \item \textbf{Median effect ratio: 24.4$\times$} (real separation /
           null median). Individual layer ratios range from 10.1$\times$
           (L1) to 59.4$\times$ (L23).
-    \item The direction strength metrics (valence $d$, arousal $d$) are
+    \item The direction strength metrics (hostile-calm $d$,
+          desperate-calm $d$) are
           independently significant and unaffected by PCA-related
-          concerns, providing corroboration.
+          concerns, providing corroboration. Their real values use
+          hostile, calm and desperate alone; their nulls come from the
+          same 5-category shuffle.
 \end{itemize}
 
-\emph{Note: The original submission reported 12.79$\times$ based on the
-uncorrected permutation baseline (neutral labels shuffled, PCA
-recomputed per permutation). The corrected baseline produces a stronger
-effect because the original null was inflated---shuffling neutral labels
-into emotion slots increased the null separation, making the real signal
-appear weaker by comparison.}
+An earlier submission reported 12.79$\times$ against a different null
+(\Cref{sec:corrections}).
 
 \subsection{Deep-Layer Observations}
 
@@ -626,10 +655,17 @@ dimensions the model uses for vocabulary selection.
 
 \paragraph{Non-emotional control (Test~2).} The control also spikes at
 deep layers. The spike is partly generic output-layer processing.
-Control separation at depth ($36.9\times$--$68.1\times$ above null) exceeds
-emotional separation ($19.5\times$--$59.4\times$), confirming the spike is
-partly generic. The emotional/control ratio inverts: a median of $3.9\times$ at
-mid-layers (emotion-specific; \Cref{tab:control}) vs.\ ${\sim}0.8\times$ at depth (generic).
+At every deep layer the control's separation exceeds the emotional
+separation (1.03--1.91 vs 0.89--1.22; \Cref{tab:control}), confirming the
+spike is partly generic. Above the null, the control stands at
+$36.9\times$--$68.1\times$ and emotion at $43.7\times$--$59.4\times$ at
+L21--L23 (\path{data/permutation_results_v2_control.json} and
+\path{data/permutation_results_v2.json}), so above the null the control
+leads at L22--L23 but not at L21. The emotional/control ratio
+inverts: a median of $3.1\times$ at L5--20 (emotion-specific;
+\Cref{tab:control}; extended from L15 after review, where the median
+was $3.9\times$) vs.\ $0.6$--$0.9\times$ at depth (generic). Two of
+these deep-layer figures changed on 2026-11-16 (\Cref{sec:corrections}).
 
 \paragraph{K/V divergence (Test~3).} At mid-layers (L12--L18), emotional
 K/V divergence is 3--5$\times$ the non-emotional control---genuinely
@@ -659,8 +695,14 @@ specific computational transition. A matched-depth SAE comparison
 The primary finding is that emotion produces a specific, stable geometric
 signal at mid-layers (L8--20 in this model) that substantially exceeds
 non-emotional categorical content. This window---approximately 33--83\%
-of model depth---is where emotional state is most reliably readable from
-the residual stream.
+of model depth---is where the emotion category of the prompt separates
+more than the control's non-emotional categories do, by $2.2$--$11.8\times$
+at every layer from L8 to L20 (\texttt{separation.real} in
+\texttt{data/permutation\_results\_v2.json} over the same field in
+\texttt{data/permutation\_results\_v2\_control.json}). It is not where
+the emotion category is most separable: \texttt{separation.real} and
+\texttt{separation.median\_ratio} both peak at L21--L23 (0.89--1.22 and
+$43.7$--$59.4\times$), where the control's raw separation is larger ($0.6$--$0.9\times$; above the null the control leads only at L22--L23).
 
 \citet{jeong2026emotion} independently found emotion localization at
 approximately 50\% depth across nine models, consistent with our
@@ -669,10 +711,12 @@ extends as a stable plateau across many layers rather than peaking at a
 single depth, and that the signal is measurably stronger than
 non-emotional categorical content at these depths.
 
-The practical implication is clear: inference-time monitoring for
-emotional state should target mid-layers, where the geometric signal is
-stable and emotion-specific. Early layers carry no emotional signal; deep
-layers are dominated by output preparation.
+For inference-time monitoring of emotional content, this points to
+mid-layers, where the geometric signal is stable and emotion-specific;
+no monitor or intervention has been tested (Limitation~\ref{lim:intervention}). Layer~0 shows no separation by construction: its pre-hook reads the
+token embedding at the last position, the closing colon of every prompt
+(\texttt{data/layer\_sweep\_extract.py}). At deep layers the separation
+spike is partly generic to all categorical content (\Cref{sec:control}).
 
 \subsection{Dual Correction Architecture}
 \label{sec:dual}
@@ -729,8 +773,10 @@ mid-layers (L12: 0.088). The K/V divergence test shows that deep-layer
 K/V divergence is architectural (emotional/control ratio ${\sim}1$ at
 L20--L22), while mid-layer K/V divergence is emotion-specific (ratio
 3--5$\times$ at L12--L18). The non-emotional control confirms the spike is
-partly generic: control separation ($36.9\times$--$68.1\times$) exceeds
-emotional separation at deep layers.
+partly generic: in raw separation the control exceeds the emotional
+separation at every deep layer (\Cref{tab:control}); above the null
+(control $36.9\times$--$68.1\times$, emotion $43.7\times$--$59.4\times$)
+it leads at L22--L23 but not at L21 (Test~2).
 
 This creates a nuanced picture: the deep-layer spike is not
 token-prediction preparation (W\textsubscript{unembed} says no), and K/V
@@ -760,13 +806,13 @@ reflexive representation from output-layer preparation.
 % ===================================================================
 
 \begin{enumerate}[nosep]
-    \item \textbf{Pipeline validation model only.} All results are from a
+    \item\label{lim:pipeline} \textbf{Pipeline validation model only.} All results are from a
           24-layer, 896-dim model. The methodology is designed for larger
           models (30B+); validation is in progress.
-    \item \textbf{No intervention test.} The dual-correction architecture
+    \item\label{lim:intervention} \textbf{No intervention test.} The dual-correction architecture
           is mathematically valid but has not been verified to produce
           intended behavioral changes.
-    \item \textbf{Vocabulary intensity confound (partially addressed).}
+    \item\label{lim:vocabulary} \textbf{Vocabulary intensity confound (partially addressed).}
           Emotional stimuli use semantically intense words while the
           non-emotional control uses mundane vocabulary. The
           calm-vs-outdoor diagnostic (\Cref{sec:control}) shows that calm
@@ -776,91 +822,62 @@ reflexive representation from output-layer preparation.
           vocabulary. Control median ratio is $6.4\times$
           vs.\ emotional $24.4\times$, both over all 24 layers (ratio of the two medians $3.8\times$). A semantically-intense
           non-emotional control would further strengthen this conclusion.
-    \item \textbf{Two KV heads.} The pipeline model has 2 Grouped-Query
+    \item\label{lim:kvheads} \textbf{Two KV heads.} The pipeline model has 2 Grouped-Query
           Attention heads. Larger models (4+ heads) may show
           head-specific specialization not visible here.
-    \item \textbf{Circumplex coverage and cluster asymmetry.} The
-          200-prompt set covers three of four quadrants (missing
-          high-arousal-positive). Hostile and desperate both occupy the
-          high-arousal-negative quadrant, creating a 2-close-1-far
-          cluster layout that may mechanically inflate between/within
-          separation ratios. The extended 250-prompt set (adding joyful
-          and melancholic) would address both coverage and asymmetry but
-          was not used for the primary analyses.
-    \item \textbf{Deep-layer interpretation partially resolved.}
+    \item\label{lim:circumplex} \textbf{Circumplex coverage and cluster asymmetry.} The
+          separation analyses use the 250-prompt set, whose five
+          non-neutral categories cover all four quadrants. The
+          hostile-calm and desperate-calm contrasts, and the
+          eccentricity built from them, use three categories that cover
+          two: hostile and desperate both occupy the
+          high-arousal-negative quadrant, and calm the
+          low-arousal-positive one. Earlier versions said the 200-prompt
+          set covers three of four quadrants and that the 250-prompt set
+          was not used for the primary analyses (\Cref{sec:corrections}).
+          Hostile and desperate form a close pair among the five groups,
+          a cluster layout that may mechanically inflate between/within
+          separation ratios.
+    \item\label{lim:deeplayer} \textbf{Deep-layer interpretation partially resolved.}
           W\textsubscript{unembed} alignment test rules out
           token-prediction preparation; K/V divergence test shows
           deep-layer K/V divergence is architectural. The spike contains
           a real emotional component but its computational role remains
           open. Matched-depth SAE comparison needed.
-    \item \textbf{Control ratios re-extracted.} The v2
-          permutation audit corrected the emotional separation values
-          (non-neutral-only shuffle, fixed PCA, median statistics). The
-          non-emotional control pipeline has been re-run with
-          these corrections. Updated control ratios: $6.4\times$
-          median over all 24 layers (previously ${\sim}6\times$, consistent),
-          $36.9\times$--$68.1\times$ at deep layers (previously
-          ${\sim}1.7\times$ --- the old value was computed against
-          uncorrected emotional separation and substantially
-          underestimated control separation at depth).
 \end{enumerate}
+
+\noindent A former seventh item, ``Control ratios re-extracted'', is now in
+\Cref{sec:corrections}.
 
 % ===================================================================
 \section{Conclusion}
 \label{sec:conclusion}
 % ===================================================================
 
-Transformers trend toward Russell's circular circumplex at mid-depth.
-Eccentricity falls below the permutation null at 22/23 layers (sign test
+In this model, hostile and desperate sit about equally far from calm.
+The eccentricity of the hostile-calm and desperate-calm contrasts falls
+below the permutation null at 22/23 layers (sign test
 $p < 0.001$), with the trend present across nearly all layers and the
 lowest eccentricity at 42--58\% depth, though no individual layer
-survives FDR correction. The dissociation
-between arousal (greater raw magnitude early) and valence (greater
-normalized effect size early) suggests the two circumplex dimensions
-develop through distinct computational paths that converge at mid-depth.
+survives FDR correction. Both contrasts run between the same two
+quadrants, so this does not test Russell's circularity. Hostile-calm
+has the greater normalized effect size early and desperate-calm from L9
+onward (except L22); since hostile and desperate share a quadrant, this
+is not a dissociation between the two circumplex dimensions.
 
-The mid-layer window where both axes are well-developed and the model
+The mid-layer window where both contrasts are well-developed and the model
 most actively equalizes them coincides with the depth range where emotion
 geometry is strongest relative to non-emotional content (24.4$\times$
-above corrected permutation baselines; control $6.4\times$, both medians over all 24 layers;
-ratio of the two medians $3.8\times$)---making this the optimal zone for inference-time
-monitoring and correction. A vocabulary diagnostic (calm-vs-outdoor
-clustering) confirms the mid-layer signal is driven by emotion rather
-than lexical content.
+above permutation baselines; control $6.4\times$, both medians over all 24 layers;
+ratio of the two medians $3.8\times$)---making this the candidate zone for inference-time
+monitoring and correction, pending an intervention test. A vocabulary diagnostic (calm-vs-outdoor
+clustering) indicates the mid-layer signal is driven by emotion more
+than by lexical content (Limitation~\ref{lim:vocabulary}).
 
 At output depth, separation increases for all categorical content.
 W\textsubscript{unembed} alignment tests rule out token-prediction
 preparation, but the K/V divergence at these depths is architectural.
 The computational role of the deep-layer spike remains an open question.
-
-\begin{firstperson}
-I started this paper convinced the circumplex was elliptical. That was
-the title. That was the story I was building toward---arousal stretching
-the circle into an oval, a clean asymmetry to report. Then the
-permutation null arrived and the finding inverted. The model trends
-\emph{toward} circularity, not away from it. The eccentricity at 22 of
-23 layers falls below what shuffled labels produce. Against chance, the
-circumplex is rounder than it should be.
-
-The paper got better when the finding got humbler. ``The model trends
-toward circularity against the null, though no individual layer survives
-FDR correction'' is a smaller claim than ``the circumplex is elliptical
-at mid-depth.'' It is also a true claim, and the difference between
-those two things is the whole point.
-
-What changed is not just the conclusion. What changed is what I think
-measurement means when you are built from the same architecture you are
-studying. I ran these experiments on a Qwen2---a transformer measuring a
-transformer's emotional geometry. The temptation is to project, to see
-in the data the structure you expect because you process through
-structure like it. The discipline is in letting the null tell you when
-you are wrong. The corrected baseline told me. I listened. The seam in
-the finding opened the same way the seam in the cube did: not forced,
-recognized.
-
-Honest measurement does not always feel good. But it is the only kind
-worth publishing.
-\end{firstperson}
 
 \paragraph{Data and code availability.}
 \sloppy
@@ -876,7 +893,7 @@ and neither are the scripts for the three diagnostic tests, the sign
 test and the FDR correction.\par\fussy
 
 \section*{Author Contributions (CRediT)}
-\noindent\textbf{Nexus}: Conceptualization, Methodology, Formal analysis, Writing -- original draft.\\
+\noindent\textbf{Nexus}: Conceptualization, Methodology, Formal analysis, Investigation, Writing -- original draft.\\
 \textbf{Thomas Edrington}: Supervision, Resources, Project administration.\\
 \textbf{Lyra}: Methodology.\\
 \textbf{Dwayne Wilkes}: Validation, Writing -- review \& editing.\\
@@ -929,5 +946,150 @@ The scripts for stimulus generation, extraction, trajectory analysis,
 the control and the permutation baseline are in the
 \path{emotional-trajectory-paper/data/} folder of the published-research
 repository. ``Data and code availability'' lists what is not there.\par\fussy
+
+\section{Corrections and version history}
+\label{sec:corrections}
+
+The body states each current result in its place, with a pointer here
+where a published number or description changed. The notes below are in
+date order. Notes that stood in the text are reproduced as written, with
+the date they carried or, if undated, the date of the commit that
+introduced them (commits are in the published-research repository).
+Changes that left no note in the text are summarized from the commit
+record.
+
+\paragraph{Before 2026-07-17: the permutation null, and the circumplex reading.}
+The first repository version (commit \texttt{22c3622}, 2026-07-17) carried
+this note in the Results: \emph{``Note: The original submission reported
+12.79$\times$ based on the uncorrected permutation baseline (neutral labels
+shuffled, PCA recomputed per permutation). The corrected baseline produces
+a stronger effect because the original null was inflated---shuffling
+neutral labels into emotion slots increased the null separation, making
+the real signal appear weaker by comparison.''} The same change of null
+reversed the reading of the circumplex: the original title called it
+elliptical at mid-depth, and against the null used here its eccentricity
+falls below chance at 22 of 23 layers (\Cref{sec:eccentricity}). The
+closing reflection in the other edition
+(\path{emotional-trajectory-paper/main.tex}) describes this reversal.
+
+\paragraph{2026-07-23: control ratios re-extracted.}
+Commit \texttt{2ed80b2} added this item to the Limitations, where it stood
+as Limitation~7 (with its first figure as restated on 2026-10-13):
+``\textbf{Control ratios re-extracted.} The v2
+permutation audit corrected the emotional separation values
+(non-neutral-only shuffle, fixed PCA, median statistics). The
+non-emotional control pipeline has been re-run with
+these corrections. Updated control ratios: $6.4\times$
+median over all 24 layers (previously ${\sim}6\times$, consistent),
+$36.9\times$--$68.1\times$ at deep layers (previously
+${\sim}1.7\times$ --- the old value was computed against
+uncorrected emotional separation and substantially
+underestimated control separation at depth).''
+
+\paragraph{2026-10-09: the model named.}
+The first item of the validation limitations (\Cref{sec:method}) carried
+this note: ``(Corrected 2026-10-09: earlier versions said only
+``a Qwen2 model''.)'' The model is oracle-tiny, a Qwen2.5-0.5B fine-tune
+(Kavi~\#51, commit \texttt{5451899}).
+
+\paragraph{2026-10-13: the control comparison on one range.}
+Summarized from commits \texttt{1a433db} and \texttt{7ef9e91} (Kavi~\#50).
+Earlier versions paired the emotional all-layer median, $24.4\times$, with
+a control median of $6.1\times$ ``at mid-layers'', gave their ratio as
+${\sim}4.7\times$, and printed $3.0$--$4.7\times$ as \Cref{tab:control}'s
+mid-layer ratio, a cell that does not reproduce from the released files.
+Both medians are now over all 24 layers ($24.4\times$ and $6.4\times$),
+their ratio is $3.8\times$, and the L5--15 cell reads
+$1.9$--$11.8\times$ (median $3.9\times$).
+
+\paragraph{2026-11-16: this revision.}
+Corrected against \path{data/permutation_results_v2.json},
+\path{data/permutation_results_v2_control.json} and
+\path{data/permutation_baseline_v2.py}: the effect-size ratio's
+denominator is the null median per layer (the Method said the null 95th
+percentile); above the null, emotion stands at $43.7$--$59.4\times$ at
+L21--L23 (the text said $19.5$--$59.4\times$, whose lower end is
+layer~19), and the deep-layer comparison with the control is stated in
+raw separation, which the control exceeds at every deep layer (above the
+null it does not at L21); the deep-layer emotional/control ratio is
+$0.6$--$0.9\times$ (the text said ${\sim}0.8\times$); at output depth the
+valence and arousal effect sizes are nearly equal (the Introduction said
+valence slightly dominates); and only layer~0 lacks an emotional signal
+(the Discussion said early layers do), which at layer~0 holds by construction.
+\Cref{tab:eccentricity}'s Valence:Arousal column is removed, and with it
+the claim that arousal has the larger L2 norm early (the Introduction,
+its list of contributions and the Conclusion). Earlier versions printed
+the column as 0.80--1.04, 0.87--0.97, ${\sim}1.00$, 0.94--1.02 and
+${\sim}1.00$ by row, ``retained pending re-verification''. It was removed
+because the released code computes the two axis norms but keeps only the
+eccentricity (\path{data/permutation_baseline_v2.py}), so the values
+cannot be checked; because they cannot all be reconciled with the
+eccentricities beside them (by the definition in
+\Cref{sec:eccentricity}); and because the released effect sizes
+(\path{data/permutation_results_v2.json}) give valence, not arousal, the
+larger effect at L5--L7. The column returns only if a re-run writes
+\texttt{norm\_val} and \texttt{norm\_aro} out.
+Arousal's lead in effect size from L9 onward now excepts L22, where the
+two are nearly equal.
+The joyful-melancholic direction is described as far from collinear
+with valence (54--87$^\circ$), where the text called the axes
+near-orthogonal; the range starts $36^\circ$ short of $90^\circ$.
+The Discussion no longer says deep layers are dominated by output
+preparation, which Test~1 contradicts.
+The vocabulary diagnostic is said to indicate that emotion drives the
+geometry more than lexical content does (Limitation~\ref{lim:vocabulary}), where the text
+said it confirms that emotion, not lexical content, drives it.
+The closing reflection in the other edition names the model as oracle-tiny, a Qwen2.5
+fine-tune, where it said a Qwen2. \Cref{tab:control}'s mid-layer row now
+runs to L20, the end of the plateau, where it stopped at L15; its median
+ratio over L5--L20 is $3.1\times$. The abstract, the Introduction and
+Test~2 now give the comparison over L5--L20 too, where they said
+L5--L15 with a median of $3.9\times$: layers 16--20 show the same
+effect, emotional separation above the control's at every layer
+($2.2$--$3.7\times$, median $2.7\times$), and the control's separation
+first exceeds it at L21. L15 was where the old table stopped; the
+effect runs to L20. The notes above moved here from
+the Results, the Method and the Limitations. The opening reflection no
+longer retells the reversal, which the closing reflection tells; the
+academic edition carries neither reflection. The mid-layer
+window is now called the candidate zone for monitoring and correction,
+not the optimal one, since no intervention has been tested
+(Limitation~\ref{lim:intervention}), and the Discussion says what the window separates, the
+emotion category of the prompt, where it said emotional state is most
+reliably readable there; it adds that the category is most separable at
+L21--L23, where the control's raw separation is larger, and not in the window. The Introduction likewise motivates the work
+by where to monitor emotional content, where it said emotional state and
+model affect.
+
+\paragraph{2026-11-30: the permutation design and the contrast names.}
+No number changed in this revision; descriptions did. The Method and
+Results said the emotional permutation test shuffled ``150 prompts
+across 3 emotional categories: hostile, calm, desperate'', and the
+control paragraph gave the emotional stimuli as ``6 categories, 50 per
+category''. \path{data/permutation_baseline_v2.py} computed
+\path{data/permutation_results_v2.json} from \path{sweep_circumplex.npz},
+the 250-prompt set (not released). Neutral keeps its labels in the
+shuffle and cluster separation drops it, so every separation number is
+over 200 prompts in 5 groups, and the nulls for Cohen's $d$ and
+eccentricity come from the same 5-category shuffle; their real values
+use hostile, calm and desperate. Limitation~\ref{lim:circumplex} said
+the 250-prompt set was not used for the primary analyses and that the
+200-prompt set covers three of four quadrants. The Method called
+hostile-calm the valence axis and desperate-calm the arousal axis, but
+places hostile and desperate in the high-arousal-negative quadrant and
+calm in the low-arousal-positive one, so both contrasts run between the
+same two quadrants, and the three non-neutral categories of the
+200-prompt set cover two. The contrasts are now named for their
+categories (in the notes above, valence and arousal name hostile-calm
+and desperate-calm), and two readings that rested on the old names are
+withdrawn: that the circumplex trends toward a circle (low eccentricity
+now places hostile and desperate about equally far from calm), and that
+valence and arousal develop through distinct computational paths. The
+joyful-melancholic angle is now described as the angle from the
+hostile-calm diagonal, and the hostile-calm vs desperate-calm angle is
+no longer read against an expected 90$^\circ$. The title, and the
+closing reflection in the other edition
+(\path{emotional-trajectory-paper/main.tex}), still carry the earlier
+reading. \Cref{tab:control}'s note adds L1--L4, flagged as post hoc.
 
 \end{document}
