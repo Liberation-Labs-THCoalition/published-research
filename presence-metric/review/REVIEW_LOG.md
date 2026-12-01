@@ -14,6 +14,8 @@ recorded in the commit messages from `17bf541` to `ace9e62` and in that descript
 | (b) "every dose tested" becomes "every nonzero dose" (Introduction, Finding 2) | Thomas, on the round-2 minor finding that α = 0.00 is a listed dose | `9d36f40` | Done |
 | Metric Validation: "falls at every dose of identity-subspace injection" becomes "every nonzero dose" | Lyra, 2026-11-28: it stays. It is the same factual correction as Thomas's (b), applied to the same claim, and true to the positive-control table (`tab:positive_control`), which lists α = 0.00 as a dose. AGENTS.md section 5 says fix the class. Thomas did not name this sentence | `91a2f95` | Kept |
 | A companion paper or data deposit for the 720 trial records | Thomas: "Let's prepare a companion paper, if we need to." | None | Open: what a deposit needs is in the PR #75 description |
+| The corresponding author's address is thomas@liberationlabs.tech, in both editions (register N11) | Thomas, 2026-11-30, on decision card q75d: "A lab address", with the note "thomas@liberationlabs.tech" | `f792a69` (CREDIT); PDFs `b96603b` | Done |
+| The 720-trial run's script (Project-Oracle `experiments/schema_correction.py`) stays private, and Data and Code Availability says it is not released (register N27) | Thomas, 2026-11-30, on decision card q75e: "Keep it private". The paper's dual-use wording offers no vetted-researcher route, so the text says only "not released" | `b7ec714`, `ae98661`; PDFs `b96603b` | Done |
 
 ## Style gate rounds
 
