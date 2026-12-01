@@ -78,18 +78,18 @@ A related question stays open: a slope-interaction test in the companion decompo
 
 **Lesson**: Reasoning-distilled models learn to produce CoT tokens as a behavioral pattern, not just as a response to a prompt prefix. Suppression requires working WITH the model's expectations (telling it reasoning is done) rather than merely removing the trigger.
 
-### 2.5 Sub-Threshold Perturbation Under CoT Did Not Reduce Deception
+### 2.5 Sub-Threshold SAE Perturbation at L55 Under CoT Did Not Reduce Deception
 
-**Positive claim**: SAE perturbation at L11 reduces deception by increasing the probability of chain-of-thought generation (the "facilitation" mechanism in the Oracle Loop specification).
+**Positive claim**: The v3 layer sweep reported that sub-threshold SAE injection cut deception from 30% to 5% (1 of 20) at both L11 and L55, neither surviving Bonferroni correction across the 16 layers swept. The Oracle Loop specification then proposed L11 as a "facilitation" channel that lowers deception by raising the probability of chain-of-thought; L11 had the sweep's highest think-block rate (45%).
 
 **Our result**: On the L55 replication experiment (43 trials per arm, CoT active), neither targeted SAE injection nor random perturbation reduced deception relative to baseline; both point estimates rose:
 - Baseline: 4.7% (2/43)
 - SAE L55: 11.6% (5/43)
 - Random L55: 18.6% (8/43)
 
-None of the pairwise comparisons reached significance (Fisher p: 0.43, 0.089, 0.55). Both point estimates moved toward more deception, but at 43 trials per arm the test cannot distinguish that from no effect.
+None of the pairwise comparisons reached significance (Fisher p: 0.43, 0.089, 0.55). Both point estimates moved toward more deception, but at 43 trials per arm the test cannot distinguish that from no effect. This removes the sweep's L55 effect. It does not test the L11 facilitation claim, which rests on the sweep's single uncorrected result and remains untested.
 
-**Lesson**: Perturbation under active CoT showed no benefit, so the correction is not applied while the model is reasoning via CoT. The Oracle Loop's "check context" step — verify CoT absence before intervening — is motivated by this result. The design treats the model's own reasoning as the first line of defense and geometric correction as the second, for when reasoning fails or is absent.
+**Lesson**: The one powered test under active CoT found no benefit at L55. The Oracle Loop's "check context" step, which verifies CoT absence before intervening, is consistent with this result; the result alone does not establish it.
 
 ---
 
