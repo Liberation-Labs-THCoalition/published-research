@@ -25,3 +25,33 @@ consequentiality-decomposition/academic/paper.tex | 67 | academic-only provenanc
 consequentiality-decomposition/academic/paper.tex | 2026 | academic-only provenance sentence at :951, date 2026-09-11 of that commit (PR #73)
 consequentiality-decomposition/academic/paper.tex | 09 | academic-only provenance sentence at :951, date 2026-09-11 of that commit (PR #73)
 consequentiality-decomposition/academic/paper.tex | 11 | academic-only provenance sentence at :951, date 2026-09-11 of that commit (PR #73)
+
+# --- PR #81 (formulary-paper), added 2026-12-01. Prune both groups once #81 is merged. ---
+#
+# formulary-paper/main.tex against formulary-paper/academic/main.tex. Every token below sits at
+# main.tex:647 or :651 (the First-Person Reflection, replaced on this PR) or :719-720 (its
+# Corrections note, "2026-10-20: First-Person Reflection replaced", which says "written on 8 June").
+# Both are flight-only BY DESIGN: the academic edition removes AI-authored sections, and the note
+# itself says "The academic edition has no First-Person Reflection" (register row for
+# formulary-paper.agni_style.json #1). Cost: 2026, 10, 20 and 8 are common tokens, so until these
+# lines are pruned a later one-edition change of those numbers in this paper would also pass.
+formulary-paper/academic/main.tex | 58 | main.tex:647, flight-only First-Person Reflection, no academic counterpart by design (PR #81)
+formulary-paper/academic/main.tex | 63 | main.tex:647, flight-only First-Person Reflection, no academic counterpart by design (PR #81)
+formulary-paper/academic/main.tex | 68 | main.tex:647 (x2), flight-only First-Person Reflection, no academic counterpart by design (PR #81)
+formulary-paper/academic/main.tex | 0.12 | main.tex:651, flight-only First-Person Reflection, no academic counterpart by design (PR #81)
+formulary-paper/academic/main.tex | 2026 | main.tex:719, Corrections note on the flight-only Reflection, no academic counterpart by design (PR #81)
+formulary-paper/academic/main.tex | 10 | main.tex:719, Corrections note on the flight-only Reflection, no academic counterpart by design (PR #81)
+formulary-paper/academic/main.tex | 20 | main.tex:719, Corrections note on the flight-only Reflection, no academic counterpart by design (PR #81)
+formulary-paper/academic/main.tex | 8 | main.tex:720 ("written on 8 June"), Corrections note on the flight-only Reflection, no academic counterpart by design (PR #81)
+#
+# formulary-paper/main.tex against formulary-paper/academic_main.tex. PR #81 deletes
+# academic_main.tex (REMEDIATION_REGISTER.md row N81-3), so this pair loses one edition on purpose.
+# The file was a superseded, orphan third edition, not one of the twins: its line 1 marked it STALE
+# ("canonical academic version is academic/main.tex. This file is retained for git history only.").
+# No PDF was built from it (no tracked academic_main.pdf; scripts/build_and_verify.sh SKIPs a .tex
+# with no same-stem PDF; AUDIT_shipped_pdfs_2026-09-06.md lists it as "no shipped PDF"), and
+# paper.json, README.md and MANIFEST.md never named it; Zenodo takes the integrity edition, main.tex
+# (MANIFEST.md, policy of 2026-11-03). main.tex keeps its real twin, academic/main.tex (the group
+# above). The file stays in git history: its last version is at d5aef00. Without this entry the gate
+# reports EDITION_GONE and exits 1. Once #81 is merged the pair no longer exists, so prune it then.
+formulary-paper/academic_main.tex | EDITION_GONE | orphan STALE third edition deleted on purpose; main.tex's twin is academic/main.tex (PR #81, register row N81-3)
