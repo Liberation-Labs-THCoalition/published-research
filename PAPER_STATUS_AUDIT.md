@@ -24,7 +24,7 @@
 | Paper | README Status | Formats | references.bib | academic/ | PDF Current | Last Modified | Action Needed |
 |-------|-------------|---------|----------------|-----------|-------------|---------------|---------------|
 | oracle-loop-paper | Published | main.tex, main.pdf (+ sections/, paper/) | YES | YES | YES | Jul 28 | None |
-| formulary-paper | Published | main.tex, main.pdf, academic_main.tex | YES | YES | YES | Jul 28 | None |
+| formulary-paper | Published | main.tex, main.pdf, academic_main.tex (2026-12-01: `academic_main.tex` was a STALE third edition with no PDF, and PR #81 deleted it; see `REMEDIATION_REGISTER.md` row N81-3. The academic edition is `academic/main.tex`.) | YES | YES | YES | Jul 28 | None |
 | spectral-shape-paper | Published | main.tex, main.pdf | YES | YES | YES | Jul 28 | None |
 | kv-cloak-defense-paper | Published | main.tex, main.pdf, academic_main.tex | YES | YES | YES | Jul 28 | None |
 | decision-state-paper | Published | main.tex, main.pdf | YES | YES | YES | Jul 28 | None |

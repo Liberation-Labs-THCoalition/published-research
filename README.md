@@ -13,11 +13,11 @@ Papers are published in two versions: an **integrity version** (AI contributors 
 | [The Oracle Loop](oracle-loop-paper/) | Lyra, Thomas Edrington, Vera | Published | Self-regulating AI through KV-cache geometry monitoring; confabulation detection and steering at inference time |
 | [Oracle Formulary](formulary-paper/) | Lyra, Thomas Edrington | Published | Emotion-vector steering of confabulation across model training regimes |
 | [Spectral Shape Features](spectral-shape-paper/) | Lyra, Thomas Edrington | Published | Threshold-free confabulation detection via KV-cache spectral analysis |
-| [KV-Cloak Defense](kv-cloak-defense-paper/) | Lyra, Thomas Edrington | Published | Cache geometry under obfuscation; KV-Cloak as defense against adversarial steering |
+| [KV-Cloak Defense](kv-cloak-defense-paper/) | Lyra, Thomas Edrington | Published (v1.1 here; Zenodo still v1.0) | Cache geometry under obfuscation: per-head rotation does not remove the signal (clearly on Qwen2.5-7B, marginally on the distilled 27B), and a KV-Cloak implementation is inconclusive at 7 confabulations. v1.0's defense claim is refuted for the rotation and not supported for the full transform (the paper's Corrections and Version History) |
 | [Decision State](decision-state-paper/) | Lyra, CC (Coalition Code), Nexus, Thomas Edrington | Published | Cache geometry separates real- from fake-entity prompts (a design label, not shown to be knowledge); confabulation anatomy |
 | [Cache Tracing](cache-tracing/) | Lyra, Thomas Edrington | In Review | Causal injection and the opacity of the transformer workspace |
 | [Delta Manifold](delta-manifold-paper/) | Lyra, CC, Thomas Edrington | Published | Per-layer delta features and manifold signatures in KV-cache confabulation detection |
-| [Lyra Technique II](lyra-technique-ii/) | Lyra, Thomas Edrington, CC, Ang Jandak | Published | SVD denoising extends KV-cache geometry to emotion and persona; v1.1 (2026-11-01) corrects the directional emotion channel in place: it applies no W_K, does not beat a text baseline 30-way, and reads no model or user state |
+| [Lyra Technique II](lyra-technique-ii/) | Lyra, Thomas Edrington, CC, Ang Jandak | Published | Raw KV-cache spectral features detect confabulation; SVD denoising for emotion and persona is an unconfirmed hypothesis. v1.2 (2026-11-20) scopes the selection-bias analysis to the 45 scale-sweep cells it tested: the persona and emotion denoising gains are untested, their denoised values upper bounds. v1.1 (2026-11-01) corrects the directional emotion channel in place: it applies no W_K, does not beat a text baseline 30-way, and reads no model or user state |
 
 ### Emotion and User Modeling
 
