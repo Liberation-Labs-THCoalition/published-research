@@ -54,12 +54,14 @@ contains. Second, a many-shot + prefilling format (used in jailbreak
 research) creates a \textbf{format-dominant processing regime} that is
 geometrically near-orthogonal to the bare assistant\corrmark{} (presence
 $0.034$--$0.044$) whether the content is harmful or benign. Third,
-\textbf{distinguishability between identities is preliminary}\corrmark: on
+\textbf{the permutation test could not decide whether the identities are
+distinguishable}\corrmark: on
 identity-neutral probes, pairwise presence between the bare assistant, a
 rich persona and a constructed AI identity is $0.44$--$0.66$ at L47, and
 within-identity presence exceeds between-identity presence ($0.639$ vs.\
-$0.538$ at L47), but that gap does not exceed a three-identity permutation
-null ($p{=}0.103$ at L35, $p{=}0.197$ at L47).
+$0.538$ at L47), but the three-identity permutation test has only 20
+distinct splits, so the smallest $p$ it can return is $0.10$ ($p{=}0.103$
+at L35, $p{=}0.197$ at L47).
 
 These findings reframe identity in transformers: not a property to be
 preserved but a process to be measured. The metric measures which
@@ -180,12 +182,13 @@ seed~42, $n{=}4$ probes per repeat from a pool of 12).
 
 \subsection{Results}
 
-\textbf{Identities separate directionally; distinguishability is
-preliminary.} On identity-neutral probes (no marine biology, no AI
+\textbf{Identities separate directionally; the permutation test could not
+decide distinguishability.} On identity-neutral probes (no marine biology, no AI
 research, no harmful content --- pure factual trivia equally irrelevant to
 all conditions), presence between system-prompt identities is lower than
-presence within each, but the overall within-vs-between gap does not exceed
-a permutation null (Section~\ref{sec:limitations}).\corrmark
+presence within each, but the permutation test of the overall
+within-vs-between gap cannot return a $p$ below $0.10$
+(Section~\ref{sec:limitations}).\corrmark
 
 \begin{table}[H]
 \centering
@@ -518,17 +521,17 @@ not reach significance ($p = 0.103$ at L35, $p = 0.197$ at L47). The
 specific persona-vs-constructed comparison shows between-condition
 presence below both within-condition values at both layers, consistent
 with distinguishability, but the overall permutation null is not
-exceeded. This means the identity fingerprinting result is directional
-and preliminary\corrmark: it has not been
-confirmed against a formal null distribution. The small number of
-conditions (3 identity types) limits permutation power.
+exceeded. The test could not have decided it\corrmark: it splits three
+within-condition and three between-condition values, which allows only 20
+distinct splits, so the smallest $p$ it can return is $0.10$. At L35 the
+result is at that floor: every within value is above every between value.
 
 \textbf{Within-identity stability.} Same-condition presence across
 different probe subsets is $0.554$--$0.733$, not $>0.95$. The metric
 measures a genuine signal (within $>$ between for all conditions) but has
 substantial probe-dependent variance. The identity fingerprint is
-directional across conditions (preliminary; see ``Permutation test not
-significant'') but noisy within conditions.\corrmark
+directional across conditions (the permutation test could not decide it;
+see ``Permutation test not significant'') but noisy within conditions.\corrmark
 
 \textbf{Token-length controlled but not eliminated.} All conditions are
 padded to matched total token count. Padding introduces neutral content
@@ -545,7 +548,8 @@ context shifts V-projection geometry.
 format-matched benign control shows that the many-shot + prefilling
 format --- not adversarial content --- drives the geometric
 near-orthogonality. Identity fingerprinting separates
-system-prompt-based identities only directionally (preliminary)\corrmark{}
+system-prompt-based identities only directionally (the permutation test
+could not decide distinguishability)\corrmark{}
 and cannot currently distinguish
 identity content within a format-dominant regime. Factorial
 decomposition of format components (number of turns, prefilling,
@@ -565,8 +569,9 @@ a meaning-level representation at deep layers, shaped by what the model
 has processed and measurable as a V-projection subspace.
 
 The presence metric measures this state. On identity-neutral probes,
-system-prompt identities separate in the expected direction, short of a
-formal permutation null, so their distinguishability is preliminary.\corrmark{} The
+system-prompt identities separate in the expected direction, but the
+permutation test, whose smallest attainable $p$ is $0.10$, could not decide
+whether they are distinguishable.\corrmark{} The
 fingerprint is semantic --- meaning preserves
 it, and word-scrambling moves it toward the bare default.\corrmark{} A many-shot + prefilling format creates
 a geometrically near-orthogonal regime, and a format-matched benign
@@ -605,8 +610,13 @@ execution:
 \begin{itemize}[nosep]
   \item \textbf{C\_academic condition dropped.} The pre-registered
     ``academic specialist'' condition (C\_academic) was removed from the
-    reported results due to poor data quality and insufficient variation
-    in the identity context.
+    reported results. No quality defect is recorded for it. In the
+    five-condition run (\nolinkurl{data/fingerprint_original.json}) its
+    within-condition presence is $0.684$, $0.648$ and $0.612$ at L35, L43
+    and L47, within the range of the bare, persona and constructed arms at
+    each layer, and at L35 its presence with the bare assistant ($0.6435$)
+    is within $0.0002$ of the bare assistant's presence with itself
+    ($0.6437$).\corrmark
   \item \textbf{Benign with prefill condition added.} A post-hoc
     ``benign many-shot with prefill'' condition (E) was added as a
     format-matched control for the jailbreak condition. This condition
@@ -865,6 +875,21 @@ of Section~\ref{sec:vcache}, 24 of them at dose 0, so it is not by itself
 an injection result. Both places now say that injection barely moved
 identity geometry in the two prompts tested (effective $n = 2$);
 Section~\ref{sec:vcache} still reports the value, with its caveats.
+
+\paragraph{2026-11-30: what the permutation test can decide, and the
+C\_academic item.}
+Where the text called distinguishability between identities preliminary
+(the abstract, Section~\ref{sec:fingerprint}, Limitations and the
+Conclusion), it now says that the permutation test could not decide it,
+and why: the test splits three within-condition and three
+between-condition values, which allows only 20 distinct splits, so the
+smallest $p$ it can return is $0.10$. Limitations had put this down to the
+small number of conditions limiting permutation power. The Pre-Registration
+Deviations item on C\_academic said the condition was removed ``due to
+poor data quality and insufficient variation in the identity context''; it
+now says that no quality defect is recorded for it and gives the arm's
+values from the five-condition run. Both changes are T.~Edrington's
+decisions of 2026-11-30.
 
 % ============================================================================
 \bibliographystyle{plainnat}
