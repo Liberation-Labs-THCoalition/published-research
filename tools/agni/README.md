@@ -5,6 +5,19 @@ preflight, results, paper, style); `agni_design_review.py` is the older design-o
 `run_style_survey.py` drives `agni_phases.py style` across papers. The phases, kill lists and
 verdict contract are documented at the top of `agni_phases.py`.
 
+## Backends and credentials
+
+**Name the backend in every round's brief**, so a reviewer or a subagent never has to guess it from
+the code. There are three:
+
+- `cli`: the real Claude Code CLI (`claude -p`), under the user's own Claude login. The CLI does its
+  own sign-in; nothing in these tools reads the login.
+- `http` with `AGNI_LLM_BACKEND=anthropic`: an Anthropic API key in `AGNI_LLM_API_KEY`, and nothing
+  else. `llm.py` never reads a Claude login, and refuses a login token passed as a key (2026-11-29;
+  `test_llm_credentials.py`). A login is for Claude Code itself, not for scripts.
+- `http` with `AGNI_LLM_BACKEND=ollama` (or `openai` for any OpenAI-compatible server): a model you
+  run yourself.
+
 ## No silent cuts
 
 **The rule: a review may never look complete when the reviewer did not get all of its input.**

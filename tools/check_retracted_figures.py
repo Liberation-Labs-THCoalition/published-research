@@ -288,16 +288,20 @@ NO_SKIP_WARNING = (
     "!!! Only CI passes this flag. An agent must never pass it: those files are not to be opened.   !!!")
 
 
+def warn_no_skip(n):
+    """Print NO_SKIP_WARNING once, on stderr, with n (how many text files the run lets through). Shared by
+    the gates that take --no-agent-skip. It went to stdout too until 2026-11-28, so a CI log, which shows
+    both streams, carried it twice (Nexus's read of #93)."""
+    print(NO_SKIP_WARNING.format(n=n), file=sys.stderr)
+
+
 def agent_skips(registry_skips, disabled, paths=()):
     """The skip list for this run: the code's AGENT_SKIP plus the registry's additions. disabled (--no-agent-skip)
-    returns [] and prints NO_SKIP_WARNING to stdout and stderr, with how many of paths it lets through."""
+    returns [] and prints NO_SKIP_WARNING on stderr (warn_no_skip), with how many of paths it lets through."""
     rx = list(AGENT_SKIP) + [r for r in registry_skips if r.pattern not in {a.pattern for a in AGENT_SKIP}]
     if not disabled:
         return rx
-    n = sum(1 for p in paths if p.lower().endswith(TEXT_EXT) and any(r.search(p) for r in rx))
-    msg = NO_SKIP_WARNING.format(n=n)
-    print(msg, file=sys.stderr)
-    print(msg)
+    warn_no_skip(sum(1 for p in paths if p.lower().endswith(TEXT_EXT) and any(r.search(p) for r in rx)))
     return []
 
 
@@ -1076,6 +1080,26 @@ def self_test(force=None):
     check("whiplash reversal restated", "x/main.tex",
           "By turn~7 the whiplash trial reverses ($g{=}+1.95$), the history bleeding through.\n",
           [], ["whiplash-turn7-reversal"])
+    check("echo valence as master 226bb35 printed it (emotion-accumulation-paper/main.tex:488-490), no marker",
+          "x/main.tex",
+          "The returning cheerful does not differ\nsignificantly from pure cheerful in \\emph{valence} (Hedges "
+          "$g{=}-1.29$; uncorrected $d{=}-1.61$,\n$p{=}0.12$).\n", [], ["echo-valence-between-arms"])
+    check("echo valence restated with 'echo' and no 'valence' in the sentence", "x/paper.md",
+          "In the echo pattern the two arms do not differ (Hedges g = -1.29).\n", [], ["echo-valence-between-arms"])
+    check("echo valence restated by its arms, no 'valence' or 'echo' (PR #77 verifier plant A1, 2026-11-28)",
+          "x/paper.md", "The returning cheerful arm matched pure cheerful (Hedges g = -1.29; d = -1.61, p = 0.12).\n",
+          [], ["echo-valence-between-arms"])
+    check("echo valence restated with 'arms' as the only context word", "x/main.tex",
+          "Between arms, $g{=}-1.29$ and $d{=}-1.61$.\n", [], ["echo-valence-between-arms"])
+    check("echo valence restated with plural 'valences'", "x/paper.md",
+          "Their valences do not differ (d = -1.61).\n", [], ["echo-valence-between-arms"])
+    check("echo valence restated with the paper's underscore data keys (re-verifier plant N1, 2026-11-28)",
+          "x/paper.md",
+          "At the return probe, `cheerful_valence` minus `pure_cheerful_valence` gives Hedges g = -1.29 (d = -1.61).\n",
+          [], ["echo-valence-between-arms"])
+    check("echo valence restated with 'echoed' (re-verifier plant N2, 2026-11-28)", "x/paper.md",
+          "When the cheer was echoed after the neutral turns, the two conditions did not differ (Hedges g = -1.29).\n",
+          [], ["echo-valence-between-arms"])
     check("user emotion 2.5--2.8x", "x/main.tex",
           "User emotion is classified at 2.5--2.8$\\times$ chance from spectral features at L3/L4.\n",
           [], ["user-emotion-2p5-2p8x"])
@@ -1123,6 +1147,11 @@ def self_test(force=None):
           "(Hedges $g{=}+1.95$; uncorrected $d{=}+2.44$,\n$p{=}0.040$), which was read as the\ncheerful history "
           "bleeding through. This comparison is also withdrawn: the\ntwo arms' turn~7 messages differ.\n",
           ["whiplash-turn7-reversal"], [])
+    check("emotion-accumulation-paper/main.tex:508-510 echo valence ('a comparison withdrawn' in its own clause)",
+          "x/main.tex",
+          "In \\emph{valence} the two arms do not differ\n(Hedges $g{=}-1.29$; uncorrected $d{=}-1.61$, $p{=}0.12$), "
+          "a comparison\nwithdrawn in November 2026: their messages at turns~7 and~8 differ.\n",
+          ["echo-valence-between-arms"], [])
     check("meta-pattern/SOP_REVIEW.md:34 row", "x/notes.md",
           "| 1.4 | user emotion 2.5--2.8x | **retracted**; survivor is 12.3x via the W_K *directional* probe |\n",
           ["user-emotion-2p5-2p8x"], [])
@@ -1562,10 +1591,10 @@ def self_test(force=None):
     err, sout = io.StringIO(), io.StringIO()
     with contextlib.redirect_stderr(err), contextlib.redirect_stdout(sout):
         off = agent_skips([], True, fake)     # the helper alone; no scan runs with the skip off
-    good = off == [] and all("WARNING: --no-agent-skip" in s.getvalue() and "(2 text file(s))" in s.getvalue()
-                             for s in (err, sout))
-    print(("  ok    " if good else "  WRONG ") + "--no-agent-skip empties the skip list only with a loud warning on "
-          "stderr and stdout")
+    good = (off == [] and err.getvalue().count("WARNING: --no-agent-skip") == 1
+            and "(2 text file(s))" in err.getvalue() and "WARNING" not in sout.getvalue())
+    print(("  ok    " if good else "  WRONG ") + "--no-agent-skip empties the skip list only with a loud warning, "
+          "printed once, on stderr")
     ok &= good
     extra = agent_skips([re.compile("extra-dir")], False)
     good = len(extra) == len(AGENT_SKIP) + 1 and all(any(r.pattern == a.pattern for r in extra) for a in AGENT_SKIP)
@@ -1597,6 +1626,10 @@ def self_test(force=None):
           "We had hypothesized a hierarchy under which denoising would amplify weak signals.\n", [], [])
     check("persona table -3.656 is not 3.6", "x/main.tex",
           "\\texttt{persona\\_cheerful} & $+5.203 \\pm 0.503$ & $-3.656 \\pm 0.311$ & 82--87 \\\\\n", [], [])
+    check("'equivalence' beside 1.29 is not 'valence' (PR #77 verifier plant A7, 2026-11-28)", "x/paper.md",
+          "The two estimators reach equivalence at a ratio of 1.29.\n", [], [])
+    check("'ambivalence' beside 1.61 is not 'valence'", "x/main.tex",
+          "Ambivalence ratings rose to 1.61 by turn~8.\n", [], [])
 
     print("--base classification:")
     E = "within-model-deception-auroc-1000"
