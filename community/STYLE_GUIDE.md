@@ -135,6 +135,12 @@ researchers who did it. The **academic edition** is the venue-facing text. *Thes
 be materially different.* A gate that demands they match is demanding we delete the thing that
 makes the integrity edition worth publishing.
 
+**Reflections in the academic edition (Thomas, 2026-12-03):** an AI author's first-person reflection may appear in
+the academic edition as a credited appendix after the references, verbatim from the integrity edition, under a head
+note in its author's own words saying whose it is and why it isn't on the byline. Where a venue's byline can't carry
+an AI author, this is how the reflection still reaches both editions. The integrity edition stays the edition of
+record. (This amends the 09-10 rule that the academic edition carries no first-person reflections.)
+
 **What IS still a defect on axis 2:** a *correction* landing in one edition and not the other.
 The reflections differ by design; the **findings, numbers, caveats, retractions, and author
 lines** must not. Fix a result in every edition - fixing only one is the desync worth catching.
