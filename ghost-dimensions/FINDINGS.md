@@ -68,6 +68,8 @@ The model has a **31-layer validated workspace band** — simultaneously low-ran
 
 **Multilingual control:** On the 27B, PC1 does NOT cluster by language (between-language variance: 0.27, between-content variance: 106.18). PC1 separates content/topic. The 0.5B result (language clustering at 2.9× ratio) was a scale artifact — insufficient capacity to separate language from content.
 
+> **Annotation, 2026-12-05: C6 tested a prompt-mean direction, not the paper's PC1.** The multilingual control (run_limitations.py at jlens-experiments a668649, Experiment C) took each prompt's mean over its tokens (`h.mean(dim=0)`) at L31 and ran its PCA over those 25 means (five texts in five languages), so the "PC1" in this paragraph is the first direction of a prompt-mean PCA, not the paper's PC1, which comes from PCA over every token's state. The 0.27 and 106.18 are variances of per-group means of that direction's projections; whether the paper's PC1 clusters by content or by language was not tested. This annotation also covers the C6 rows of the summary table ("Multilingual content control (27B)") and of the falsified-claims table above. See the paper's corrections appendix (2026-12-05).
+
 **Open question:** Does PC1 ghost because of the hybrid linear-attention architecture (48/64 layers are linear attention, which may suppress high-variance Jacobian directions)? A comparison against a pure full-attention model (Gemma-2-27b) is in progress.
 
 ---
