@@ -14,6 +14,8 @@ Using Anthropic's Jacobian lens on a 27B Opus-distilled model, we characterized 
 
 1. **PC1 (dominant activation dimension) is a true ghost.** It carries the largest share of activation variance but transports through the Jacobian at cosine ≤ 0.001 across all validated layers. The model's dominant processing dimension is architecturally excluded from its verbal output.
 
+   > **Annotation, 2026-12-05: scoped pending the distill test.** The item above keeps its original wording, but its claim is now scoped. What was measured on this model is that PC1's logit-lens and J-lens readouts are near-orthogonal through the network core (the paper gives cosine ≤ 0.003 at L18–L40 and up to 0.108 at L16, not ≤ 0.001 across all validated layers), and that from L20 to L39 PC1's cosine is below all ten random directions drawn at each layer. That passes only a weak null: ten isotropic draws a layer cannot give p below about 0.09, adjacent layers move together, no variance-matched null and no causal test has been run for this direction on this model or the base model, and the J-lens was fitted on the base model. Whether the workspace treats PC1 differently from any other high-variance direction is open until a variance-matched test on this model is run. See the paper's corrections appendix (2026-12-05).
+
 2. **PC2 is an emotional entity routing channel that ignites at layer 45.** It transitions from ghost to workspace in the ignition zone (L35-L47) with vocabulary progressing from structural tokens to emotional/interpersonal content. Cross-layer alignment confirms this IS a stable direction (cosine 0.78 between L31 and L45), not independent per-layer PCA artifacts.
 
 The model has a **31-layer validated workspace band** — simultaneously low-rank (selective) and verbalizable (future-window gate passes). A prior study on 9B found zero such layers. Model scale determines whether the workspace manifests.
@@ -58,9 +60,15 @@ The model has a **31-layer validated workspace band** — simultaneously low-ran
 
 **Cosine between logit and J-lens:** ≤ 0.001 at all validated layers (L11-L48). The random baseline is also near zero (0.001-0.091), confirming genuine exclusion.
 
+> **Annotation, 2026-12-05: scoped pending the distill test.** This line reads the evidence backwards. A random baseline near zero is the null's result, not a confirmation: to the extent random directions also read near zero, PC1's near-zero cosine does not set it apart from them. The paper's values are also not ≤ 0.001 at all validated layers: ≤ 0.003 at L18–L40, 0.108 at L16, up to 0.060 at L11–L15 and L17, and 0.032–0.044 at L46–L48. From L20 to L39 PC1 is below all ten random directions drawn at each layer, which passes only a weak null (isotropic draws, no variance-matched null for this direction, J-lens fitted on the base model). Whether the workspace excludes PC1 is open until a variance-matched test on this model is run; see the paper's corrections appendix (2026-12-05).
+
 **Cross-layer stability:** Mean adjacent-layer cosine = 0.95. One break at L23→L24 (0.48). PC1 is a stable direction that maintains its identity across all 63 layers while being excluded from the workspace at every one.
 
+> **Annotation, 2026-12-05: scoped pending the distill test.** "Excluded from the workspace at every one" states as fact what is now open, and the readouts are not near-orthogonal at every layer either: the paper gives PC1 cosines of 0.213 at L0 and 0.32 at L59. What was measured is near-orthogonal logit-lens and J-lens readouts through the network core, which pass only a weak null (see the annotation under the cosine line above). "Ghost" in the open question below and "ghosting" in limitation 5 name those readouts, not a shown exclusion. See the paper's corrections appendix (2026-12-05).
+
 **Multilingual control:** On the 27B, PC1 does NOT cluster by language (between-language variance: 0.27, between-content variance: 106.18). PC1 separates content/topic. The 0.5B result (language clustering at 2.9× ratio) was a scale artifact — insufficient capacity to separate language from content.
+
+> **Annotation, 2026-12-05: C6 tested a prompt-mean direction, not the paper's PC1.** The multilingual control (run_limitations.py at jlens-experiments a668649, Experiment C) took each prompt's mean over its tokens (`h.mean(dim=0)`) at L31 and ran its PCA over those 25 means (five texts in five languages), so the "PC1" in this paragraph is the first direction of a prompt-mean PCA, not the paper's PC1, which comes from PCA over every token's state. The 0.27 and 106.18 are variances of per-group means of that direction's projections; whether the paper's PC1 clusters by content or by language was not tested. This annotation also covers the C6 rows of the summary table ("Multilingual content control (27B)") and of the falsified-claims table above. See the paper's corrections appendix (2026-12-05).
 
 **Open question:** Does PC1 ghost because of the hybrid linear-attention architecture (48/64 layers are linear attention, which may suppress high-variance Jacobian directions)? A comparison against a pure full-attention model (Gemma-2-27b) is in progress.
 
@@ -95,6 +103,8 @@ The 27B Opus distill has a **31-layer validated workspace band** — layers that
 - Low-rank (k/d < 0.4, genuinely selective)
 - Future-window gate passing (J-lens predicts continuation tokens above shuffled null)
 - Variance-matched (PCA directions at these layers beat random-in-covariance controls)
+
+> **Annotation, 2026-12-05: C3's draws and C3's PC1.** The variance-matched control (C3) drew its random directions isotropically (random unit vectors, five per PC), not in the covariance (see the paper's 2026-12-01 correction). C3 also ran its PCA over its own prompts (the first ten of the twenty WikiText prompts its gate used), so its PC1 is not shown to be the paper's PC1: neither run kept its components, and whether the two are the same direction was not checked.
 
 This is L11-L13, L15-L17, and L24-L48 (L14 fails criterion (b)). A prior study (jerrickhoang, 2026) found zero such layers on Qwen3.5-9B. The workspace manifests at 27B scale.
 
