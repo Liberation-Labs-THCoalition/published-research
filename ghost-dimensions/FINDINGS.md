@@ -14,6 +14,8 @@ Using Anthropic's Jacobian lens on a 27B Opus-distilled model, we characterized 
 
 1. **PC1 (dominant activation dimension) is a true ghost.** It carries the largest share of activation variance but transports through the Jacobian at cosine ≤ 0.001 across all validated layers. The model's dominant processing dimension is architecturally excluded from its verbal output.
 
+   > **Annotation, 2026-12-05: scoped pending the distill test.** The item above keeps its original wording, but its claim is now scoped. What was measured on this model is that PC1's logit-lens and J-lens readouts are near-orthogonal through the network core (the paper gives cosine ≤ 0.003 at L18–L40 and up to 0.108 at L16, not ≤ 0.001 across all validated layers), and that from L20 to L39 PC1's cosine is below all ten random directions drawn at each layer. That passes only a weak null: ten isotropic draws a layer cannot give p below about 0.09, adjacent layers move together, no variance-matched null and no causal test has been run for this direction on this model or the base model, and the J-lens was fitted on the base model. Whether the workspace treats PC1 differently from any other high-variance direction is open until a variance-matched test on this model is run. See the paper's corrections appendix (2026-12-05).
+
 2. **PC2 is an emotional entity routing channel that ignites at layer 45.** It transitions from ghost to workspace in the ignition zone (L35-L47) with vocabulary progressing from structural tokens to emotional/interpersonal content. Cross-layer alignment confirms this IS a stable direction (cosine 0.78 between L31 and L45), not independent per-layer PCA artifacts.
 
 The model has a **31-layer validated workspace band** — simultaneously low-rank (selective) and verbalizable (future-window gate passes). A prior study on 9B found zero such layers. Model scale determines whether the workspace manifests.
@@ -57,6 +59,8 @@ The model has a **31-layer validated workspace band** — simultaneously low-ran
 **What the J-lens reads:** Ellipsis tokens (…, [...], ……). Literally "nothing to say."
 
 **Cosine between logit and J-lens:** ≤ 0.001 at all validated layers (L11-L48). The random baseline is also near zero (0.001-0.091), confirming genuine exclusion.
+
+> **Annotation, 2026-12-05: scoped pending the distill test.** This line reads the evidence backwards. A random baseline near zero is the null's result, not a confirmation: to the extent random directions also read near zero, PC1's near-zero cosine does not set it apart from them. The paper's values are also not ≤ 0.001 at all validated layers: ≤ 0.003 at L18–L40, 0.108 at L16, up to 0.060 at L11–L15 and L17, and 0.032–0.044 at L46–L48. From L20 to L39 PC1 is below all ten random directions drawn at each layer, which passes only a weak null (isotropic draws, no variance-matched null for this direction, J-lens fitted on the base model). Whether the workspace excludes PC1 is open until a variance-matched test on this model is run; see the paper's corrections appendix (2026-12-05).
 
 **Cross-layer stability:** Mean adjacent-layer cosine = 0.95. One break at L23→L24 (0.48). PC1 is a stable direction that maintains its identity across all 63 layers while being excluded from the workspace at every one.
 
