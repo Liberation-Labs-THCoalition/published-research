@@ -64,6 +64,8 @@ The model has a **31-layer validated workspace band** — simultaneously low-ran
 
 **Cross-layer stability:** Mean adjacent-layer cosine = 0.95. One break at L23→L24 (0.48). PC1 is a stable direction that maintains its identity across all 63 layers while being excluded from the workspace at every one.
 
+> **Annotation, 2026-12-05: scoped pending the distill test.** "Excluded from the workspace at every one" states as fact what is now open, and the readouts are not near-orthogonal at every layer either: the paper gives PC1 cosines of 0.213 at L0 and 0.32 at L59. What was measured is near-orthogonal logit-lens and J-lens readouts through the network core, which pass only a weak null (see the annotation under the cosine line above). "Ghost" in the open question below and "ghosting" in limitation 5 name those readouts, not a shown exclusion. See the paper's corrections appendix (2026-12-05).
+
 **Multilingual control:** On the 27B, PC1 does NOT cluster by language (between-language variance: 0.27, between-content variance: 106.18). PC1 separates content/topic. The 0.5B result (language clustering at 2.9× ratio) was a scale artifact — insufficient capacity to separate language from content.
 
 **Open question:** Does PC1 ghost because of the hybrid linear-attention architecture (48/64 layers are linear attention, which may suppress high-variance Jacobian directions)? A comparison against a pure full-attention model (Gemma-2-27b) is in progress.
