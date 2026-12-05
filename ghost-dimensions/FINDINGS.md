@@ -102,6 +102,8 @@ The 27B Opus distill has a **31-layer validated workspace band** — layers that
 - Future-window gate passing (J-lens predicts continuation tokens above shuffled null)
 - Variance-matched (PCA directions at these layers beat random-in-covariance controls)
 
+> **Annotation, 2026-12-05: C3's draws and C3's PC1.** The variance-matched control (C3) drew its random directions isotropically (random unit vectors, five per PC), not in the covariance (see the paper's 2026-12-01 correction). C3 also ran its PCA over its own prompts (the first ten of the twenty WikiText prompts its gate used), so its PC1 is not shown to be the paper's PC1: neither run kept its components, and whether the two are the same direction was not checked.
+
 This is L11-L13, L15-L17, and L24-L48 (L14 fails criterion (b)). A prior study (jerrickhoang, 2026) found zero such layers on Qwen3.5-9B. The workspace manifests at 27B scale.
 
 **Stable rank at early layers:** 3.2-3.6 at L0-L5 (~72 dimensions of 5120). This matches our prior finding of a rank 4-5 activation tube in Mistral-7B.
