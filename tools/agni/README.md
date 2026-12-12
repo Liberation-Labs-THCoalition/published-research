@@ -202,6 +202,10 @@ read; weigh them accordingly.
   caller's folder again. Not done in 1.2.0.
 - On macOS the `--out` check folds case but not Unicode normalisation, which APFS also ignores. An `--out` spelled
   with decomposed accents can name a granted folder spelled with composed ones and not be refused.
+- `reads_refused` also misses a partial EACCES inside a Grep result that is not an error.
+- A hard link outside the tree to a file inside it gets past the `--out` check.
+- Older than 1.2.0: `run_style_survey.py` reads an old record as this run's result if `agni_phases.py` crashes with
+  exit 1 before writing anything. The staging does not widen that gap, and clearing the output first would close it.
 - `sys.path` puts agni-open's `llm.py` first on machines that have it. That copy is not edited here
   and may not set `num_ctx`. An Ollama-bound call prints a warning when `llm.py` is not the copy beside
   `agni_phases.py`, but it does not stop the call. A pass through such a copy over Ollama is `UNPARSED`,
