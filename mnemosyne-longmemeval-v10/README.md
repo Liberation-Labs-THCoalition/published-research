@@ -11,7 +11,7 @@ the items under "Not included" below.
 
 | path | what |
 |---|---|
-| `code/` | The scripts **as run**, byte-identical to the files the second readers verified (`SHA256SUMS`). The absolute paths inside them (`/mnt/data1/lme_v2`, `/mnt/data1/datasets/...`) are our machine's. To reproduce, point `ROOT`/`DATA` at yours. Added in version 1.3: `judge_official.py` (the official gpt-4o judge's harness) and `report.py` (its accuracy and agreement report). `report.py` is byte-identical to the server file (sha256 `56a30bc1…`). `judge_official.py` differs in one respect: the path of the OpenAI key file, on 3 lines, is replaced by the placeholder `<OPENAI_KEY_FILE>` (server file sha256 `5981ef39…`, released file `1569d2a1…`); pass `--key-file`. |
+| `code/` | The scripts **as run** (`SHA256SUMS`). Those released before version 1.3 are byte-identical to the files the second readers verified. The absolute paths inside them (`/mnt/data1/lme_v2`, `/mnt/data1/datasets/...`) are our machine's. To reproduce, point `ROOT`/`DATA` at yours (`LME` in `judge_official.py`). Added in version 1.3: `judge_official.py` (the official gpt-4o judge's harness) and `report.py` (its accuracy and agreement report). The version 1.3 second readers checked the run's results; they did not open these two scripts. The evidence that they are the files run is the harness's own second-read record (`SECOND_READ.md`, not released; see below), written 2026-12-12 06:51, before the live run started at 06:57, which gives both files' sha256 after its fixes (no record shows that the harness's second reader saw those final files). `report.py` matches it byte for byte (`56a30bc1…`). `judge_official.py` (server file `5981ef39…`, released file `625d14b8…`) differs in two respects: the path of the OpenAI key file, on 3 lines, is replaced by the placeholder `<OPENAI_KEY_FILE>` (pass `--key-file`), and comments naming unreleased internal files and a decision record (lines 5–8 and 144–145) are replaced by neutral ones. Run as a dry run, the released file rebuilds the live run's `manifest.json` byte for byte (all 2,000 prompt hashes). |
 | `config/` | `frozen_v10.json` (hash `7bc75f509aa0`), the pre-registered `split.json` (dev = 100, held = 400), and `emb_meta.json` (encoder, revision, pooling). |
 | `docs/` | `PROTOCOL.md` (harness, judges, deviations, leakage audit), `DESIGN.md` (the pre-registration note), `RESULTS_v10.md`, and the comparison and calibration tables. |
 | `reviews/` | The adversarial second reads: the v9 baseline, v10 retrieval recall, v10 held-out readers, and the text of this paper; and, for version 1.3, the official judge's results (`REVIEW_v13_official_judge.md`: an independent recount and a hand check, reproduced from the workflow's record). |
@@ -38,10 +38,14 @@ records (`results.jsonl` of `code/judge_official.py`'s full run), whose answer h
 4. `build_v10_prompts.py`, then `answer_one_arm.sh`: build the official prompts and run one reader call per
    question.
 5. `judge.py`, then `compare_arms.py`: judge with the official answer-check prompts and write the paired tables.
-6. Version 1.3's official judge: `judge_official.py --full --dry-run` builds every prompt with no client and no
-   network; `judge_official.py --full --live --prices-checked YYYY-MM-DD --key-file <your key file>` makes the
-   2,000 calls (the `openai` package; about $2.15 at $2.50 / $10 per 1M tokens); then `report.py`. OpenAI's
-   deprecations page gives gpt-4o-2024-08-06's shutdown as Jan 14, 2027.
+6. Version 1.3's official judge: set `LME` near the top of `judge_official.py` to your folder holding
+   `official/evaluate_qa.py`, `build_prompts.py`, `v10/split.json`, `prompts_meta.json` and the answers in
+   `baseline/<arm>/answers/` (`report.py` reads the Claude verdicts from the same `LME`).
+   `judge_official.py --full --dry-run` builds every prompt with no client and no network (`--out` picks its
+   folder); `judge_official.py --full --live --prices-checked YYYY-MM-DD --key-file <your key file>` makes the
+   2,000 calls (the `openai` package; about $2.15 at $2.50 / $10 per 1M tokens) and writes only to `out_full/`
+   beside the script (it refuses any other `--out`); then `report.py`, which reads `out_full/` by default.
+   OpenAI's deprecations page gives gpt-4o-2024-08-06's shutdown as Jan 14, 2027.
 
 ## Not included, and why
 

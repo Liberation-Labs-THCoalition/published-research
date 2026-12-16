@@ -346,8 +346,8 @@ On the headline arm the two Claude judges agree on 396 of the 400 answers.
 **The official judge (version 1.3).** The gpt-4o column is gpt-4o-2024-08-06 with LongMemEval's official
 answer-check prompts and request settings, extracted programmatically from `evaluate_qa.py` (byte-identical
 to `9e0b455`), run on the same frozen answers (§3.4). On the headline arm it gives 96.50% on the held-out
-400, between the two Claude judges. That holds for overall accuracy only: its held-out task-averaged figure,
-96.19, is below both Claude judges' (96.25 and 96.56).
+400, between the two Claude judges. On the held-out 400 that holds for overall accuracy only: its
+task-averaged figure there, 96.19, is below both Claude judges' (96.25 and 96.56).
 - **Agreement.** Per question, on all 500 of the headline arm's answers, gpt-4o agrees with the Sonnet-5 judge
   on 98.8% (Cohen's κ 0.84) and with the Opus-5.5 judge on 99.0% (κ 0.85). The two Claude judges agree with
   each other on 98.6% (κ 0.80).
@@ -623,9 +623,14 @@ What is released, with each item's original on our server (under `/mnt/data1/lme
   the official-judge second read's results from its workflow record, not from a server file.
 
 - **As run.** The code, configuration, documents, log and reviews are byte-identical to the server files the
-  second readers checked, with two exceptions: in `code/judge_official.py` the path of the OpenAI key file is
-  replaced by a placeholder (`README.md` gives both files' hashes); and `reviews/REVIEW_v13_official_judge.md`
-  is not a server file but the workflow record's results, with the readers' scratch-folder path replaced.
+  second readers checked, except for three files added in version 1.3. The version 1.3 second readers checked
+  the official judge's results and did not open its two scripts, `code/judge_official.py` and `code/report.py`.
+  The evidence that these are the files run is the harness's own second-read record (`SECOND_READ.md`, not
+  released), which gives both files' sha256 before the live run started. `report.py` matches it. In
+  `judge_official.py` the path of the OpenAI key file is replaced by a placeholder and comments naming
+  unreleased internal files are made neutral (`README.md` gives both files' hashes). And
+  `reviews/REVIEW_v13_official_judge.md` is not a server file but the workflow record's results, with the
+  readers' scratch-folder path replaced.
   `code/` and `config/` carry sha256 sums.
   Paths quoted in the notes and the reviews are the server's.
 - **Derived files.** The answer and judgement files hold one line per question, collected from the
