@@ -23,7 +23,10 @@ the items under "Not included" below.
 
 Arms: `v9` (Mnemosyne v9 context, Opus 4.6); `v10` (Opus 4.6); `v10_o55t` (Opus 5.5 with thinking, the headline);
 `oracle` and `oracle_o55t` (evidence sessions only); `full` (the whole history, dev block only). Judges: `sonnet5`
-(claude-sonnet-5, pre-registered primary) and `opus55` (claude-opus-5-5).
+(claude-sonnet-5, pre-registered primary) and `opus55` (claude-opus-5-5); and, added in version 1.3, `gpt4o`
+(gpt-4o-2024-08-06, the official judge, run with LongMemEval's own `evaluate_qa.py` on the frozen answers of
+`v10`, `v10_o55t`, `oracle` and `oracle_o55t`). The `gpt4o` files were derived from the run's per-answer
+records, whose answer hashes match the released answers (all but the one redacted answer, below).
 
 ## Reproducing
 
