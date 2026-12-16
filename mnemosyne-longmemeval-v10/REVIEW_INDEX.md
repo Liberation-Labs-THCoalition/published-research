@@ -17,6 +17,7 @@ are in `reviews/`.
 | v10 evidence recall, dev and held-out | Opus 5.5 | 2026-09-24 | CONFIRMED WITH CAVEATS | `reviews/REVIEW_v10_recall.md` |
 | v10 held-out reader accuracy, judge calibration, placement | Fable 5.1 | 2026-09-25 | WARN — CONFIRMED WITH CAVEATS | `reviews/REVIEW_v10_held_readers.md` |
 | The paper's text, every number and claim | Fable 5.1 | 2026-09-25 | WARN — CONFIRMED WITH CAVEATS; all nine required fixes applied | `reviews/REVIEW_paper_fable.md` |
+| Version 1.3: the official gpt-4o judge's results (§4.2) | independent recount (workflow `wf_b79690ea-d9b`) | 2026-12-12 | All 236 cells of the run's report recounted: 0 differences | not in this directory (server: `official_judge_v10/RESULTS.md`) |
 
 ## Checklist
 
