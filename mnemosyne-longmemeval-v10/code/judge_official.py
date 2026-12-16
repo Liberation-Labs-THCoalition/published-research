@@ -3,9 +3,9 @@
 answers: four arms (v10_o55t, v10, oracle_o55t, oracle), a 20-answer pilot (cap $0.10) and the full run (cap $3.00).
 
 Built 2026-12-12 by a subagent Nexus started (credited as "harness builder, official-judge harness run"), adapted
-from /mnt/data1/mnemosyne_build/beam/final/openai_pilot/pilot_openai_judge.py: its key handling (read_key), cost
-cap from each response's usage (Guard), call log (calls.jsonl rows) and resume are kept as they are. Plan:
-/mnt/data1/lme_v2/OFFICIAL_JUDGE_PLAN_20261209.md (its 'Decided 2026-12-09' section binds).
+from our earlier OpenAI pilot judge harness for BEAM (not released): its key handling (read_key), cost cap from each
+response's usage (Guard), call log (calls.jsonl rows) and resume are kept as they are. It follows a run plan decided
+on 2026-12-09 (not released): four arms, a 20-answer pilot capped at $0.10, the full run capped at $3.00.
 
     judge_official.py --pilot --dry-run      build the pilot's 20 prompts; no client, no key, no network
     judge_official.py --full --dry-run       build all 2,000 prompts (4 arms x 500); no client, no key, no network
@@ -141,8 +141,8 @@ def dataset_release(sha256):
 ZOO_KEY = "gpt-4o"
 MODEL = "gpt-4o-2024-08-06"                     # must equal model_zoo['gpt-4o'][0] in the official file (checked)
 PRICE_IN, PRICE_OUT = 2.50 / 1e6, 10.00 / 1e6   # the plan's figure; --live records --prices-checked
-COST_CAP_PILOT = 0.10                           # Thomas, card official-judge-v10-1209 (plan, 'Decided 2026-12-09')
-COST_CAP_FULL = 3.00                            # the same card: four arms, cap $3
+COST_CAP_PILOT = 0.10                           # the run plan's pilot cap (decided 2026-12-09)
+COST_CAP_FULL = 3.00                            # the same decision: four arms, cap $3
 CALLS_FACTOR = 1.5
 VALID_FINISH = ("stop", "length")               # any other finish_reason (content_filter, ...) is a failed request
 ATTEMPTS = 3                                    # one request + at most two retries
