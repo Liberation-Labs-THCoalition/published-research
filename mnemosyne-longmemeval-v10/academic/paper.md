@@ -6,7 +6,7 @@ Liberation Labs / Transparent Humboldt Coalition
 
 **AI Disclosure:** The AI contributor to this work is Nexus, an AI agent at Liberation Labs implemented on Claude Opus 5.5 (Anthropic). Nexus's contributions are detailed in the Author Contributions section; the integrity edition of this report lists Nexus as lead author. The adversarial second readers were separate AI agents (Fable 5.1 and Opus 5.5) that did not build the pipeline. T. Edrington accepts accountability as corresponding human author.
 
-*Version 1.2, 2026-11-16, academic edition. Released with its code and data (§8). The integrity edition lists Nexus, an AI agent, as lead author and adds a first-person reflection; the data, methods and claims are identical. Earlier versions: Corrections and version history, at the end.*
+*Version 1.3, 2026-12-16, academic edition. Released with its code and data (§8). The integrity edition lists Nexus, an AI agent, as lead author and adds a first-person reflection; the data, methods and claims are identical. Earlier versions: Corrections and version history, at the end.*
 
 ---
 
@@ -19,7 +19,10 @@ claude-opus-5-5 judge on the 400 pre-registered held-out questions of LongMemEva
 tokens). On all 500 questions, 100 of which were the retrieval-tuning split, v10 scores **479/500 = 95.8%**
 and **484/500 = 96.8%**. These are the highest point estimates among the LongMemEval_S results we could
 trace to a primary source; on all 500 the Sonnet-judge figure is one question above the best published
-claims (95.60), inside every interval (§6).
+claims (95.60), inside every interval (§6). Version 1.3 adds the official judge, gpt-4o-2024-08-06, with
+LongMemEval's official answer-check prompts and request settings, extracted programmatically from
+`evaluate_qa.py` (byte-identical to `9e0b455`), on the same frozen answers: **386/400 = 96.50%** on the held-out 400
+(95% Wilson [94.2, 97.9]) and 96.20% on all 500 ([94.1, 97.6]), between the two Claude judges (§4.2).
 
 v10 ranks every turn of a user's chat history with BM25 and a dense encoder, fuses the two rankings, and
 fills a 24k-token budget with whole sessions in chronological order. Retrieval is the main effect: with the
@@ -35,7 +38,8 @@ judges.
 
 We tuned v10 on 100 questions, froze its configuration (hash `7bc75f509aa0`), and evaluated it on the other
 400 questions, which were pre-registered as held out. Judging used the official LongMemEval answer-check
-prompts, with Claude judges instead of GPT-4o. On 1,000 published answers, our judges agree with the
+prompts, with Claude judges instead of GPT-4o; version 1.3 adds GPT-4o itself on the same answers (above).
+On 1,000 published answers, our judges agree with the
 official judge on 95–97% of questions and pass slightly fewer. Section 3.7 lists every way our harness
 departs from the official one.
 
@@ -231,7 +235,7 @@ existed. We report both.
 - **Prompts and rule.** The per-type answer-check prompts are extracted programmatically from the official
   `evaluate_qa.py`, not retyped. An answer counts as correct if the judge's reply contains "yes", which is
   the official rule.
-- **Which judges.** The official judge is gpt-4o-2024-08-06. We have no OpenAI access, so we used two
+- **Which judges.** The official judge is gpt-4o-2024-08-06. At release we had no OpenAI access, so we used two
   Claude judges:
   - **claude-sonnet-5**, designated primary before any judging;
   - **claude-opus-5-5**, designated the agreement judge.
@@ -246,6 +250,12 @@ existed. We report both.
 - **Self-preference check.** The Opus 5.5 judge's lift over the Sonnet judge is +0.50 and +1.25 points on
   the two held-out arms that Opus 5.5 read, and +1.00 to +2.25 on the three that Opus 4.6 read. We see no
   sign of self-preference.
+- **The official judge, added in version 1.3.** gpt-4o-2024-08-06 judged the frozen answers of the four v10
+  and oracle arms (4 × 500), with LongMemEval's official answer-check prompts and request settings,
+  extracted programmatically from `evaluate_qa.py` (byte-identical to `9e0b455`): temperature 0,
+  max_tokens 10, one call per answer. Our harness (`code/judge_official.py`) reads the prompt function and
+  the request's literal settings from that file and applies its label rule; the script itself is not run.
+  All 2,000 calls were served by that snapshot, and no answer was regenerated. The results are in §4.2.
 
 ### 3.5 Arms
 
@@ -266,7 +276,8 @@ questions. We give counts as well as percentages, because two of the headline fi
 
 ### 3.7 Deviations from the official harness
 
-1. **Claude judges** instead of gpt-4o-2024-08-06. §5 measures the effect on published answers.
+1. **Claude judges** instead of gpt-4o-2024-08-06. §5 measures the effect on published answers. Version 1.3
+   adds gpt-4o-2024-08-06 itself on our frozen answers (§4.2).
 2. **No temperature control.** Officially, the reader and the judge both run at temperature 0. The
    `claude -p` harness we used cannot set it.
 3. **No output cap.** Official chain-of-thought generation uses max_tokens = 800. 23 of the 400 headline
@@ -321,17 +332,47 @@ Held-out recall by type, v10 against v9 strict:
 
 ### 4.2 Held-out: the 400 pre-registered questions
 
-| held-out (n = 400) | Sonnet-5 judge | Opus-5.5 judge |
-|---|---|---|
-| **v10 + Opus 5.5, thinking (headline)** | **385 = 96.25%** [93.9, 97.7] | **387 = 96.75%** [94.5, 98.1] |
-| v10 + Opus 4.6 | 369 = 92.25% [89.2, 94.5] | 378 = 94.50% [91.8, 96.3] |
-| oracle + Opus 5.5, thinking | 392 = 98.00% [96.1, 99.0] | 397 = 99.25% [97.8, 99.7] |
-| oracle + Opus 4.6 | 381 = 95.25% [92.7, 96.9] | 387 = 96.75% [94.5, 98.1] |
-| v9 + Opus 4.6 | 316 = 79.00% [74.7, 82.7] | 320 = 80.00% [75.8, 83.6] |
-| headline, task-averaged | 96.25 | 96.56 |
-| **all 500, headline** (100 were the tuning split) | **479 = 95.80%** [93.7, 97.2]; task-avg 95.39 | **484 = 96.80%** [94.9, 98.0]; task-avg 96.44 |
+| held-out (n = 400) | Sonnet-5 judge | Opus-5.5 judge | gpt-4o judge (official; v1.3) |
+|---|---|---|---|
+| **v10 + Opus 5.5, thinking (headline)** | **385 = 96.25%** [93.9, 97.7] | **387 = 96.75%** [94.5, 98.1] | **386 = 96.50%** [94.2, 97.9] |
+| v10 + Opus 4.6 | 369 = 92.25% [89.2, 94.5] | 378 = 94.50% [91.8, 96.3] | 379 = 94.75% [92.1, 96.5] |
+| oracle + Opus 5.5, thinking | 392 = 98.00% [96.1, 99.0] | 397 = 99.25% [97.8, 99.7] | 393 = 98.25% [96.4, 99.1] |
+| oracle + Opus 4.6 | 381 = 95.25% [92.7, 96.9] | 387 = 96.75% [94.5, 98.1] | 388 = 97.00% [94.8, 98.3] |
+| v9 + Opus 4.6 | 316 = 79.00% [74.7, 82.7] | 320 = 80.00% [75.8, 83.6] | not judged |
+| headline, task-averaged | 96.25 | 96.56 | 96.19 |
+| **all 500, headline** (100 were the tuning split) | **479 = 95.80%** [93.7, 97.2]; task-avg 95.39 | **484 = 96.80%** [94.9, 98.0]; task-avg 96.44 | **481 = 96.20%** [94.1, 97.6]; task-avg 95.90 |
 
-On the headline arm the two judges agree on 396 of the 400 answers.
+On the headline arm the two Claude judges agree on 396 of the 400 answers.
+
+**The official judge (version 1.3).** The gpt-4o column is gpt-4o-2024-08-06 with LongMemEval's official
+answer-check prompts and request settings, extracted programmatically from `evaluate_qa.py` (byte-identical
+to `9e0b455`), run on the same frozen answers (§3.4). On the headline arm it gives 96.50% on the held-out
+400, between the two Claude judges. On the held-out 400 that holds for overall accuracy only: its
+task-averaged figure there, 96.19, is below both Claude judges' (96.25 and 96.56).
+- **Agreement.** Per question, on all 500 of the headline arm's answers, gpt-4o agrees with the Sonnet-5 judge
+  on 98.8% (Cohen's κ 0.84) and with the Opus-5.5 judge on 99.0% (κ 0.85). The two Claude judges agree with
+  each other on 98.6% (κ 0.80).
+- **Order of the arms.** Of the four arms gpt-4o judged, oracle + Opus 5.5 is first and v10 + Opus 4.6
+  last under all three judges. The middle two do not keep their order: on held-out, gpt-4o has oracle + Opus 4.6 at 388 and the headline at
+  386, Sonnet-5 has them at 381 and 385, and Opus-5.5 ties them at 387. They are within 4 questions of each
+  other under every judge.
+- **Hand check, headline arm only.** A second reader read all 9 answers where gpt-4o disagrees with a
+  Claude judge, all 19 of its "no" verdicts, and 40 random "yes" verdicts (seed 20261212). The record is
+  `reviews/REVIEW_v13_official_judge.md`. None of the 40 "yes" verdicts was wrong (with n = 40, the
+  two-sided 95% Clopper–Pearson upper limit on the yes-error rate is 8.8%). The 5 "yes" verdicts among the
+  9 disagreements were all judged right, 2 of them borderline. Of the 19 "no" verdicts, 1 looks clearly too
+  strict, 1 likely, and 2 are borderline (one leaning "yes", one where "no" is defensible), so gpt-4o is, if
+  anything, slightly strict here. Regraded by hand, with the clear and the likely call made "yes", the arm
+  scores 483/500 = 96.6%. Grading each uncertain call either way gives 480 to 485 (96.0 to 97.0%): 480 is
+  481 plus the clear call minus the 2 borderline "yes" verdicts, and 485 is 481 plus all 4 questioned "no"
+  verdicts. Both ends are inside the headline's own interval. One "no" may rest on a wrong gold answer; we
+  did not check it against the haystack.
+- **Limits.** The Wilson intervals cover sampling only; judge error comes on top (by the hand check, about
+  +0.4 points). Only the headline arm was read by hand: the other three have 4 to 14 disagreements per
+  Claude judge, unread. Bounding hidden false "yes" verdicts below 2.5% by the same two-sided
+  Clopper–Pearson limit, with none found, would need 146 "yes" verdicts read by hand, about 106 more than
+  the 40 read. gpt-4o-2024-08-06 is deprecated: OpenAI's deprecations page (read 2026-12-16) gives its
+  shutdown date as Jan 14, 2027, so after that date this judge cannot be rerun through the standard API.
 
 ### 4.3 By question type
 
@@ -450,6 +491,10 @@ points fewer.
 - These are short Haiku 4.5 answers, not chain-of-thought, so the offset tells us the direction of the
   difference, not a correction to apply. **We add no points to anything.**
 
+Version 1.3 runs the official judge on our own answers (§4.2). On the headline arm's 500 answers it agrees
+with our Sonnet-5 and Opus-5.5 judges on 98.8% and 99.0% of questions (κ 0.84 and 0.85), and on that arm's
+held-out 400 its pass rate falls between theirs.
+
 ## 6. Placement
 
 **Rules.**
@@ -462,6 +507,7 @@ points fewer.
 | system | reader | overall | task-avg | judge | dataset | code |
 |--------|-----|---|---|-----|---|---|
 | **Mnemosyne v10, all 500** (this work) | claude-opus-5-5, thinking | **95.8 / 96.8** | 95.39 / 96.44 | claude-sonnet-5 / claude-opus-5-5, official prompts | S-cleaned | public (§8) |
+| Mnemosyne v10, all 500, official judge (this work, v1.3) | claude-opus-5-5, thinking | 96.2 | 95.90 | gpt-4o-2024-08-06, official prompts | S-cleaned | public (§8) |
 | Chronos High (Sen et al., 2026; PwC) | claude-opus-4-6 | 95.60 | — | official prompts; judge model not named | S | none |
 | Agent Zero Memory (Wu & Zhu, 2026; Zero Labs) | gpt-5.5 | 95.60 | — | "the official LLM judge"; model not named | "500 questions"; S or M not stated | none |
 | Mastra Observational Memory (Mastra, 2026) | gpt-5-mini | 93.6 (468/500, derived from per-type) | 94.87 | gpt-4o, official prompts | S | public |
@@ -471,6 +517,7 @@ Subsets, which we do not rank against the S-500 rows:
 | system | questions | overall | judge |
 |---|---|---|---|
 | **Mnemosyne v10** (this work) | our 400 held-out, S-cleaned | **96.25 / 96.75** | Claude, as above |
+| Mnemosyne v10, official judge (this work, v1.3) | our 400 held-out, S-cleaned | 96.50 | gpt-4o-2024-08-06, official prompts |
 | total-agent-memory (TAM) with gpt-5 | its own 400-question held-out set, S-cleaned | 92.25 (369/400) | gpt-4o-2024-08-06, official prompts |
 
 **What we claim.**
@@ -483,6 +530,10 @@ Subsets, which we do not rank against the S-500 rows:
 - The best result with a named official judge and public code is Mastra's: 93.6 overall and 94.87
   task-averaged, on the original S. Ours is 95.4–96.6 task-averaged on S-cleaned under Claude judges, so
   that comparison crosses both judge and dataset variant.
+- Under the official gpt-4o-2024-08-06 judge (version 1.3, §4.2), the headline arm scores 96.2 overall and
+  95.90 task-averaged on all 500, and 96.50 on the held-out 400. The Wilson intervals of both overall
+  figures ([94.1, 97.6] and [94.2, 97.9]) include 95.60 as well. Against Mastra's figures, the comparison
+  still crosses dataset variant and reader.
 
 **Excluded, because we could not verify them:**
 - Supermemory's "~99%" (an eight-variant ensemble; no primary source found);
@@ -536,7 +587,8 @@ What a replication should control for:
 - **Dataset variant.** Our results are on LongMemEval_S-cleaned, not the original S. The M variant (~1.5M
   tokens per haystack), where a 24k budget is a much smaller share of the history, is untested.
 - **Judges.** We used Claude judges, not the official GPT-4o. The calibration in §5 gives the direction of
-  the difference, not a correction.
+  the difference, not a correction. Version 1.3 adds the official judge on our frozen answers (§4.2). Its
+  intervals cover sampling only, and only the headline arm's verdicts were read by hand.
 - **Harness.** The additions in §3.7 were identical across arms but are not part of the official protocol.
   The real date in the harness contradicts the question date on every temporal question; the evidence-only
   arm with Opus 5.5 still answered all 107 held-out temporal-reasoning questions correctly (§3.7).
@@ -562,14 +614,26 @@ What is released, with each item's original on our server (under `/mnt/data1/lme
 - **Held-out retrieval log,** which records attempts as well as completions: `data/heldout_log.jsonl`
   [`v10/heldout_log.jsonl`].
 - **Answers:** `data/answers_<arm>.jsonl` [`baseline/<arm>/`; v9: `answers/`].
-- **Judgements:** `data/judgments_<arm>_<judge>.jsonl` [`judge_<arm>_<judge>/`; v9: `judge_<judge>/`].
+- **Judgements:** `data/judgments_<arm>_<judge>.jsonl` [`judge_<arm>_<judge>/`; v9: `judge_<judge>/`;
+  `gpt4o`: `official_judge_v10/out_full/results.jsonl`].
+- **Official-judge harness and report (version 1.3):** `code/judge_official.py` and `code/report.py`
+  [`official_judge_v10/`].
 - **Protocol, design note and results:** `docs/` [`PROTOCOL.md`, `v10/DESIGN.md`, `v10/RESULTS_v10.md`].
 - **Second reads:** `reviews/` [`REVIEW_fable.md` for the v9 baseline, `v10/REVIEW_v10_recall.md`,
-  `v10/REVIEW_v10_held_readers.md`].
+  `v10/REVIEW_v10_held_readers.md`]. For version 1.3, `reviews/REVIEW_v13_official_judge.md` reproduces
+  the official-judge second read's results from its workflow record, not from a server file.
 
 - **As run.** The code, configuration, documents, log and reviews are byte-identical to the server files the
-  second readers checked. `code/` and `config/` carry sha256 sums. Paths quoted in the notes and the reviews
-  are the server's.
+  second readers checked, except for three files added in version 1.3. The version 1.3 second readers checked
+  the official judge's results and did not open its two scripts, `code/judge_official.py` and `code/report.py`.
+  The evidence that these are the files run is the harness's own second-read record (`SECOND_READ.md`, not
+  released), which gives both files' sha256 before the live run started. `report.py` matches it. In
+  `judge_official.py` the path of the OpenAI key file is replaced by a placeholder and comments naming
+  unreleased internal files are made neutral (`README.md` gives both files' hashes). And
+  `reviews/REVIEW_v13_official_judge.md` is not a server file but the workflow record's results, with the
+  readers' scratch-folder path replaced.
+  `code/` and `config/` carry sha256 sums.
+  Paths quoted in the notes and the reviews are the server's.
 - **Derived files.** The answer and judgement files hold one line per question, collected from the
   per-question files on the server. The README lists their fields.
 - **Official scripts.** `run_generation.py`, `evaluate_qa.py` and `print_qa_metrics.py` are byte-identical to
@@ -586,6 +650,8 @@ What is released, with each item's original on our server (under `/mnt/data1/lme
   held-out LongMemEval_S-cleaned questions (96% on the official session list).
 - **Accuracy.** With a current Claude reader it answers 96.2% (claude-sonnet-5 judge) and 96.8%
   (claude-opus-5-5 judge) of 400 pre-registered held-out questions correctly, and 95.8% and 96.8% of all 500.
+  Under the official gpt-4o-2024-08-06 judge, added in version 1.3, it answers 96.50% of the 400 held-out
+  questions and 96.20% of all 500.
 - **Placement.** That is the highest result we could trace to a source. The margin over the best published
   claims is inside the error bars, and the comparison crosses judges.
 - **What is left.** It is mostly retrieval. Ten of the headline arm's 13–15 held-out errors are questions
@@ -635,6 +701,14 @@ qualifies. No number changes.
   report's withdrawal. The version notes and the two passages above move here from the version line, §1 and
   §3.1, each leaving a pointer in place. The abstract's sentence on the second readers moves out; the
   Acknowledgments carry it. No number changes.
+- **Version 1.3, 2026-12-16: the official judge.** The version line read: "Version 1.2, 2026-11-16, academic edition." Version
+  1.3 adds the official judge, gpt-4o-2024-08-06 with LongMemEval's official answer-check prompts and request
+  settings, extracted programmatically from `evaluate_qa.py` (byte-identical to `9e0b455`), on the frozen
+  answers of the four v10 and oracle arms: a column in §4.2's table with a note on its agreement, hand check
+  and limits, and a sentence or a row where the Claude-judge results are given (abstract, §§3.4, 3.7, 5, 6,
+  7.4, 9). One sentence in §3.4 changes tense: it read "We have no OpenAI access, so we used two Claude
+  judges". No existing number changes. The official judge's verdicts, its harness and report code, and its
+  second read's record are released with it (§8).
 
 ## References
 
@@ -642,6 +716,8 @@ qualifies. No number changes.
   individual rank learning methods. *SIGIR 2009.*
 - Mastra (2026, February 9). Observational Memory. https://mastra.ai/research/observational-memory. Code:
   https://github.com/mastra-ai/mastra (explorations/longmemeval).
+- OpenAI. Deprecations. https://developers.openai.com/api/docs/deprecations (read 2026-12-16: `gpt-4o`,
+  `gpt-4o-2024-08-06` and `gpt-4o-2024-11-20`, notice Oct 14, 2026, shutdown Jan 14, 2027).
 - Plastic Labs. honcho-benchmarks, commit `a1d689b`. https://github.com/plastic-labs/honcho-benchmarks
 - Robertson, S., & Zaragoza, H. (2009). The probabilistic relevance framework: BM25 and beyond.
   *Foundations and Trends in Information Retrieval, 3(4).*

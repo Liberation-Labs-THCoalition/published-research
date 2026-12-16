@@ -17,6 +17,7 @@ are in `reviews/`.
 | v10 evidence recall, dev and held-out | Opus 5.5 | 2026-09-24 | CONFIRMED WITH CAVEATS | `reviews/REVIEW_v10_recall.md` |
 | v10 held-out reader accuracy, judge calibration, placement | Fable 5.1 | 2026-09-25 | WARN — CONFIRMED WITH CAVEATS | `reviews/REVIEW_v10_held_readers.md` |
 | The paper's text, every number and claim | Fable 5.1 | 2026-09-25 | WARN — CONFIRMED WITH CAVEATS; all nine required fixes applied | `reviews/REVIEW_paper_fable.md` |
+| Version 1.3: the official gpt-4o judge's results (§4.2) | Opus 5.5, two agents: an independent recount and a hand check (workflow `wf_b79690ea-d9b`) | 2026-12-12 | All 236 cells of the run's report recounted: 0 differences. Hand check of 64 verdicts on the headline arm: 0 of 40 "yes" wrong; 2 to 3 of 19 "no" too strict | `reviews/REVIEW_v13_official_judge.md` (the agents' results from the workflow record; scratch paths replaced) |
 
 ## Checklist
 
@@ -30,6 +31,9 @@ are in `reviews/`.
 ### Release
 - [x] Code as run, byte-identical, with `SHA256SUMS`; frozen configuration and question split
 - [x] Every answer and judgment behind the tables, all six arms, both judges
+- [x] Version 1.3: the gpt-4o verdicts of four arms, the official-judge harness and report code
+      (`code/judge_official.py` with the key file's path replaced by a placeholder, `code/report.py`), and the
+      second read's record (`reviews/REVIEW_v13_official_judge.md`)
 - [x] Scrubbed: one answer quoted the account e-mail (redacted, see `README.md`); no keys, passwords or tokens
 - [x] Left out and why: model conversation logs (they carry harness-injected account details), prompts and
       embeddings (rebuildable from the code and the public dataset)
