@@ -70,6 +70,12 @@ is always inside that folder, so it is always refused. Nothing is written at a r
 even INVALID. On Windows an --out given as a \\\\?\\ or UNC path (\\\\server\\share, \\\\localhost\\C$)
 is refused too: the check cannot compare those reliably, so it fails closed.
 
+ITS OWN llm.py ONLY (v1.3.0, Lyra's ruling of 2026-12-20): agni_phases.py no longer puts
+~/lab/projects/agni-open first on sys.path, and at start-up it refuses (exit 2, nothing read, sent or
+written) unless the llm.py it loaded is the one beside it, by path, with the pinned bytes, by sha256
+(EXPECTED_LLM_SHA256; CRLF is read as LF). A copy elsewhere on sys.path is refused even when its bytes
+are the same; an edited llm.py beside it is refused too. test_own_llm_guard.py plants both.
+
 Usage
   python3 agni_phases.py design    <script.py> <prereg.json>
   python3 agni_phases.py preflight <script.py> <prereg.json>
@@ -111,12 +117,76 @@ import unicodedata
 from datetime import datetime, timezone
 from pathlib import Path
 
-sys.path.insert(0, str(Path.home() / "lab/projects/agni-open"))
+# 1.3.0 (2026-12-20, Lyra's ruling): the line that put ~/lab/projects/agni-open first on sys.path is
+# gone. On the lab server it loaded agni-open's llm.py, a stale copy with no num_ctx (Ollama cut long
+# prompts silently), no SPLITS_THINKING (every pass over Ollama came back UNPARSED) and a reader for the
+# Claude login. This file's own folder goes first instead, so the llm.py and claude_isolation.py beside
+# it win however it is started (python -I and -P leave the script's folder off sys.path).
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import hashlib  # noqa: E402
+import importlib.util  # noqa: E402
+
+# The llm.py this file was tested with: sha256 of its bytes, with CRLF read as LF so a Windows
+# checkout matches. Change llm.py and this pin together; test_own_llm_guard.py checks they agree.
+EXPECTED_LLM_SHA256 = "e0584885447e0b3dffa032a2c54ea4bef413ff42b517a073ce552d5565f75630"
+OWN_LLM_REFUSED_EXIT = 2   # not a pass, the same code as INVALID
+
+
+def _own_llm_problems(origin, here=None, expected=EXPECTED_LLM_SHA256):
+    """Why the llm.py at origin is not this folder's own pinned llm.py, as a list ([] = it is).
+    Checked by path first (the file beside this one), then by sha256 (the pinned bytes), so neither a
+    copy elsewhere on sys.path nor an edited file in place passes, even when it is byte-identical or
+    sits at the right path."""
+    here = Path(here or Path(__file__).resolve().parent)
+    want = (here / "llm.py").resolve()
+    if not origin:
+        return ["the llm module Python would load has no file, so it cannot be checked"]
+    got = Path(origin).resolve()
+    if got != want:
+        return ["llm.py would load from %s, not from %s beside agni_phases.py" % (got, want)]
+    try:
+        data = got.read_bytes()
+    except OSError as e:
+        return ["llm.py at %s cannot be read to check it: %s" % (got, e.__class__.__name__)]
+    digest = hashlib.sha256(data.replace(b"\r\n", b"\n")).hexdigest()
+    if digest != expected:
+        return ["llm.py at %s has sha256 %s, not the pinned %s" % (got, digest, expected)]
+    return []
+
+
+def _refuse_foreign_llm(problems):
+    for p in problems:
+        print("REFUSED: %s." % p, file=sys.stderr)
+    print("       agni_phases.py runs only with its own llm.py. Nothing was reviewed. This is NOT a "
+          "pass. Run this file from its own folder's checkout, or, after a reviewed change to "
+          "llm.py, update EXPECTED_LLM_SHA256 with it.", file=sys.stderr)
+    raise SystemExit(OWN_LLM_REFUSED_EXIT)
+
+
+def _llm_origin_before_import():
+    """Where `import llm` would load from, found without running it (or the loaded one's file)."""
+    try:
+        spec = importlib.util.find_spec("llm")
+    except (ImportError, ValueError) as e:
+        return None, "the llm module cannot be located: %s" % e.__class__.__name__
+    if spec is None:
+        return None, "no llm module is on sys.path"
+    return getattr(spec, "origin", None), None
+
+
+# Start-up guard (1.3.0). Before the import: a foreign or edited llm.py is refused without running a
+# line of it (a stale copy could read a login as it loads). After the import: the module that did load
+# is checked again, by its own __file__. No switch turns either check off.
+_origin, _why = _llm_origin_before_import()
+if _why or _own_llm_problems(_origin):
+    _refuse_foreign_llm([_why] if _why else _own_llm_problems(_origin))
 import llm  # noqa: E402
+if _own_llm_problems(getattr(llm, "__file__", None)):
+    _refuse_foreign_llm(_own_llm_problems(getattr(llm, "__file__", None)))
 # Every CLI reviewer call goes through this; see claude_isolation.py and README.md.
 from claude_isolation import isolated_claude_cmd  # noqa: E402
 
-AGNI_PHASES_VERSION = "1.2.0"
+AGNI_PHASES_VERSION = "1.3.0"
 REVIEWER_TOOLS = "Read,Grep,Glob"   # the CLI reviewer's only tools (1.1.3)
 # 1.2.0: the reviewer's own stream, one JSON event a line, so its refused reads can be taken from its tool
 # results (read_cli_stream). The CLI needs --verbose for stream-json in print mode.
@@ -1086,8 +1156,9 @@ def _env_budget(name, default):
 
 
 def _warn_if_foreign_llm():
-    """sys.path puts agni-open's llm.py first on machines that have it. This repo's llm.py sets
-    num_ctx; another copy may not, and then Ollama can still cut the prompt with no signal."""
+    """Until 1.3.0 sys.path put agni-open's llm.py first on machines that have it. This repo's llm.py
+    sets num_ctx; another copy may not, and then Ollama can still cut the prompt with no signal. Since
+    1.3.0 the start-up guard refuses such a copy, so this warning is a second line only."""
     if Path(llm.__file__).resolve().parent != Path(__file__).resolve().parent:
         print("WARNING: llm.py comes from %s, not from beside this script. If it does not set "
               "num_ctx, Ollama trims the prompt to its context length with no signal, under any "
