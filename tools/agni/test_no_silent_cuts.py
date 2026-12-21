@@ -61,10 +61,11 @@ def sut(filename, name):
     return load_by_path(path if path.exists() else HERE / filename, name)
 
 
-# The suite tests this repo's llm.py. agni_phases puts agni-open's copy first on sys.path on machines
-# that have it, and that copy differs (no num_ctx, no thinking split), so there five tests exercised
-# the other file and failed (Linux, 2026-11-07). Loaded first, this one is what "import llm" finds.
-# The foreign-copy path keeps its own test, which patches llm.__file__.
+# The suite tests this repo's llm.py. Until 1.3.0 agni_phases put agni-open's copy first on sys.path on
+# machines that have it, and that copy differs (no num_ctx, no thinking split), so there five tests
+# exercised the other file and failed (Linux, 2026-11-07). Loaded first, this one is what "import llm"
+# finds; since 1.3.0 agni_phases refuses at start-up unless it is (test_own_llm_guard.py).
+# The foreign-copy warning keeps its own test, which patches llm.__file__ after the start-up check.
 sys.modules["llm"] = sut("llm.py", "llm")
 PHASES = load_by_path(SUT_PHASES, "agni_phases_under_test")
 
@@ -712,7 +713,7 @@ class Coverage(Base):
                 self.assertIn(key, it)
             self.assertIs(it["complete"], True)
         self.assertIs(self.coverage(res)["input_complete"], True)
-        self.assertEqual(res.record.get("version"), "1.2.0")
+        self.assertEqual(res.record.get("version"), "1.3.0")
 
     def test_prompt_has_a_coverage_block_and_the_header_a_summary(self):
         a = self.put("a.md", fill(1234, "CANARY_A"))

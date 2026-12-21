@@ -219,10 +219,14 @@ read; weigh them accordingly.
 - A hard link outside the tree to a file inside it gets past the `--out` check.
 - Older than 1.2.0: `run_style_survey.py` reads an old record as this run's result if `agni_phases.py` crashes with
   exit 1 before writing anything. The staging does not widen that gap, and clearing the output first would close it.
-- `sys.path` puts agni-open's `llm.py` first on machines that have it. That copy is not edited here
-  and may not set `num_ctx`. An Ollama-bound call prints a warning when `llm.py` is not the copy beside
-  `agni_phases.py`, but it does not stop the call. A pass through such a copy over Ollama is `UNPARSED`,
-  since it may join the model's thinking to its answer.
+- Closed in 1.3.0 (2026-12-20): `sys.path` put agni-open's `llm.py` first on machines that have it,
+  and on the lab server that copy had no `num_ctx`, no thinking split and a reader for the Claude login.
+  The `sys.path` line is gone, and `agni_phases.py` now refuses at start-up (exit 2, before anything is
+  read, sent or written) unless the `llm.py` it loaded is the one beside it, by path and by sha256
+  (`EXPECTED_LLM_SHA256`, CRLF read as LF). Change `llm.py` and the pin together.
+  `test_own_llm_guard.py` plants a byte-identical copy elsewhere on `sys.path`, an edited copy in place
+  and a stale one at `~/lab/projects/agni-open`, and checks the guard; `test_llm_credentials.py` checks
+  that no backend opens a login file.
 - The char budgets are proxies. Tokens are not measured, so a very dense 60000 chars could still pass
   `num_ctx` in principle.
 - A local server reached through `AGNI_LLM_BACKEND=openai` is not recognised as local, so the local
