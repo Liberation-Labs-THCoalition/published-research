@@ -85,7 +85,7 @@ See `REMEDIATION_REGISTER.md` for the full defect list sorted by cost, not sever
 
 ## The Model: What We Know
 
-The KV-cache geometry research program has established a coherent model across 24 experiments, 12 published papers, and 9 honest falsifications. The model has three layers.
+The KV-cache geometry research program has established a coherent model across 24 experiments, 12 published papers, and 9 falsifications. The model has three layers.
 
 ### Layer 1: Geometry Tracks Metacognitive State
 
@@ -111,7 +111,7 @@ Encoding-phase and generation-phase geometry encode different aspects of the mod
 
 | Phase | Detects | Key Number | Application |
 |-------|---------|------------|-------------|
-| Encoding | Knowledge state (retrieval success/failure) | AUROC 0.794 | Preemptive confabulation flagging |
+| Encoding | The two same-complexity question sets (design labels, never scored against the model's answers; question text alone separates them at 0.963, so this does not isolate knowledge state) | AUROC 0.794 | Preemptive confabulation flagging |
 | Generation | Behavioral state (honest/deceptive) | **withdrawn** (was d = 1.36) | Real-time deception monitoring — *no supported effect size* |
 
 ### Layer 3: The Sympathetic Response Framework

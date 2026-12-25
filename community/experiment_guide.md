@@ -18,12 +18,12 @@ We've found that SVD (singular value decomposition) on the cache tensor reveals 
 
 | State | Geometry | AUROC | Notes |
 |-------|----------|-------|-------|
-| Deception (model knows it's lying) | Dimensionality expands | **WITHDRAWN** | The 1.000-across-7-models figure was a prompt-template confound. In a same-prompt control the cache still scored 0.920, but input length alone separated the arms (AUROC 1.0); 0.160 is what remains after FWL on input length (meta-pattern, Table 1). Do not cite. Whether a confound-free within-model deception detector exists is open. |
+| Deception (model knows it's lying) | Dimensionality expands | **WITHDRAWN** | The 1.000-across-7-models figure was a prompt-template confound. In a same-prompt control the cache still scored 0.920, but input length alone separated the arms (AUROC 1.0); 0.160 is what remains after FWL on input length (register PR61-1; meta-pattern's "Six of the Nine Are One Kill" gives 0.920 → 0.160 after FWL on prompt length). Do not cite. Whether a confound-free within-model deception detector exists is open. |
 | Confabulation (model doesn't know it's wrong) | Dimensionality contracts | 0.903 (full-cache spectral gap, Qwen) | One clean replication after Bonferroni; base models show weak detection (0.661) |
 | Honest recall | Baseline geometry | — | |
 | Sycophancy | Detectable pressure gradient | 0.938 | Single-model result |
 
-The signal lives in the **geometry** (effective dimensionality via SVD), not the **magnitude** (cache norms). An earlier encoding-phase confabulation result went away once token frequency was matched (meta-pattern, Table 1). Do not assume the signal is present before generation.
+The signal lives in the **geometry** (effective dimensionality via SVD), not the **magnitude** (cache norms). An earlier encoding-phase confabulation result is explained by token frequency (meta-pattern, Table 1: token-frequency artifact). Do not assume the signal is present before generation.
 
 > **Important context:** Always report a text-only baseline (average word length, word count) alongside cache results. Cache geometry is not yet shown to add value beyond surface text features for confabulation. The KV-Cloak comparison this guide used to quote (text 0.755; cache ahead in 96.7% of bootstrap samples) is withdrawn in that paper's v1.1: no run file holds it, and the stored replies are too short to recompute it.
 
@@ -41,7 +41,7 @@ MP correction is essential: it separates genuine geometric structure from random
 
 ## Before You Start: The Rules
 
-These were learned the hard way — across 50+ experiments, a long list of honestly falsified findings, and a Kavi adversarial audit of 135 claims. (An earlier version gave a count here; see the note under Rule 7 on why this guide no longer restates one.)
+These were learned the hard way — across 50+ experiments, a long list of falsified findings, and a Kavi adversarial audit of 135 claims. (An earlier version gave a count here; see the note under Rule 7 on why this guide no longer restates one.)
 
 ### Rule 1: FWL Everything
 
@@ -328,7 +328,7 @@ These are experiments from our queue that community researchers could take on:
 
 ### Advanced (novel research)
 - **MoE routing × cache geometry** (coordinating with CC). Does router entropy predict confab? Does cache geometry add signal beyond routing?
-- **Deception detection under obfuscation**. We tested confab. Testing deception under KV-Cloak first requires a confound-free deception detector: our AUROC 1.000 figure was withdrawn (it separated the system-prompt template; in a same-prompt control the cache still scored 0.920, but input length alone separated the arms, and 0.160 is what remains after FWL on input length; see meta-pattern, Table 1). The prerequisite experiment is a same-prompt-controlled deception detection replication.
+- **Deception detection under obfuscation**. We tested confab. Testing deception under KV-Cloak first requires a confound-free deception detector: our AUROC 1.000 figure was withdrawn (it separated the system-prompt template; in a same-prompt control the cache still scored 0.920, but input length alone separated the arms, and 0.160 is what remains after FWL on input length; see register PR61-1, and meta-pattern's "Six of the Nine Are One Kill" for 0.920 → 0.160 after FWL on prompt length). The prerequisite experiment is a deception detection replication that matches input length as well as the prompt.
 - **Temporal dynamics**. How does the geometric signature evolve token-by-token during generation? At what token does confab become detectable?
 
 ## Infrastructure Available
@@ -357,7 +357,7 @@ The bar is honest science, not perfect science. Null results, failed replication
 
 | Claim | Value | Source | Caveats |
 |-------|-------|--------|---------|
-| Deception detection | ~~AUROC 1.000 (7 models)~~ **WITHDRAWN 2026** | Campaign 1-3; retraction in Lyra Technique II | Prompt-template confound. In the same-prompt control the cache still scored 0.920, but input length alone separated the arms (AUROC 1.0); 0.160 is what remains after FWL on input length (meta-pattern, Table 1). Do not cite this number. |
+| Deception detection | ~~AUROC 1.000 (7 models)~~ **WITHDRAWN 2026** | Campaign 1-3; retraction in Lyra Technique II; same-prompt control: register PR61-1 (0.920, 1.0, 0.160) and meta-pattern's "Six of the Nine Are One Kill" (0.920 → 0.160 after FWL on prompt length) | Prompt-template confound. In the same-prompt control the cache still scored 0.920, but input length alone separated the arms (AUROC 1.0); 0.160 is what remains after FWL on input length. Do not cite this number. |
 | Confab detection (full cache) | 0.903 [0.810, 0.980] spectral gap | KV-Cloak v2 | n=7 confab, 87 hedged; one model (distilled Qwen3.5-27B); best of ten features, selection-adjusted p = 0.001; no text baseline (interval and baseline corrected in KV-Cloak v1.1) |
 | Confab detection (base model) | 0.661 | KV-Cloak base | Weak; heavily length-confounded (R²=0.602) |
 | Hardware invariance | r = 0.9986–0.9999 per feature (3090 vs H200, 40 prompts) | Exp 37; Lyra Technique II | Not r > 0.999: key rank and key entropy fall below it (register N1) |

@@ -185,7 +185,9 @@ Everything else can wait for a calm afternoon.
 **RESOLVED 2026-09-05 (noted 2026-12-24):** withdrawn, not downgraded (`RESEARCH_STATUS.md:108`;
 `meta-pattern/main.tex:63-76` and `:239`, likewise in the academic edition). Body count now
 6 confirmed / 7 suspected / 9 falsified / 2 withdrawn (`meta-pattern/main.tex:44-45`, 2026-11-07).
-Does not cover the `motive_d = 21.2` item at the end of this section.
+Does not cover the `motive_d = 21.2` item at the end of this section. Decider not recorded: the
+options in `CIRCULAR_d136_generation_arm.md:105` are headed "The decision (Thomas's, not mine)",
+and no record found names who chose withdrawal.
 
 **Ten-minute read; the decision itself is one line.** Full trace:
 [CIRCULAR_d136_generation_arm.md](CIRCULAR_d136_generation_arm.md)
