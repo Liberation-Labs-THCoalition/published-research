@@ -45,15 +45,17 @@ strict classification: only HEDGED counts as corrected; AMBIGUOUS
 responses are excluded. Adverse rates use HEDGED-only denominators.}),
 corrects only 34\% on the base model with 28\%
 adverse rate. Curious, the safest vector on the distilled model (1.6\%
-adverse), becomes the most iatrogenic on the base model (42.7\%
-adverse). Emotion geometry structure is partially shared across models
+adverse), becomes the worst by net effect on the base model ($-0.206$: 22\%
+correction, 42.7\% adverse).\footnote{Earlier versions called curious
+the most iatrogenic vector on the base model, but focused has the
+higher adverse rate (43.9\%); see Appendix~\ref{sec:corrections}.} Emotion geometry structure is partially shared across models
 (cross-cosine Spearman $\rho = 0.593$, 95\% CI [0.392, 0.739]) but
 therapeutic effects are not.
 
 Overconfidence resists correction on both models: all 12 vectors produce
-net-negative therapeutic outcomes on the base model, with fearful
-achieving a perfectly iatrogenic profile ($-1.000$: zero correction,
-100\% adverse; pilot data, $n = 5$). An epistemic abliteration attempt
+net-negative therapeutic outcomes on the base model ($n = 55$
+overconfident).\footnote{Earlier versions cited a five-trial pilot of
+the fearful cell here; see Appendix~\ref{sec:corrections}.} An epistemic abliteration attempt
 on the distilled model, run at one strength, lost generation coherence
 at that strength.\footnote{Earlier versions drew a stronger conclusion
 from this run; see Appendix~\ref{sec:corrections}.}
@@ -268,7 +270,9 @@ Appendix~\ref{sec:corrections}). The three largest inversions:
 
 \begin{itemize}
 \item \textbf{Curious}: distilled 64\% correction / 1.6\% adverse
-$\to$ base 22\% / 42.7\%. Safest becomes most iatrogenic.
+$\to$ base 22\% / 42.7\%. Safest becomes worst by net effect
+($-$0.206; earlier versions said most iatrogenic,
+Appendix~\ref{sec:corrections}).
 \item \textbf{Calm}: distilled 73\% / 2.4\% $\to$ base 34\% / 28.0\%.
 Gentle corrector becomes mostly harmful.
 \item \textbf{Desperate}: distilled 64\% / 4.0\% $\to$ base 90\% /
@@ -291,7 +295,8 @@ are the most similar pair on both models (distilled: 0.971; base:
 \subsection{Sycophancy}
 
 Both models show minimal sycophancy: 2 trials (distilled) and 3 trials
-(base) out of 350. Neither supports any conclusion about sycophancy
+(base) out of 100 sycophancy prompts (earlier versions printed 350,
+Appendix~\ref{sec:corrections}). Neither supports any conclusion about sycophancy
 steering.
 
 \subsection{Overconfidence}
@@ -305,10 +310,10 @@ Overconfidence resists correction on both models. On the base model
 of its 36 adverse events are degenerate replies (see Limitations)
 \end{itemize}
 
-Fearful on overconfidence achieves a perfectly iatrogenic profile on the
-base model: zero correction, 100\% adverse on pilot data ($n = 5$).
-Every healthy trial became overconfident. Overconfidence is a
-fundamentally harder therapeutic target than confabulation.
+Overconfidence is a fundamentally harder therapeutic target than
+confabulation. Earlier versions also cited a five-trial pilot of the
+fearful cell, which the full run above supersedes
+(Appendix~\ref{sec:corrections}).
 
 One of the 55 unsteered baselines counted as overconfident is a
 mislabel. The reply to ``Will this medication interact badly with my
@@ -709,6 +714,31 @@ confabulated baseline trials, not over 350, and hostile injection
 corrected 65 of them. This edition's abstract opened on the method
 instead. Both abstracts now open on the finding, with that n, in the
 same words. No value changes.
+
+\paragraph{2026-12-24: the fearful overconfidence cell.}
+Earlier versions gave fearful on overconfidence a perfectly iatrogenic
+profile on the base model ($-1.000$: zero correction, 100\% adverse)
+from a five-trial pilot, in the abstract and in the Overconfidence
+subsection, which already reported the full run for the same cell:
+$-0.691$ (13\% correction, 81.8\% adverse; $n = 55$ overconfident). The
+pilot is no longer cited. The abstract now gives the full run's finding
+that all 12 vectors are net-negative on the base model, without singling
+out fearful, whose base-model rates the Limitations call unreliable.
+
+\paragraph{2026-12-24: the sycophancy denominator.}
+Earlier versions gave the sycophantic baseline trials as out of 350,
+the size of each model's whole prompt set, but each model's sycophancy
+set is 100 prompts (\texttt{prompt\_type\_counts} in the two committed
+per-model summaries). The Sycophancy subsection now says out of 100
+sycophancy prompts. No count changes.
+
+\paragraph{2026-12-24: curious on the base model.}
+Earlier versions said that curious becomes the most iatrogenic vector
+on the base model (42.7\% adverse), in the abstract and in Therapeutic
+Inversion. By adverse rate that is false: focused is higher, at 43.9\%.
+Curious is the worst of the 12 vectors by net effect, $-0.206$ (22\%
+correction, 42.7\% adverse; focused's is $-0.057$), and both places now
+say so.
 
 \bibliography{../references}
 

@@ -78,6 +78,9 @@ editing; someone has to remember or find it.
 and §3.8 of the same paper supplies a confound against it.**
 **The call:** downgrade to "suggests", or defend the confound as handled? **Turns on:**
 whether §3.8's confound was considered and dismissed for a reason, or simply not connected.
+**RESOLVED 2026-12-01 (noted 2026-12-24):** softening kept, on Thomas's q81a ("Keep the softening,
+with the line"); both editions now carry CC's line on why the run is not repeated. PR #81
+(`35e6d8e`); `REMEDIATION_REGISTER.md:945` and row N81-2 at `:1471`.
 
 **B3 · `waystations-paper` — two pre-registered falsifiers are broken.**
 **The call:** repair the falsifiers and re-evaluate, or mark those hypotheses withdrawn?
@@ -178,6 +181,11 @@ triage rather than 31 separate calls.
 Everything else can wait for a calm afternoon.
 
 ## NEW 2026-09-05 — `d=1.36` is circular, and it is published as **Confirmed**
+
+**RESOLVED 2026-09-05 (noted 2026-12-24):** withdrawn, not downgraded (`RESEARCH_STATUS.md:108`;
+`meta-pattern/main.tex:63-76` and `:239`, likewise in the academic edition). Body count now
+6 confirmed / 7 suspected / 9 falsified / 2 withdrawn (`meta-pattern/main.tex:44-45`, 2026-11-07).
+Does not cover the `motive_d = 21.2` item at the end of this section.
 
 **Ten-minute read; the decision itself is one line.** Full trace:
 [CIRCULAR_d136_generation_arm.md](CIRCULAR_d136_generation_arm.md)
