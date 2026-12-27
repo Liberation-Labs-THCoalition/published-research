@@ -218,12 +218,22 @@ fi
 # "(confirmed)" and every check above passed. Same paths as above when targets are given.
 # TWIN_DESYNC for those figures is reported, not failed. See tools/check_retracted_figures.py.
 RETRACTED=0
-PY="$(command -v python3 || command -v python || true)"
+# Python probe (2026-12-27). Finding python3 on PATH is not enough: on Windows, `command -v python3`
+# can find the Microsoft Store alias, which prints "Python was not found" and exits non-zero, so the
+# check below failed for the wrong reason (it never ran). A candidate counts only if it runs Python 3.
+# python3 is tried first, then python. If neither runs, the gate fails, with one line naming the problem.
+# Same test as scripts/pre-commit.sh's probe.
+PY=""
+for cand in python3 python; do
+    p="$(command -v "$cand" 2>/dev/null)" || continue
+    if "$p" -c 'import sys; sys.exit(sys.version_info[0] != 3)' >/dev/null 2>&1; then PY="$p"; break; fi
+done
 echo ""
 echo "Retracted figures (RETRACTED_FIGURES.yml)"
 echo "----------------------------------------------------------"
 if [ -z "$PY" ]; then
-    echo "  SKIP  no python found; retracted-figure check NOT RUN"
+    echo "  FAIL  no working Python 3: neither python3 nor python on PATH runs (a Windows Store alias does not); retracted-figure check NOT RUN"
+    RETRACTED=1
 else
     if ! "$PY" tools/check_retracted_figures.py ${TARGETS[@]+"${TARGETS[@]}"}; then RETRACTED=1; fi
     echo ""
