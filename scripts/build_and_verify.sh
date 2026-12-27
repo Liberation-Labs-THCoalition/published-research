@@ -48,6 +48,10 @@
 #         A PDF that no .tex includes, or whose only include is commented out, stays
 #         UNVERIFIABLE and fails it. Tests: scripts/test_build_and_verify.sh, which builds its
 #         trees in temporary folders.
+#      -> and: without GNU `realpath -m` (stock macOS has BSD realpath), no figure can be
+#         matched, so every such PDF stays UNVERIFIABLE, a NOTE says why, and the gate fails.
+#         Before this, both sides of the match were empty there and every orphan passed
+#         (round 2's check, finding 1).
 #
 #   8. (Same branch, its first commit.) The Python probe took the first python3 on PATH; on
 #      Windows that can be the Store alias, so the retracted-figure check never ran, and no
@@ -200,7 +204,10 @@ included_by() {
     rel="${pdf#"$REPO_ROOT"/}"
     top="${rel%%/*}"
     [ "$top" = "$rel" ] && return 1
-    target="$(realpath -m "$pdf")"
+    # Fail closed without GNU `realpath -m` (stock macOS ships BSD realpath, which rejects -m):
+    # both sides of the comparison below would be empty, and every orphan would match.
+    target="$(realpath -m "$pdf" 2>/dev/null)"
+    [ -n "$target" ] || return 1
     while read -r tex; do
         texdir="$(dirname "$tex")"
         body="$(sed 's/%.*//' "$tex")"
@@ -217,7 +224,8 @@ included_by() {
                 local -a cands=("$base")
                 case "${arg##*/}" in *.*) ;; *) cands+=("$base.pdf") ;; esac
                 for cand in "${cands[@]}"; do
-                    if [ "$(realpath -m "$cand")" = "$target" ]; then
+                    local resolved; resolved="$(realpath -m "$cand" 2>/dev/null)"
+                    if [ -n "$resolved" ] && [ "$resolved" = "$target" ]; then
                         echo "${tex#"$REPO_ROOT"/}"; return 0
                     fi
                 done
@@ -230,6 +238,9 @@ included_by() {
 }
 
 check_orphan_pdfs() {
+    if ! realpath -m / >/dev/null 2>&1; then
+        echo "  NOTE  realpath -m is not available here, so no figure PDF can be matched to an include; each stays UNVERIFIABLE"
+    fi
     while read -r pdf; do
         local dir; dir="$(dirname "$pdf")"
         if ! find "$dir" -maxdepth 1 -name '*.tex' | grep -q .; then

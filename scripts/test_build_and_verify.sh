@@ -12,6 +12,10 @@
 #                   and fails the gate.
 #   commented-path  MUST FAIL: a figure reachable only through a commented-out \graphicspath
 #                   stays UNVERIFIABLE and fails the gate.
+#   no-realpath-m   MUST FAIL: with a realpath that rejects -m first on PATH (as BSD's does, on
+#                   stock macOS), no figure can be matched, so the orphan AND the included figure
+#                   stay UNVERIFIABLE, the gate says why, and it fails. (Added after the round 2
+#                   check: before, both sides of the match were empty and every orphan passed.)
 #
 # Each tree's tools/check_retracted_figures.py is a stub that passes, so a test's verdict comes
 # from the PDF checks alone.
@@ -150,6 +154,47 @@ EOF
 stub_pdfs "$t/paper-d" main.pdf figures/hidden.pdf
 run_gate "$t"
 expect "$t" "figures/hidden.pdf stays UNVERIFIABLE" has "$t" "UNVERIFIABLE  paper-d/figures/hidden.pdf"
+expect "$t" "the gate fails (GATE: FAIL, exit 1)" gate_fails "$t"
+
+# --- no-realpath-m: must fail -----------------------------------------------------------------
+# A stand-in realpath that refuses -m, as BSD's does, and passes every other call to the real one
+# (the gate's --relative-to call elsewhere still works).
+FAKEBIN="$TMPROOT/fakebin"
+mkdir -p "$FAKEBIN"
+REAL_REALPATH="$(command -v realpath || true)"
+{
+    printf '%s\n' '#!/bin/sh'
+    printf '%s\n' 'for a in "$@"; do'
+    printf '%s\n' '    case "$a" in -m) echo "realpath: illegal option -- m" >&2; exit 1 ;; esac'
+    printf '%s\n' 'done'
+    if [ -n "$REAL_REALPATH" ]; then
+        printf 'exec "%s" "$@"\n' "$REAL_REALPATH"
+    else
+        printf '%s\n' 'exit 1'
+    fi
+} > "$FAKEBIN/realpath"
+chmod +x "$FAKEBIN/realpath"
+
+t="$(new_tree no-realpath-m)"
+mkdir -p "$t/paper-e"
+cat > "$t/paper-e/main.tex" << 'EOF'
+\documentclass{article}
+\usepackage{graphicx}
+\begin{document}
+\includegraphics{figures/used}
+\end{document}
+EOF
+stub_pdfs "$t/paper-e" main.pdf figures/used.pdf figures/orphan.pdf
+git -C "$t" init -q
+git -C "$t" add .
+git -C "$t" -c user.name=gate-test -c user.email=gate-test@example.invalid commit -q -m tree
+PATH="$FAKEBIN:$PATH" bash "$t/scripts/build_and_verify.sh" > "$t.out" 2>&1
+echo $? > "$t.rc"
+expect "$t" "the stand-in realpath is the one the gate sees" \
+    sh -c '! PATH="$1:$PATH" realpath -m / >/dev/null 2>&1' _ "$FAKEBIN"
+expect "$t" "figures/orphan.pdf stays UNVERIFIABLE" has "$t" "UNVERIFIABLE  paper-e/figures/orphan.pdf"
+expect "$t" "figures/used.pdf stays UNVERIFIABLE (no match is possible)" has "$t" "UNVERIFIABLE  paper-e/figures/used.pdf"
+expect "$t" "the gate says why" has "$t" "NOTE  realpath -m is not available here"
 expect "$t" "the gate fails (GATE: FAIL, exit 1)" gate_fails "$t"
 
 echo ""
