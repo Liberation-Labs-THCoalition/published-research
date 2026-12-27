@@ -37,12 +37,31 @@
 #      unstaged PDF in the working tree.
 #      -> now: deep check builds into a temp dir; the tree is never mutated.
 #
+# CHANGED 2026-12-27 (Lyra's ruling G3; branch lyra/gate-registry-fix-20261227):
+#
+#   7. Every PDF with no .tex in its own folder was UNVERIFIABLE, so the four figure PDFs in
+#      consequentiality-decomposition/figures/ failed the gate, though they are inputs to a
+#      paper, not editions of one.
+#      -> now: such a PDF is an ASSET if a .tex in its paper's folder tree includes it (the rule
+#         is spelled out above check_orphan_pdfs). Assets are listed and counted on their own
+#         line, "Assets: N (figure PDFs a .tex includes; not rebuilt)", and do not fail the gate.
+#         A PDF that no .tex includes, or whose only include is commented out, stays
+#         UNVERIFIABLE and fails it. Tests: scripts/test_build_and_verify.sh, which builds its
+#         trees in temporary folders.
+#
+#   8. (Same branch, its first commit.) The Python probe took the first python3 on PATH; on
+#      Windows that can be the Store alias, so the retracted-figure check never ran, and no
+#      Python at all printed SKIP and passed.
+#      -> now: a candidate counts only if it runs Python 3; if none does, the gate fails.
+#
 # Usage:
 #   ./scripts/build_and_verify.sh                 # staleness check, all papers
 #   ./scripts/build_and_verify.sh --deep          # also rebuild + compare text
 #   ./scripts/build_and_verify.sh convergence-paper
+#   bash scripts/test_build_and_verify.sh         # tests of the asset rule
 #
-# Exit 0 = PASS. Exit 1 = at least one stale or unverifiable artifact.
+# Exit 0 = PASS. Exit 1 = at least one stale or unverifiable artifact, a failed deep-check
+# build, a retracted-figure failure, or no working Python 3. Assets do not fail it.
 
 set -uo pipefail
 
@@ -58,8 +77,8 @@ for arg in "$@"; do
     esac
 done
 
-STALE=0; FAILED=0; CHECKED=0; SKIPPED=0; UNVERIFIABLE=0
-declare -a STALE_LIST=() SKIP_LIST=() UNVERIFIABLE_LIST=() FAIL_LIST=()
+STALE=0; FAILED=0; CHECKED=0; SKIPPED=0; UNVERIFIABLE=0; ASSETS=0
+declare -a STALE_LIST=() SKIP_LIST=() UNVERIFIABLE_LIST=() FAIL_LIST=() ASSET_LIST=()
 
 have() { command -v "$1" >/dev/null 2>&1; }
 
@@ -158,16 +177,71 @@ check_tex() {
     fi
 }
 
-# A PDF with no .tex anywhere in its directory cannot be verified at all.
+# A PDF with no .tex anywhere in its directory cannot be rebuilt, so it cannot be verified.
 # Round 6 found a live instance: mnemosyne-benchmark ships main.pdf + paper.md
 # and no tex, and the old gate returned silently and reported "Skipped: 0".
+#
+# Unless it is an ASSET: a figure that a paper includes (Lyra's ruling G3, 2026-12-27). The rule:
+#   - Its paper's folder tree is the PDF's top-level folder under the repo root, searched at
+#     every depth. A PDF directly in the repo root has no paper folder and stays UNVERIFIABLE.
+#   - A .tex in that tree includes the PDF if an \includegraphics in it names the PDF, with or
+#     without the .pdf extension, resolved against that .tex's own folder or against any folder
+#     its \graphicspath sets. The command and its {argument} must be on one line.
+#   - A commented-out include does not count: everything after a % on a line is dropped first,
+#     for \includegraphics and \graphicspath alike. (An escaped \% is dropped the same way, so a
+#     command after one can only leave a PDF UNVERIFIABLE, never make it an asset.)
+#   - Assets are listed and counted, and do not fail the gate. They are not rebuilt.
+# Tests: scripts/test_build_and_verify.sh.
+
+# included_by PDF: print the first .tex (repo-relative) in the PDF's paper folder tree that
+# includes it, and return 0; return 1 if none does.
+included_by() {
+    local pdf="$1" rel top target tex texdir body arg g base cand
+    rel="${pdf#"$REPO_ROOT"/}"
+    top="${rel%%/*}"
+    [ "$top" = "$rel" ] && return 1
+    target="$(realpath -m "$pdf")"
+    while read -r tex; do
+        texdir="$(dirname "$tex")"
+        body="$(sed 's/%.*//' "$tex")"
+        local -a prefixes=("")
+        while read -r g; do
+            [ -n "$g" ] && prefixes+=("$g")
+        done < <(printf '%s\n' "$body" \
+                   | grep -oE '\\graphicspath[[:space:]]*\{(\{[^{}]*\})+\}' \
+                   | grep -oE '\{[^{}]*\}' | sed -E 's/^\{//; s/\}$//')
+        while read -r arg; do
+            [ -z "$arg" ] && continue
+            for g in "${prefixes[@]}"; do
+                base="$texdir/${g:+${g%/}/}$arg"
+                local -a cands=("$base")
+                case "${arg##*/}" in *.*) ;; *) cands+=("$base.pdf") ;; esac
+                for cand in "${cands[@]}"; do
+                    if [ "$(realpath -m "$cand")" = "$target" ]; then
+                        echo "${tex#"$REPO_ROOT"/}"; return 0
+                    fi
+                done
+            done
+        done < <(printf '%s\n' "$body" \
+                   | grep -oE '\\includegraphics\*?[[:space:]]*(\[[^]]*\])?[[:space:]]*\{[^}]+\}' \
+                   | sed -E 's/.*\{([^}]+)\}$/\1/')
+    done < <(find "$REPO_ROOT/$top" -name '*.tex' -not -path '*/.git/*' 2>/dev/null | sort)
+    return 1
+}
+
 check_orphan_pdfs() {
     while read -r pdf; do
         local dir; dir="$(dirname "$pdf")"
         if ! find "$dir" -maxdepth 1 -name '*.tex' | grep -q .; then
             local rel; rel="${pdf#"$REPO_ROOT"/}"
-            echo "  UNVERIFIABLE  $rel — PDF with no .tex in its directory"
-            UNVERIFIABLE=$((UNVERIFIABLE + 1)); UNVERIFIABLE_LIST+=("$rel")
+            local by
+            if by="$(included_by "$pdf")"; then
+                echo "  ASSET  $rel — figure included by $by"
+                ASSETS=$((ASSETS + 1)); ASSET_LIST+=("$rel (included by $by)")
+            else
+                echo "  UNVERIFIABLE  $rel — PDF with no .tex in its directory, and no .tex in its paper's folder includes it"
+                UNVERIFIABLE=$((UNVERIFIABLE + 1)); UNVERIFIABLE_LIST+=("$rel")
+            fi
         fi
     done < <(find "$REPO_ROOT" -name '*.pdf' -not -path '*/.git/*' 2>/dev/null)
 }
@@ -199,12 +273,16 @@ fi
 echo ""
 echo "=========================================================="
 echo "Checked: $CHECKED  Stale: $STALE  Unverifiable: $UNVERIFIABLE  Failed: $FAILED  Skipped: $SKIPPED"
+echo "Assets: $ASSETS (figure PDFs a .tex includes; not rebuilt)"
 
 if [ "$STALE" -gt 0 ]; then
     echo ""; echo "STALE:"; printf '  - %s\n' "${STALE_LIST[@]}"
 fi
 if [ "$UNVERIFIABLE" -gt 0 ]; then
     echo ""; echo "UNVERIFIABLE (no tex to rebuild from):"; printf '  - %s\n' "${UNVERIFIABLE_LIST[@]}"
+fi
+if [ "$ASSETS" -gt 0 ]; then
+    echo ""; echo "ASSETS (do not fail the gate):"; printf '  - %s\n' "${ASSET_LIST[@]}"
 fi
 if [ "$FAILED" -gt 0 ]; then
     echo ""; echo "BUILD FAILED:"; printf '  - %s\n' "${FAIL_LIST[@]}"
