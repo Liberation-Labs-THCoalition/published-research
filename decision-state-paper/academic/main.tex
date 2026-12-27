@@ -1020,8 +1020,8 @@ cache geometry. For this design the answer is narrower: the geometry separates t
 features and key-direction projections) with generation-phase logit
 statistics achieve separation of the real-entity from the fake-entity prompts (a canonical template
 referent against a minor place name or a category error) on
-token-matched prompts (full classifier AUROC~$0.928$, a bootstrap mean, $95\%$ CI $[0.813, 0.988]$ not clustered by pair, effective sample 15 pairs; the fake prompt outscores its real partner in 15 of 15 pairs; $0.789$ out of fold (bootstrap mean $0.754$) with the ``-ton'' suffix removed in-fold, within the range for 10 random fakes (median $0.807$); $0.69$--$0.71$ leave-one-template-out pooled, $0.94$--$1.0$ within each template;
-encoding-only AUROC~$0.9377$, $95\%$ CI $[0.8356, 0.9941]$, unverified; see Limitations)---encoding-only features achieve equivalent separation, which, if it holds, indicates that generation-phase features add no measurable discriminative power. The
+token-matched prompts (full classifier AUROC~$0.928$, a bootstrap mean, $95\%$ CI $[0.813, 0.988]$ not clustered by pair, effective sample 15 pairs; the fake prompt outscores its real partner in 15 of 15 pairs; $0.789$ out of fold (bootstrap mean $0.754$) with the ``-ton'' suffix removed in-fold, within the range for 10 random fakes (median $0.807$); $0.69$--$0.71$ leave-one-template-out pooled, $0.94$--$1.0$ within each template). Encoding-only features (no generation-phase cache features or logit
+statistics) achieve AUROC~$0.9377$ ($95\%$ CI $[0.8356, 0.9941]$; unverified; see Limitations)---equivalent to the full classifier, which, if it holds, indicates that generation-phase features add no measurable discriminative power. The
 surviving individual effect sizes ($d{=}0.4$--$0.9$) are modest after
 eliminating the token-count confound. An entity deconfounding experiment
 (same real entities, questions designed to be answerable vs.\ unanswerable, with a

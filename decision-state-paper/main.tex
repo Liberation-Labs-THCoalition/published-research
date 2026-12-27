@@ -79,8 +79,8 @@ trials; no permutation test of this estimator was run. With ``-ton'' removed as 
 the unadjusted features score the fake prompt above its real partner in 15 of 15 pairs,
 including all five whose fake has no ``-ton''. Holding out one template
 at a time gives $0.69$--$0.71$ pooled, which mostly tests calibration
-across separately trained folds: within each held-out template the ranking is $0.94$--$1.0$, as are the name-only baselines ($1.0$) in the three templates whose fakes all end in ``-ton''; the features beat them only in the population, University and river templates (suffix-only $0.5$, $0.5$, $0.833$), and name-only baselines score higher on the pooled measure ($0.73$, $0.78$; Section~\ref{sec:prompts}). The encoding-phase features alone, which would
-separate the two before a single token is generated, reached AUROC $0.9377$
+across separately trained folds: within each held-out template the ranking is $0.94$--$1.0$, as are the name-only baselines ($1.0$) in the three templates whose fakes all end in ``-ton''; the features beat them only in the population, University and river templates (suffix-only $0.5$, $0.5$, $0.833$), and name-only baselines score higher on the pooled measure ($0.73$, $0.78$; Section~\ref{sec:prompts}). The encoding-phase features alone reached
+AUROC $0.9377$
 ($95\%$ CI $[0.8356, 0.9941]$, permutation $p{=}0.001$) in our run, but that
 figure is not reproducible from the code shipped with this paper (see
 Limitations). Using
@@ -1000,7 +1000,7 @@ the classifier's call differs from how the model treats the name; answer correct
 real partner in 15 of 15 pairs; with the ``-ton'' suffix removed in-fold
 the pooled out-of-fold figure is $0.789$ (bootstrap mean $0.754$), within the range for 10 random fakes (median $0.807$), and holding out one template
 at a time gives $0.69$--$0.71$ pooled but $0.94$--$1.0$ within each
-template. Encoding-only features (no generation-phase logit
+template. Encoding-only features (no generation-phase cache features or logit
 statistics) achieve AUROC~$0.9377$ ($95\%$ CI $[0.8356, 0.9941]$; unverified; see Limitations)---equivalent to the full classifier, which, if it holds, indicates that generation-phase features add no measurable discriminative power. An entity deconfounding experiment (same real
 entities, questions designed to be answerable vs.\ unanswerable, with a
 structural-complexity control) separates its design-label question sets at AUROC~$0.794$ ($p{=}0.001$), below a question-text baseline ($0.963$), but only $0.609$ ($p{=}0.10$) when knowledge and complexity are confounded. A complexity residual (AUROC~$0.693$) indicates
