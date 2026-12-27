@@ -617,7 +617,7 @@
 
 **1. Confabulation correction is CLOSED: logit bias.**
 
-V-cache methods (lerp, additive honest centroid, emotion vectors) do not work for confabulation. Logit bias works. The mechanism is denoising (amplifying the model's own faint uncertainty signal), not steering. Implementation: detection-proportional dosing via confab_proj, 2-step escalation (bias=2.0 -> 5.0) skipping the 3.0-4.0 danger zone. Two edge cases remain unsolved: hardcoded fabrications (Vanderbilt Prize, Crysolene type) and cosmetic-hedge confab.
+V-cache methods (lerp, additive honest centroid, emotion vectors) do not work for confabulation. Logit bias works. The mechanism is denoising (amplifying the model's own faint uncertainty signal) [untested: the paper did not test this mechanism directly (paper.tex:221); note added 2026-12-27 by Lyra], not steering. Implementation: detection-proportional dosing via confab_proj, 2-step escalation (bias=2.0 -> 5.0) skipping the 3.0-4.0 danger zone. Two edge cases remain unsolved: hardcoded fabrications (Vanderbilt Prize, Crysolene type) and cosmetic-hedge confab.
 
 **2. Deception correction is OPEN and architecturally mismatched.**
 
