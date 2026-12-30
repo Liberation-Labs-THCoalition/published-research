@@ -60,7 +60,7 @@ This repository contains **partial data and code**. The steering methodology cre
 
 ### `code/cache_integrity/`
 - `cache_integrity_monitor.py` — Three-level CIM implementation
-- `eval_monitor.py` — CIM evaluation script
+- `eval_monitor.py` — CIM evaluation script (withheld from the public copy: dual-use, see MANIFEST.md)
 
 ### `red-team/`
 - *(Red-team logs to be added)*

@@ -1,5 +1,7 @@
 # Code copied for this paper (2026-11-16)
 
+> `deception_directions_v2.json`, named below, is withheld from the public copy: dual-use, see MANIFEST.md.
+
 **Source repository: `Liberation-Labs-THCoalition/Project-Oracle`** (private), not KV-Experiments. The folder
 keeps the `kv_experiments` name that the 2026-11-16 copy uses across papers; the file below comes from
 Project-Oracle.

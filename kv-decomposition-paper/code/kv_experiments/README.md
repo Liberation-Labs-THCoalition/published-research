@@ -17,7 +17,7 @@ published-research, and dual-use ones are available on request.
 
 The third follow-up script, `graph-topology-injection/value_only_injection.py` @ 9755f5e (14,556 bytes,
 sha256 `473e3d8b86a46ab6d1f43f0c0ead26821de4be5ab1894b40f6585f48e4a66de0`), is not copied again: it is the
-same git blob (598915b) as `../value_only_injection.py`, the pilot's script, already in this paper's folder.
+same git blob (598915b) as `../value_only_injection.py`, the pilot's script, which is withheld from the public copy (dual-use, see MANIFEST.md).
 
 ## What was scrubbed
 
